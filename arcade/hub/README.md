@@ -9,7 +9,7 @@ It is the front page of **arcade.voltarae.com**. The Pet Game (the Rescue Arcade
 | `../index.html` | The page itself, at the top of `arcade/`: header, the arcade floor, the town footer |
 | `games.js` | **The games on the floor.** Add a game here: title, words, link, sprite and colors. Also the rescues in the Pet Game's picker |
 | `sprites.js` | Pixel art drawn from letter grids: the marquee sprites and native plants |
-| `art.js` | **Each game's poster and font.** A 96×72 pixel scene painted on the cabinet screen, and the face used for its marquee and screen title |
+| `art.js` | **Each game's marquee, poster and font.** A 128×40 lit marquee sign (sunburst, the game's characters at each end, sparkles), a 96×72 pixel scene painted on the cabinet screen, the face used for the marquee name and screen title, and the name's fill, edge and outline colours |
 | `town.js` | The mountain town in the footer: snowy peaks, pine forest, oaks, log cabins with cats in the windows, lamp posts, and neighbors walking their dogs and cats |
 | `hub.js` | Builds the cabinets, the sky (banded stars, clouds, lightning), runs the town, and the Animation button |
 | `hub.css` | The look. Each cabinet takes its colors from `games.js` |
@@ -22,7 +22,7 @@ Lightning stays small and calm: each flash lights one cloud and its bolt, never 
 
 ## The cabinets
 
-Each cabinet is an upright arcade machine seen from the front, drawn in plain CSS (`hub.css`): a marquee across the top whose art lights up when the cabinet is hovered or focused, a light bezel around the screen (the game's pixel-art poster, its title, tag and "Press start"), a control deck tilted toward the player with a joystick and three buttons that light up, the front panel with the words and the **Play** button, and a kick plate with a coin door. A side panel with T-molding, drawn at an angle, gives each cabinet depth. Only the marquee title, the words, the rescue picker and Play are read out by screen readers; the rest is art.
+Each cabinet is an upright arcade machine seen from the front, drawn in plain CSS (`hub.css`): a marquee across the top like a real cabinet's backlit sign, with the game's characters painted behind its name, which is set big in the game's own face with a dark outline and a raised edge (the sign lights up when the cabinet is hovered or focused), a light bezel around the screen (the game's pixel-art poster, its title, tag and "Press start"), a control deck tilted toward the player with a joystick and three buttons that light up, the front panel with the words and the **Play** button, and a kick plate with a coin door. A side panel with T-molding, drawn at an angle, gives each cabinet depth. Only the marquee title, the words, the rescue picker and Play are read out by screen readers; the rest is art.
 
 The look was inspired by Steve G's "Arcade Cabinet Pure CSS" on CodePen. No code was copied from it: it shows no license, and this version is written from scratch.
 

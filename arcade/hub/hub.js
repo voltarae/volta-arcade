@@ -34,7 +34,9 @@
     const t = g.theme;
     const style = '--c-body:' + t.body + ';--c-trim:' + t.trim + ';--c-ink:' + t.ink + ';--c-marquee:' + t.marquee +
       ';--c-marquee-ink:' + t.marqueeInk + ';--c-screen1:' + t.screen1 + ';--c-screen2:' + t.screen2 +
-      ';--c-btn:' + t.btn + ';--c-btn-ink:' + t.btnInk + (ART ? ';' + ART.fontStyle(g.id) : '');
+      ';--c-btn:' + t.btn + ';--c-btn-ink:' + t.btnInk;
+    const L = ART ? ART.logo(g.id, t) : null;
+    const look = ART ? ';' + ART.fontStyle(g.id) + ';--logo-fill:' + L.fill + ';--logo-edge:' + L.edge + ';--logo-outline:' + L.outline : '';
     const tid = 'cab-' + g.id;
     let picker = '';
     let href = g.href;
@@ -56,12 +58,10 @@
     // the control deck tilted toward the player, the front panel with the words and the Play button,
     // and the kick plate with its coin door. Only the marquee title, the words and the controls
     // that do something are read out; the rest is art.
-    const art = SP.svg(g.sprite, 'm-art');
-    return '<li><article class="cab" aria-labelledby="' + tid + '" style="' + style + '">' +
+    return '<li><article class="cab" aria-labelledby="' + tid + '" style="' + style + look + '">' +
       '<div class="cab-top">' +
-        '<span class="m-side" aria-hidden="true">' + art + '</span>' +
+        '<canvas class="marquee-art" width="128" height="40" data-marquee="' + esc(g.id) + '" aria-hidden="true"></canvas>' +
         '<h3 id="' + tid + '">' + esc(g.title) + '</h3>' +
-        '<span class="m-side" aria-hidden="true">' + art + '</span>' +
       '</div>' +
       '<div class="cab-bezel" aria-hidden="true">' +
         '<div class="cab-screen">' +
@@ -109,11 +109,18 @@
         store(RESCUE_KEY, r.id);
       });
     }
-    // Each screen shows its game's poster, painted in pixels by art.js.
-    if (ART) document.querySelectorAll('canvas.poster').forEach(c => {
-      const g = D.GAMES.find(x => x.id === c.dataset.poster);
-      if (g) ART.paint(c, g.id, g.theme);
-    });
+    // Each marquee is a lit sign with the game's characters, and each screen shows its poster,
+    // both painted in pixels by art.js.
+    if (ART) {
+      document.querySelectorAll('canvas.poster').forEach(c => {
+        const g = D.GAMES.find(x => x.id === c.dataset.poster);
+        if (g) ART.paint(c, g.id, g.theme);
+      });
+      document.querySelectorAll('canvas.marquee-art').forEach(c => {
+        const g = D.GAMES.find(x => x.id === c.dataset.marquee);
+        if (g) ART.paintMarquee(c, g.id, g.theme);
+      });
+    }
   }
 
   /* Arrow keys move between the Play buttons like a joystick:

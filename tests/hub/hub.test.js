@@ -134,7 +134,8 @@ test('each cabinet is built like a real one, and only its words are read out', (
   let at = -1;
   for (const part of order) { const i = js.indexOf(part); assert.ok(i > at, part + ' is in place'); at = i; }
   assert.match(js, /class="cab-top">[\s\S]{0,200}<h3 id=/, 'the marquee holds the heading');
-  for (const art of ['cab-bezel', 'cab-deck', 'cab-kick', 'm-side']) {
+  assert.match(js, /<canvas class="marquee-art"[^>]*aria-hidden="true"/, 'the marquee art is hidden from screen readers');
+  for (const art of ['cab-bezel', 'cab-deck', 'cab-kick']) {
     assert.match(js, new RegExp('class="' + art + '" aria-hidden="true"'), art + ' is hidden from screen readers');
   }
   const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
@@ -229,4 +230,25 @@ test('lightning stays small and calm', () => {
   assert.match(js, /t: now \+ 520, flicks: \[\[0, 120\]\]/);
   assert.match(js, /nextBolt = now \+ 2500 \+ rnd\(\) \* 2500/);
   assert.ok(!/fillRect\(0, 0, W, H\)/.test(js.slice(js.indexOf('const sky'), js.indexOf('const town'))), 'no full-sky flash');
+});
+
+test('each marquee is a lit sign with the game\'s art and its name big and outlined', () => {
+  const js = fs.readFileSync(path.join(HUB, 'hub.js'), 'utf8');
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  assert.match(js, /class="cab-top">\s*'\s*\+\s*'<canvas class="marquee-art"[\s\S]{0,200}<h3 id=/, 'the art sits behind the heading');
+  assert.match(js, /ART\.paintMarquee\(/, 'the marquee art is painted');
+  for (const g of D.GAMES) {
+    const m = A.MARQUEES[g.id];
+    assert.ok(m && m.left && m.right, g.id + ' has characters on its marquee');
+    const c = fakeCanvas(1, 1);
+    A.paintMarquee(c, g.id, g.theme);
+    assert.strictEqual(c.width, A.MW); assert.strictEqual(c.height, A.MH);
+    assert.ok(c.fills > 500, g.id + "'s marquee is painted (" + c.fills + ' fills)');
+    const L = A.logo(g.id, g.theme);
+    for (const k of ['fill', 'edge', 'outline']) assert.match(L[k], /^#[0-9a-f]{6}$/i, g.id + ' logo ' + k + ' is a colour');
+    const r = contrast(L.fill, L.outline);
+    assert.ok(r >= 7, g.id + "'s name is " + r.toFixed(2) + ':1 against its outline, needs 7');
+  }
+  assert.match(css, /\.cab-top h3\s*\{[\s\S]*?var\(--logo-fill[\s\S]*?text-shadow:[\s\S]*?var\(--logo-outline/, 'the name is filled and outlined');
+  assert.match(css, /forced-colors[\s\S]*\.marquee-art \{ display: none; \}/, 'high contrast mode shows plain words');
 });

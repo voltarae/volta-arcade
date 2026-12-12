@@ -13,7 +13,7 @@
   // Every game's marquee and screen title has its own typeface (all SIL Open Font License, in ../fonts).
   // size is a multiplier, because some pixel faces run small or wide.
   const FONTS = {
-    'starmatic':            { family: 'Sixtyfour', size: .78 },
+    'starmatic':            { family: 'Sixtyfour', size: .95 },
     'pets':                 { family: 'Jersey 10', size: 1.45 },
     'pollinator-maze':      { family: 'Silkscreen', weight: 700, size: .9 },
     'right-plant':          { family: 'Tiny5', weight: 700, size: 1.1 },
@@ -24,7 +24,7 @@
     'feature-quiz':         { family: 'DotGothic16', size: 1.15 },
     'what-blooms-next':     { family: 'Bebas Neue', size: 1.5 },
     'odd-one-out':          { family: 'Workbench', size: 1.15 },
-    'pollinator-cards':     { family: 'Press Start 2P', size: .72 },
+    'pollinator-cards':     { family: 'Press Start 2P', size: .86 },
     'name-that-pollinator': { family: 'Jacquard 12', size: 1.6 }
   };
 
@@ -365,11 +365,92 @@
     return true;
   }
 
+
+  /* ---------- Marquees ----------
+     The lit sign across the top of each cabinet, like a real arcade marquee: rays bursting out
+     from behind the game's name, the game's characters at each end, and sparkles. The name itself
+     is real text set over it in the game's own face (hub.css), so it stays crisp and readable. */
+  const MW = 128, MH = 40;
+  const MARQUEES = {
+    'starmatic':            { left: 'star', right: 'star', bits: ['#ffffff', '#fff3a0'] },
+    'pets':                 { left: 'dog', right: CAT, bits: ['#ffffff', '#ff4d6d'] },
+    'pollinator-maze':      { left: 'hummingbird', right: BEE, bits: ['#ffffff', '#f5c842'] },
+    'right-plant':          { left: 'house', right: 'sprouts', bits: ['#fff6e6', '#8fd16a'] },
+    'guess-the-guests':     { left: 'ladybug', right: BUTTERFLY, bits: ['#ffffff', '#f08a24'] },
+    'study-flip':           { left: 'card', right: 'card', bits: ['#ffffff', '#c9f2ea'] },
+    'name-that-plant':      { left: 'poppy', right: 'question', bits: ['#ffffff', '#ffd35a'] },
+    'sci-name-match':       { left: 'lupine', right: 'card', bits: ['#ffffff', '#c9b3f0'] },
+    'feature-quiz':         { left: 'sun', right: 'question', bits: ['#ffffff', '#bfe0ff'] },
+    'what-blooms-next':     { left: 'sprouts', right: 'poppy', bits: ['#ffffff', '#f08a24'] },
+    'odd-one-out':          { left: 'lupine', right: 'poppy', bits: ['#ffffff', '#ffd35a'] },
+    'pollinator-cards':     { left: 'caterpillar', right: BUTTERFLY, bits: ['#ffffff', '#ffd35a'] },
+    'name-that-pollinator': { left: 'moth', right: MOON, bits: ['#fff3c4', '#ffffff'] }
+  };
+
+  function hexRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  function mix(a, b, t) {
+    const x = hexRgb(a), y = hexRgb(b);
+    return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+
+  // The colours of a game's name on its marquee: a bright face, a raised edge in the cabinet's trim,
+  // and the dark outline every face sits in, so the name reads on any part of the art.
+  const OUTLINE = '#0b0814';
+  function logo(id, theme) {
+    return { fill: mix(theme.marquee, '#ffffff', .72), edge: theme.trim, outline: OUTLINE };
+  }
+
+  function paintMarquee(canvas, id, theme) {
+    const g = canvas.getContext && canvas.getContext('2d');
+    if (!g) return false;
+    canvas.width = MW; canvas.height = MH;
+    const K = kit(g);
+    const rnd = rng(id.split('').reduce((a, c) => (a * 17 + c.charCodeAt(0)) >>> 0, 3));
+    const base = theme.marquee, light = mix(base, '#ffffff', .35), dark = mix(base, '#000000', .22), deep = mix(base, '#000000', .45);
+    // rays bursting from behind the name, with a dithered glow at the centre
+    const cx = MW / 2, cy = MH * .55;
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+      const a = Math.atan2(y - cy, (x - cx) * .55);
+      const ray = Math.floor((a + Math.PI) / (Math.PI / 9)) % 2;
+      const d = Math.hypot((x - cx) / MW, (y - cy) / MH);
+      let c = ray ? base : dark;
+      if (d < .32 && (BAYER[y & 3][x & 3] + .5) / 16 > d / .32) c = light;
+      if (d > .55 && (BAYER[y & 3][x & 3] + .5) / 16 < (d - .55) * 3) c = deep;
+      K.dot(x, y, c);
+    }
+    // sparkles
+    const m = MARQUEES[id] || { bits: ['#ffffff'] };
+    for (let i = 0; i < 14; i++) {
+      const x = 4 + Math.floor(rnd() * (MW - 8)), y = 3 + Math.floor(rnd() * (MH - 6)), c = m.bits[i % m.bits.length];
+      if (rnd() < .4) { K.dot(x, y - 1, c); K.dot(x - 1, y, c); K.dot(x + 1, y, c); K.dot(x, y + 1, c); }
+      K.dot(x, y, '#ffffff');
+    }
+    // the game's characters at each end, standing out with a dark rim and a drop shadow
+    const place = (art, right) => {
+      const sp = typeof art === 'string' ? (SP && SP[art]) : art;
+      if (!sp || !sp.rows) return;
+      const s = Math.max(1, Math.min(2, Math.floor((MH - 8) / sp.rows.length)));
+      const w = sp.rows[0].length * s, h = sp.rows.length * s;
+      const x = right ? MW - 4 - w : 4, y = Math.round((MH - h) / 2) + 1;
+      const rim = {}, shade = {};
+      Object.keys(sp.pal).forEach(k => { rim[k] = OUTLINE; shade[k] = 'rgba(10,6,24,.45)'; });
+      K.rows(sp.rows, shade, x + 2, y + 2, s, right);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) K.rows(sp.rows, rim, x + dx, y + dy, s, right);
+      K.rows(sp.rows, sp.pal, x, y, s, right);
+    };
+    place(m.left, false);
+    place(m.right, true);
+    // a lit strip along the top and a shadow along the bottom, like a lightbox
+    K.px(0, 0, MW, 1, light);
+    K.px(0, MH - 1, MW, 1, deep);
+    return true;
+  }
+
   function fontStyle(id) {
     const f = FONTS[id];
     if (!f) return '';
     return "--f-family:'" + f.family + "';--f-weight:" + (f.weight || 400) + ';--f-size:' + f.size;
   }
 
-  return { FONTS, POSTERS, paint, fontStyle, W, H };
+  return { FONTS, POSTERS, MARQUEES, paint, paintMarquee, logo, fontStyle, mix, W, H, MW, MH };
 });
