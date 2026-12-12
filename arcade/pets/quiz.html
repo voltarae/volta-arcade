@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f6fb3">
+  <title>Paws &amp; Facts Quiz · Rescue Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9D%93</text></svg>">
+  <link rel="stylesheet" href="shared/arcade.css">
+</head>
+<body data-page-title="Paws &amp; Facts Quiz">
+<header id="ra-head"></header>
+
+<main id="main" tabindex="-1">
+  <section id="qz-start" class="ra-screen" aria-labelledby="qz-h">
+    <h2 id="qz-h">Paws &amp; Facts Quiz</h2>
+    <p>Ten questions about cats, dogs and animal rescue. Every answer comes from a trusted source like the ASPCA, the American Veterinary Medical Association and the Cornell Feline Health Center, with a link so you can read more.</p>
+    <fieldset class="ra-screen" style="margin:0 0 1rem">
+      <legend>Pick a topic</legend>
+      <div class="ra-row" role="radiogroup" aria-label="Topic" id="qz-topics"></div>
+    </fieldset>
+    <button class="ra-btn ra-btn-primary" type="button" id="qz-go">▶ Start quiz</button>
+    <h3>High scores</h3>
+    <div id="qz-scores"></div>
+  </section>
+
+  <section id="qz-play" class="ra-screen" aria-labelledby="qz-q" hidden>
+    <ul class="ra-hud">
+      <li id="qz-count"></li>
+      <li style="flex:1"><span class="ra-bar" aria-hidden="true" style="display:block"><span id="qz-bar"></span></span></li>
+      <li id="qz-score"></li><li id="qz-streak"></li>
+    </ul>
+    <p class="ra-chip" id="qz-topic"></p>
+    <h2 id="qz-q" tabindex="-1" style="font-size:1.3rem"></h2>
+    <ul class="ra-choices" id="qz-choices" aria-labelledby="qz-q"></ul>
+    <div id="qz-feedback" role="status"></div>
+    <div class="ra-row" style="justify-content:center"><button class="ra-btn ra-btn-primary" type="button" id="qz-next" hidden>Next ▶</button></div>
+    <p class="ra-muted" style="text-align:center">Keys: 1 to 4 or A to D pick an answer.</p>
+  </section>
+
+  <section id="qz-over" class="ra-screen" aria-labelledby="qz-over-h" hidden></section>
+
+  <section class="ra-screen" aria-labelledby="qz-src-h">
+    <h2 id="qz-src-h" style="font-size:1rem">Where the facts come from</h2>
+    <ul id="qz-sources"></ul>
+    <p class="ra-muted" id="qz-checked"></p>
+  </section>
+</main>
+
+<footer id="ra-foot"></footer>
+<noscript><p class="ra-screen">The quiz needs JavaScript turned on.</p></noscript>
+<script src="shared/arcade.js"></script>
+<script src="shared/facts.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = RA.$, el = RA.el;
+  const TOPICS = [['mixed', '🐾 Everything'], ['cat', '🐱 Cats'], ['dog', '🐶 Dogs'], ['rescue', '🏡 Rescue and adoption']];
+  const NAMES = { cat: 'Cats', dog: 'Dogs', rescue: 'Rescue and adoption', pets: 'Cats and dogs' };
+  let topic = 'mixed', qs = [], i = 0, score = 0, right = 0, streak = 0, best = 0, answered = false, order = [];
+
+  function pickTopic(t) {
+    topic = t;
+    $('qz-topics').querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-checked', b.dataset.t === t));
+    $('qz-scores').replaceChildren(RA.scoreList('quiz-' + t));
+  }
+  function game() { return 'quiz-' + topic; }
+  function pool() {
+    const all = FACTS.QUESTIONS;
+    if (topic === 'mixed') return all;
+    return all.filter(q => q.topic === topic || (q.topic === 'pets' && (topic === 'cat' || topic === 'dog')));
+  }
+  function start() {
+    qs = RA.shuffle(pool()).slice(0, 10); i = 0; score = 0; right = 0; streak = 0; best = 0;
+    $('qz-start').hidden = true; $('qz-over').hidden = true; $('qz-play').hidden = false;
+    show();
+  }
+  function show() {
+    answered = false;
+    const q = qs[i];
+    order = RA.shuffle(q.choices.map((c, k) => k));
+    $('qz-count').textContent = 'Question ' + (i + 1) + ' of ' + qs.length;
+    $('qz-bar').style.width = Math.round(((i + 1) / qs.length) * 100) + '%';
+    $('qz-score').textContent = '★ ' + score; $('qz-streak').textContent = '🔥 Streak ' + streak;
+    $('qz-topic').textContent = NAMES[q.topic] || 'Pets';
+    $('qz-q').textContent = q.q;
+    $('qz-choices').replaceChildren(...order.map((k, n) => el('li', {}, [el('button', { class: 'ra-btn', type: 'button', 'data-k': k, onclick: () => answer(k), text: 'ABCD'[n] + '. ' + q.choices[k] })])));
+    $('qz-feedback').replaceChildren(); $('qz-next').hidden = true;
+    $('qz-q').focus();
+  }
+  function answer(k) {
+    if (answered) return; answered = true;
+    const q = qs[i], ok = k === q.answer;
+    $('qz-choices').querySelectorAll('button').forEach(b => {
+      const bk = +b.dataset.k; b.setAttribute('aria-disabled', 'true');
+      if (bk === q.answer) { b.classList.add('ra-choice-right'); b.textContent += ' ✓ right answer'; }
+      else if (bk === k) { b.classList.add('ra-choice-wrong'); b.textContent += ' ✗ your answer'; }
+    });
+    if (ok) { right++; streak++; best = Math.max(best, streak); score += 100 + 20 * (streak - 1); RA.beep('right'); }
+    else { streak = 0; RA.beep('wrong'); }
+    const head = ok ? '✓ Right!' : '✗ Not quite. The answer is: ' + q.choices[q.answer] + '.';
+    $('qz-feedback').replaceChildren(el('div', { class: 'ra-feedback ' + (ok ? 'ra-feedback-good' : 'ra-feedback-bad') }, [
+      el('p', { style: 'margin:0 0 .4rem' }, [el('strong', { text: head })]),
+      el('p', { style: 'margin:0 0 .4rem', text: q.explain }),
+      el('p', { style: 'margin:0', class: 'ra-muted' }, ['Source: ', el('a', { href: q.source.url, text: q.source.name })])
+    ]));
+    $('qz-score').textContent = '★ ' + score; $('qz-streak').textContent = '🔥 Streak ' + streak;
+    $('qz-next').hidden = false; $('qz-next').textContent = i + 1 < qs.length ? 'Next ▶' : 'See results ▶';
+    $('qz-next').focus();
+  }
+  function next() { if (i + 1 < qs.length) { i++; show(); } else finish(); }
+  function finish() {
+    $('qz-play').hidden = true;
+    const box = $('qz-over'); box.hidden = false; box.replaceChildren();
+    const line = right === qs.length ? 'A perfect score! You really know your pets.' : right >= 7 ? 'Great job!' : right >= 4 ? 'Nice work. Play again to learn more.' : 'Every round teaches you something new.';
+    box.append(el('h2', { id: 'qz-over-h', tabindex: '-1', text: 'You got ' + right + ' of ' + qs.length + ' right' }),
+      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · best streak ' + best }), el('p', { text: line }));
+    let list = RA.scoreList(game());
+    if (RA.isHighScore(game(), score)) {
+      const ini = el('input', { type: 'text', id: 'qz-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
+      const save = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });
+      save.addEventListener('click', () => { RA.addScore(game(), ini.value, score); save.disabled = true; const n = RA.scoreList(game()); list.replaceWith(n); list = n; RA.say('Score saved.'); });
+      box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'qz-ini', text: 'Your initials' }), ini, save]));
+    }
+    const L = RA.rescue.links || {};
+    box.append(el('h3', { text: 'High scores' }), list,
+      el('div', { class: 'ra-row' }, [
+        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Play again' }),
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another topic' }),
+        L.adopt ? el('a', { class: 'ra-btn', href: L.adopt, text: 'Meet adoptable pets' }) : null]));
+    RA.beep('win'); $('qz-over-h').focus();
+  }
+
+  RA.start(function () {
+    const tp = $('qz-topics');
+    TOPICS.forEach(([t, label]) => tp.append(el('button', { class: 'ra-btn', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-t': t, onclick: () => pickTopic(t), text: label })));
+    tp.addEventListener('keydown', e => {
+      const btns = [...tp.querySelectorAll('[data-t]')], n = btns.indexOf(document.activeElement);
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n < 0 || !d) return;
+      e.preventDefault(); const b = btns[(n + d + btns.length) % btns.length]; b.focus(); b.click();
+    });
+    const want = RA.params.get('topic'); pickTopic(TOPICS.some(t => t[0] === want) ? want : 'mixed');
+    $('qz-go').addEventListener('click', start);
+    $('qz-next').addEventListener('click', next);
+    document.addEventListener('keydown', e => {
+      if ($('qz-play').hidden || answered || e.altKey || e.ctrlKey || e.metaKey) return;
+      const n = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
+      if (n >= 0 && e.key.length === 1 && order[n] != null) { e.preventDefault(); answer(order[n]); }
+    });
+    const seen = new Set();
+    FACTS.QUESTIONS.forEach(q => { if (!seen.has(q.source.url)) { seen.add(q.source.url); $('qz-sources').append(el('li', {}, [el('a', { href: q.source.url, text: q.source.name })])); } });
+    $('qz-checked').textContent = 'Facts checked in December 2026. Shelter numbers are for the United States and change every year.';
+  });
+})();
+</script>
+</body>
+</html>

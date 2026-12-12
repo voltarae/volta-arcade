@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload the Rescue Arcade (the arcade/ folder) to arcade.voltarae.com on DreamHost over SFTP.
+"""Upload Volta's Arcade (the arcade/ folder: the front page, hub/ and the Pet Game in pets/) to arcade.voltarae.com on DreamHost over SFTP.
 
 Works like the other DreamHost uploads:
   * A file is uploaded only if it differs from the copy on the server.
@@ -7,7 +7,7 @@ Works like the other DreamHost uploads:
     ~/site-backups/arcade.voltarae.com-<timestamp>/.
   * Nothing on the server is ever deleted, so files that only live there
     (a rescue's logo you uploaded by hand, for example) are left alone.
-  * The tests folder stays in GitHub and is not uploaded.
+  * Test folders stay in GitHub and are not uploaded.
 
 Env: DH_HOST, DH_USER, DH_PASSWORD or DH_SSH_KEY, DH_PORT,
      DH_PATH (the site's folder in the DreamHost user's home),
@@ -36,7 +36,7 @@ def local_files(root=SRC):
     for d, dirs, files in os.walk(root):
         rel_dir = os.path.relpath(d, root)
         dirs[:] = sorted(x for x in dirs
-                         if not x.startswith(".") and not (rel_dir == "." and x in SKIP_DIRS))
+                         if not x.startswith(".") and x not in SKIP_DIRS)
         for f in sorted(files):
             if f.startswith(".") or f in SKIP_FILES:
                 continue

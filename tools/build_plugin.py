@@ -4,8 +4,8 @@
     python3 tools/build_plugin.py            -> dist/rescue-arcade.zip
     python3 tools/build_plugin.py --out DIR  -> DIR/rescue-arcade.zip
 
-The zip holds wordpress-plugin/rescue-arcade/ plus the arcade's pages in app/
-(everything in arcade/ except tests/, setup.html and the sample rescues, because
+The zip holds wordpress-plugin/rescue-arcade/ plus the Pet Game's pages in app/
+(everything in arcade/pets/ except tests/, setup.html and the sample rescues, because
 in WordPress the rescue's settings and animals come from the plugin's settings page).
 CSS and JS links get ?v=<plugin version> so browsers load new files after an update.
 """
@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(ROOT, "wordpress-plugin", "rescue-arcade")
-APP = os.path.join(ROOT, "arcade")
+APP = os.path.join(ROOT, "arcade", "pets")
 SKIP_APP = {"tests", "setup.html", "rescues"}
 TOP_FILES = ["LICENSE", "NOTICE.md"]
 

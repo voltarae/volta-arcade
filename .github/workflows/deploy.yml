@@ -1,4 +1,4 @@
-# Deploy the Rescue Arcade (the arcade/ folder) to arcade.voltarae.com on DreamHost (SFTP).
+# Deploy Volta's Arcade (the arcade/ folder: the front page, hub/ and the Pet Game in pets/) to arcade.voltarae.com on DreamHost (SFTP).
 #
 #   • Every merge to main that changes the site deploys by itself. The arcade's tests run
 #     first, and nothing is uploaded unless they pass.
@@ -10,7 +10,7 @@
 # Safe by design:
 #   • A file is uploaded only if it differs from the server's copy, and the server's copy is saved
 #     to ~/site-backups/arcade.voltarae.com-<date>/ first.
-#   • Nothing on the server is ever deleted. tests/ stays in GitHub.
+#   • Nothing on the server is ever deleted. Test folders stay in GitHub.
 #
 # Needs ONE repository secret (Settings → Secrets and variables → Actions → New repository secret):
 #   DH_PASSWORD  the DreamHost SFTP password for the user that owns arcade.voltarae.com
@@ -57,7 +57,7 @@ jobs:
       - name: Scripts parse and tests pass
         run: |
           shopt -s nullglob
-          for f in arcade/*.html; do
+          for f in arcade/*.html arcade/pets/*.html; do
             python3 - "$f" <<'PY'
           import re, sys
           s = open(sys.argv[1], encoding="utf-8").read()
@@ -67,8 +67,8 @@ jobs:
             for j in /tmp/rchk*.js; do node --check "$j" || { echo "::error::Script error in $f"; exit 1; }; done
             rm -f /tmp/rchk*.js
           done
-          for f in arcade/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
-          node --test arcade/tests/*.test.js
+          for f in arcade/pets/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
+          node --test arcade/pets/tests/*.test.js
           python3 -m py_compile tools/deploy.py
           python3 tools/deploy.py --list
 
@@ -96,8 +96,8 @@ jobs:
         if: env.HAS_LOGIN == 'yes'
         run: |
           v=${GITHUB_SHA::8}
-          sed -i -E "s#((src|href)=\"shared/[^\"?]+\.(js|css))\"#\1?v=$v\"#g" arcade/*.html
-          grep -ho 'shared/[a-z0-9._-]*?v=[0-9a-f]*' arcade/*.html | sort -u
+          sed -i -E "s#((src|href)=\"shared/[^\"?]+\.(js|css))\"#\1?v=$v\"#g" arcade/pets/*.html
+          grep -ho 'shared/[a-z0-9._-]*?v=[0-9a-f]*' arcade/pets/*.html | sort -u
 
       - name: Upload (or preview)
         if: env.HAS_LOGIN == 'yes'

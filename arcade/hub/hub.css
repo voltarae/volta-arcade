@@ -1,0 +1,403 @@
+/* Volta's Arcade — a 16-bit arcade floor under a big night sky.
+   Each cabinet gets its colours from its game (games.js) through --c-* custom properties. */
+
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --pixel: "Press Start 2P", ui-monospace, monospace;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --night: #120d33;
+  --focus: #ffe066;
+  --focus-ring: 0 0 0 3px #14101c, 0 0 0 7px var(--focus);
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: #ffffff;
+  /* The big sky: deep night at the top, warm glow at the horizon. */
+  background: linear-gradient(180deg, #0c0826 0%, #191248 22%, #2d1d66 44%, #4d2a7c 62%, #7a3a86 78%, #b8557e 90%, #e7836f 100%) fixed;
+  background-color: var(--night);
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+a { color: #ffe066; }
+a:hover { color: #ffffff; }
+:focus { outline: none; }
+:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px #14101c;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem; top: -4rem;
+  z-index: 10;
+  padding: .75rem 1rem;
+  background: var(--focus);
+  color: #14101c;
+  font-weight: 700;
+  border: 3px solid #14101c;
+}
+.skip:focus { top: 1rem; }
+
+kbd {
+  font-family: var(--pixel);
+  font-size: .6rem;
+  padding: .2rem .35rem;
+  border: 2px solid #c9c3e6;
+  border-bottom-width: 4px;
+  border-radius: 3px;
+  background: #241a5c;
+  color: #ffffff;
+}
+
+/* ---------- Header ---------- */
+.top { padding: 2.5rem 1rem 1rem; }
+.top-inner { max-width: 72rem; margin: 0 auto; text-align: center; }
+.logo {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 5.5vw, 3.25rem);
+  line-height: 1.3;
+  color: #ffe066;
+  text-shadow: 3px 3px 0 #d8402e, 6px 6px 0 #14101c;
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.logo-star svg { width: 1.2em; height: auto; display: block; filter: drop-shadow(3px 3px 0 #14101c); }
+.tagline {
+  margin: 1rem auto 0;
+  max-width: 40rem;
+  font-size: 1.15rem;
+  text-shadow: 2px 2px 0 #0c0826;
+}
+.top-bar {
+  margin: 1.25rem auto 0;
+  max-width: 52rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem 1rem;
+  background: rgba(12, 8, 38, .88);
+  border: 3px solid #c9c3e6;
+  box-shadow: 4px 4px 0 #0c0826;
+}
+.help { margin: 0; font-size: .95rem; }
+.motion-btn {
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: .4rem .9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: #14101c;
+  background: #c9c3e6;
+  border: 3px solid #14101c;
+  box-shadow: 3px 3px 0 #0c0826;
+  cursor: pointer;
+}
+.motion-btn[aria-pressed="true"] { background: #8fd16a; }
+.motion-dot { width: .7rem; height: .7rem; background: #14101c; display: inline-block; }
+.motion-btn[aria-pressed="true"] .motion-dot { background: #24593a; }
+
+/* ---------- The arcade floor ---------- */
+main { display: block; padding: 1rem 1rem 0; }
+main:focus { outline: none; }
+.section { max-width: 76rem; margin: 2rem auto 3rem; }
+.section-head {
+  max-width: 52rem;
+  margin: 0 auto 1.75rem;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  background: rgba(12, 8, 38, .9);
+  border: 3px solid #c9c3e6;
+  box-shadow: 5px 5px 0 #0c0826;
+}
+.section-head h2 {
+  margin: 0 0 .6rem;
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: clamp(.95rem, 2.6vw, 1.35rem);
+  line-height: 1.5;
+  color: #ffe066;
+}
+.section-head p { margin: 0; }
+.section-head .more { margin-top: .75rem; }
+.section-head .more a { font-weight: 700; }
+
+.cabinets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 2.25rem 1.75rem;
+  align-items: stretch;
+}
+.cabinets > li { display: flex; }
+
+/* ---------- One cabinet ---------- */
+.cab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--c-ink);
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.35) 0 10px, transparent 10px calc(100% - 10px), rgba(0,0,0,.35) calc(100% - 10px)),
+    var(--c-body);
+  border: 4px solid #0b0814;
+  border-radius: 10px 10px 4px 4px;
+  box-shadow: 8px 8px 0 rgba(8, 5, 24, .75);
+  padding: 0 14px 0;
+  transition: transform .15s steps(2);
+}
+.cab::before { /* a stripe of trim down each side, like cabinet side art */
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 3px; right: 3px;
+  border-left: 4px solid var(--c-trim);
+  border-right: 4px solid var(--c-trim);
+  border-radius: 8px 8px 0 0;
+  pointer-events: none;
+  opacity: .9;
+}
+.cab:hover, .cab:focus-within { transform: translateY(-4px); }
+
+.cab-marquee {
+  margin: 10px -4px 0;
+  padding: .7rem .5rem;
+  min-height: 4.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--c-marquee);
+  color: var(--c-marquee-ink);
+  border: 4px solid #0b0814;
+  border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), inset 0 4px 0 rgba(255,255,255,.35);
+}
+.cab-marquee h3 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 400;
+  font-size: .78rem;
+  line-height: 1.6;
+}
+.cab:hover .cab-marquee, .cab:focus-within .cab-marquee {
+  box-shadow: inset 0 -6px 0 rgba(0,0,0,.18), inset 0 4px 0 rgba(255,255,255,.35), 0 0 18px 4px var(--c-marquee);
+}
+
+.cab-screen {
+  position: relative;
+  margin: 10px 2px 0;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--c-screen2) 0%, var(--c-screen1) 85%);
+  border: 6px solid #0b0814;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), inset 0 0 24px rgba(0,0,0,.55);
+}
+.cab-screen .sprite {
+  width: 42%;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(3px 3px 0 rgba(0,0,0,.45));
+  animation: bob 1.2s steps(2) infinite;
+}
+.cab-screen .start {
+  position: absolute;
+  bottom: 9%;
+  left: 0; right: 0;
+  text-align: center;
+  font-family: var(--pixel);
+  font-size: .5rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000000;
+  animation: blink 2s steps(1) infinite;
+}
+.cab-screen .tag {
+  position: absolute;
+  top: 7%;
+  left: 0; right: 0;
+  text-align: center;
+  font-family: var(--pixel);
+  font-size: .45rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000000;
+  opacity: .9;
+}
+.cab-screen::after { /* scanlines */
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px);
+  pointer-events: none;
+}
+
+.cab-panel {
+  margin: 12px -6px 0;
+  padding: .9rem .9rem 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.12)), var(--c-body);
+  border-top: 4px solid #0b0814;
+  border-radius: 4px 4px 0 0;
+}
+.controls { display: flex; align-items: center; gap: .55rem; height: 1.6rem; }
+.controls .stick { width: 8px; height: 22px; background: #0b0814; position: relative; margin: 0 .4rem 0 .3rem; }
+.controls .stick::before { content: ""; position: absolute; top: -8px; left: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-btn); border: 3px solid #0b0814; }
+.controls .stick::after { content: ""; position: absolute; bottom: -4px; left: -8px; width: 24px; height: 6px; background: #0b0814; border-radius: 3px; }
+.controls .b { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #0b0814; background: var(--c-trim); }
+.controls .b:nth-child(3) { background: var(--c-marquee); }
+.controls .b:nth-child(4) { background: #ffffff; }
+
+.cab-blurb { margin: 0; font-size: 1rem; }
+.cab-where { margin: 0; font-size: .875rem; opacity: 1; }
+
+.picker { display: flex; flex-direction: column; gap: .3rem; }
+.picker label { font-weight: 700; font-size: .95rem; }
+.picker select {
+  font: inherit;
+  font-size: 1rem;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  color: #14101c;
+  background: #ffffff;
+  border: 3px solid #0b0814;
+  border-radius: 4px;
+  max-width: 100%;
+}
+.picker .note { margin: 0; font-size: .85rem; }
+
+.cab-play {
+  margin-top: auto;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  padding: .7rem 1rem;
+  font-family: var(--pixel);
+  font-size: .8rem;
+  text-decoration: none;
+  color: var(--c-btn-ink);
+  background: var(--c-btn);
+  border: 4px solid #0b0814;
+  border-radius: 6px;
+  box-shadow: 0 5px 0 #0b0814;
+  transition: transform .08s steps(1), box-shadow .08s steps(1);
+}
+.cab-play:hover { color: var(--c-btn-ink); filter: brightness(1.08); }
+.cab-play:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b0814; }
+.cab-play:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 5px 0 #0b0814, 0 0 0 10px #14101c;
+}
+.cab-play .ext { font-family: var(--text); font-size: 1rem; }
+
+.cab-base {
+  margin: 0 -14px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0b0814;
+  border-radius: 0 0 2px 2px;
+}
+.cab-base .coin {
+  width: 22px; height: 18px;
+  background: #2b2440;
+  border: 2px solid #6d6490;
+  display: grid; place-items: center;
+}
+.cab-base .coin::after { content: ""; width: 3px; height: 10px; background: #ff5a4a; box-shadow: 0 0 6px #ff5a4a; }
+
+/* ---------- Footer: the little mountain town ---------- */
+.bottom { margin-top: 2rem; }
+.town { line-height: 0; }
+#town {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.credits {
+  padding: 1.25rem 1rem 1.75rem;
+  background: #0f1d16;
+  border-top: 4px solid #0b0814;
+  text-align: center;
+  color: #ffffff;
+}
+.credits p { margin: .3rem auto; max-width: 48rem; }
+
+/* ---------- Motion ---------- */
+@keyframes bob { 50% { transform: translateY(-6%); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Animation off (the button, or the device asks for reduced motion and the player hasn't turned it on). */
+body.still *, body.still *::before, body.still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+body.still .cab:hover, body.still .cab:focus-within { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body:not(.moving) *, body:not(.moving) *::before, body:not(.moving) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  body:not(.moving) .cab:hover, body:not(.moving) .cab:focus-within { transform: none; }
+}
+
+/* Windows High Contrast / forced colours: keep borders and focus visible. */
+@media (forced-colors: active) {
+  .cab, .cab-marquee, .cab-play, .section-head, .top-bar { border-color: CanvasText; }
+  .cab-play { forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
+  :focus-visible { outline-color: Highlight; }
+}
+
+@media (max-width: 30rem) {
+  .top { padding-top: 1.75rem; }
+  .cab-marquee h3 { font-size: .72rem; }
+}
