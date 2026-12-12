@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Volta's Arcade accounts
- * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com. Users → Arcade users manages the players.
+ * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com. Users → Arcade users manages the players. Rescue requests holds rescues asking to join the Pet Game.
  * Author: Volta Rae
  * Author URI: https://voltarae.com
  * License: AGPL-3.0-or-later
@@ -19,3 +19,4 @@ require_once ARC_DIR . '/core.php';
 require_once ARC_DIR . '/scores.php';
 require_once ARC_DIR . '/pages.php';
 require_once ARC_DIR . '/admin.php';
+require_once ARC_DIR . '/requests.php';

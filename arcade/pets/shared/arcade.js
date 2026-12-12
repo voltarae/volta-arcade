@@ -397,6 +397,8 @@
         RA.el('div', { class: 'ra-foot-small' }, (() => {
           const bits = [[RA.el('a', { href: RA.link('index.html'), text: 'Arcade home' })]];
           if (!RA.siteApi) bits.push([RA.el('a', { href: RA.link('setup.html'), text: 'Rescue setup' })]);
+          // on Volta's own arcade, rescues can ask to be added (a WordPress page beside the games)
+          if (!RA.siteApi && location.hostname === 'arcade.voltarae.com') bits.push([RA.el('a', { href: '/index.php?arcade=rescue', text: 'Add your rescue' })]);
           if (cfg.photoCredit) bits.push([String(cfg.photoCredit)]);
           if (cfg.credit !== false) bits.push(['Arcade by ', RA.el('a', { href: 'https://voltarae.com', text: 'Volta Rae' })]);
           return bits.flatMap((b, i) => i ? [' · '].concat(b) : b);
