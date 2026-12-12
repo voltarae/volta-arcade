@@ -89,6 +89,7 @@
 
 <footer id="ra-foot"></footer>
 <noscript><p class="ra-screen">Rescue Run needs JavaScript turned on.</p></noscript>
+<script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
 <script src="shared/sprites.js"></script>
 <script src="shared/maze-core.js"></script>
@@ -429,7 +430,7 @@
       box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row', style: 'justify-content:center' }, [el('label', { for: 'rr-ini', text: 'Your initials' }), ini, save]));
     }
     let list = RA.scoreList(GAME);
-    box.append(el('h3', { text: 'High scores' }), list,
+    box.append(RA.online(GAME, score, { pet: pet && pet.name, level }) || '', el('h3', { text: 'High scores on this device' }), list,
       el('div', { class: 'ra-row', style: 'justify-content:center' }, [
         el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: newGame, text: '▶ Play again' }),
         el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-h').setAttribute('tabindex', '-1'); $('rr-h').focus(); }, text: 'Choose another pet' }),

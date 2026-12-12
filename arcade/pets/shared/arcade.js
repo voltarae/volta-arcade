@@ -508,6 +508,17 @@
     return RA.el('ol', { class: 'ra-scores' }, l.map(s => RA.el('li', { text: s.ini + ' · ' + s.score + (s.pet ? ' · as ' + s.pet : '') })));
   };
 
+  /* ── Arcade accounts (arcade.voltarae.com): save the score to the player's account and show the arcade board.
+     Needs ../shared/player.js; without it (GitHub Pages, the rescue plugin) this gives null and nothing changes. ── */
+  RA.online = function (game, score, extra) {
+    const AP = typeof self !== 'undefined' && self.ArcadePlayer;
+    if (!AP || RA.rescueId === 'local' || RA.rescueId === 'site') return null;
+    const m = /^(quiz|whoswho)-(.+)$/.exec(game);
+    const id = game === 'rescue-run' ? 'pets-rescue-run' : m ? 'pets-' + m[1] : null;
+    if (!id) return null;
+    return AP.scoreBox(id, RA.rescueId + (m ? ':' + m[2] : ''), Math.round(score) || 0, extra);
+  };
+
   /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
   RA.portraitKey = petId => RA.rescueId + ':' + petId;
   RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;

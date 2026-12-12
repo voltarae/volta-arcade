@@ -116,6 +116,11 @@ kbd {
   box-shadow: 4px 4px 0 #0c0826;
 }
 .help { margin: 0; font-size: .95rem; }
+/* The arcade account line (filled by shared/player.js on arcade.voltarae.com; empty elsewhere) */
+.account { margin: .75rem auto 0; max-width: 52rem; }
+.account:empty { display: none; }
+.account[data-arcade-player] .ap-bar { justify-content: center; padding: .5rem 1rem; background: rgba(12, 8, 38, .88); border: 3px solid #c9c3e6; box-shadow: 4px 4px 0 #0c0826; }
+.account[data-arcade-player] .ap-bar .ap-note { margin-right: 0; }
 .motion-btn {
   font: inherit;
   font-weight: 700;

@@ -49,6 +49,7 @@
 
 <footer id="ra-foot"></footer>
 <noscript><p class="ra-screen">The quiz needs JavaScript turned on.</p></noscript>
+<script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
 <script src="shared/facts.js"></script>
 <script>
@@ -123,7 +124,7 @@
       box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'qz-ini', text: 'Your initials' }), ini, save]));
     }
     const L = RA.rescue.links || {};
-    box.append(el('h3', { text: 'High scores' }), list,
+    box.append(RA.online(game(), score, { right }) || '', el('h3', { text: 'High scores on this device' }), list,
       el('div', { class: 'ra-row' }, [
         el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Play again' }),
         el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another topic' }),

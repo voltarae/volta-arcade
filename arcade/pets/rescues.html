@@ -63,6 +63,7 @@
 
 <footer id="ra-foot"></footer>
 <noscript><p class="ra-screen">The arcade needs JavaScript turned on to play.</p></noscript>
+<script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
 <script src="shared/sprites.js"></script>
 <script>
@@ -201,7 +202,7 @@
         el('label', { for: 'who-ini', text: 'Your initials' }), ini,
         el('button', { class: 'ra-btn ra-btn-accent', type: 'button', onclick: e => { RA.addScore(game, ini.value, score); e.currentTarget.disabled = true; box.querySelector('.ra-scores, .ra-muted:last-child')?.replaceWith(RA.scoreList(game)); RA.say('Saved.'); }, text: 'Save' })]));
     }
-    box.append(el('h3', { text: 'High scores' }), RA.scoreList(game),
+    box.append(RA.online(game, score) || '', el('h3', { text: 'High scores on this device' }), RA.scoreList(game),
       el('div', { class: 'ra-row' }, [el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { startWho(); $('who-choices').querySelector('button')?.focus(); }, text: 'Play again' }),
         el('a', { class: 'ra-btn', href: RA.link('index.html'), text: 'Arcade home' })]));
     RA.beep('win'); $('who-done-h').focus();

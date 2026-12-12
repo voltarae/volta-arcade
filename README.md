@@ -123,6 +123,7 @@ arcade/                 arcade.voltarae.com (everything here but tests/ folders 
   index.html            Volta's Arcade, the front page: a cabinet for every game
   hub/                  its sprites, games list, script and look (see hub/README.md)
   fonts/                Press Start 2P (SIL Open Font License)
+  shared/player.js      arcade accounts in every game: the account bar, saved scores, the high-score boards
   rescues.html  maze.html  quiz.html  builder.html  setup.html
                         forward old links to the same page in pets/
   pets/                 the Rescue Arcade (the Pet Game), at arcade.voltarae.com/pets/
@@ -137,18 +138,46 @@ arcade/                 arcade.voltarae.com (everything here but tests/ folders 
     rescues/<id>/       one folder per rescue
     tests/              node --test arcade/pets/tests/*.test.js
 tests/hub/              node --test tests/hub/*.test.js (Volta's Arcade)
+tests/accounts/         tests/accounts/run.sh (a throwaway WordPress on SQLite, for the arcade accounts)
+wp/mu-plugins/          the arcade accounts, uploaded to wp-content/mu-plugins/ on arcade.voltarae.com
+  arcade-accounts.php   loads the rest (a must-use plugin: on as soon as it's there, nothing to switch on)
+  arcade-accounts/      core.php (the Arcade Player role, Settings → Arcade, sign-up and the account API),
+                        pages.php (log in, sign up, account, privacy), scores.php (saved scores and boards),
+                        admin.php (Users → Arcade users)
 wordpress-plugin/rescue-arcade/
   rescue-arcade.php     the plugin
   includes/             settings, the settings page, animals, the two read-only addresses, the shortcode
   assets/               the settings page's script, and the frame that grows to fit the arcade
 tools/build_plugin.py   builds dist/rescue-arcade.zip (the plugin plus the pages in arcade/pets/, as app/)
 tools/deploy.py         the DreamHost upload
-.github/workflows/      Deploy to DreamHost; Build the WordPress plugin; Volta's Arcade checks
+.github/workflows/      Deploy to DreamHost; Build the WordPress plugin; Volta's Arcade checks; Arcade accounts checks
 index.html              sends visitors to arcade/ (for GitHub Pages)
 LICENSE  NOTICE.md      GNU AGPL v3 or later, and what it doesn't cover
 ```
 
-Scores, settings and saved portraits stay in the browser on each device.
+Settings and saved portraits stay in the browser on each device. Scores do too, and on arcade.voltarae.com a player
+with a free arcade account also gets their scores saved to their account and their best ones on the arcade
+high-score boards.
+
+## Arcade accounts (arcade.voltarae.com)
+
+arcade.voltarae.com runs WordPress beside the games, the same way the Starmatic accounts work on voltarae.com:
+
+- **Arcade users** have the role **Arcade Player**. They sign up on the arcade's own page (`/join/`): a player name,
+  an email, Cloudflare's person check, then a 6-digit code sent by email and a password. They log in at `/login/`
+  and manage everything at `/account/`: their name, staying on the boards or not, email, password, a download of their
+  data, and deleting their account. They never see the WordPress dashboard.
+- **Users → Arcade users** lists every player with WordPress's own tools (edit, send a password reset, delete), plus
+  taking a player off the boards and clearing their scores. **Settings → Arcade** turns sign-ups and the boards on or
+  off and holds the Cloudflare Turnstile keys.
+- **Saved scores:** a game sends its final score (`POST /index.php?rest_route=/arcade/v1/scores`) and shows the board
+  (`GET …/scores&game=…&board=…`). Only games listed in `arc_games()` (`wp/mu-plugins/arcade-accounts/scores.php`)
+  keep scores, each with a highest possible score. Scores come from the player's own browser, so the boards are for
+  fun, not prizes.
+- The pages also work without pretty permalinks, at `/index.php?arcade=login` and so on. If the server ever hands
+  `/` to WordPress, WordPress shows the arcade's own `index.html`, so the front page is always Volta's Arcade.
+- Where there's no WordPress (GitHub Pages, a copy on your own computer, the Rescue Arcade plugin on a rescue's own
+  site) `shared/player.js` does nothing, and the games keep their on-device scores.
 
 ## Hosting
 
@@ -158,6 +187,7 @@ It lives at **arcade.voltarae.com** on DreamHost and stays in step with GitHub t
 - Every pull request that changes the site gets a preview of what a merge would upload.
 - By hand: **Actions → Deploy to DreamHost → Run workflow** (keep “Preview only” ticked to look first).
 - The server’s copy of a file is saved to `~/site-backups/arcade.voltarae.com-<date>/` before it’s replaced. Nothing on the server is deleted, and test folders stay in GitHub.
+- `wp/mu-plugins/` goes to `wp-content/mu-plugins/`, only once WordPress is installed in the site's folder.
 
 It uses repository secrets (Settings → Secrets and variables → Actions): **DH_PASSWORD**, the DreamHost SFTP password for the user that owns arcade.voltarae.com, and **DH_USER**, that user's name (without it, `dh_x4iudw`, the voltarae.com user, is used). The folder is `~/arcade.voltarae.com` unless a **DH_PATH** variable says otherwise. Until the password is there, the workflow skips the upload with a note. A copy of this repository has none of these secrets, so its workflow skips the upload too.
 
