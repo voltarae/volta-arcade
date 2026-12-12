@@ -14,6 +14,12 @@ It is the front page of **arcade.voltarae.com**. The Pet Game (the Rescue Arcade
 
 The pixel font is in `arcade/fonts/` (Press Start 2P, SIL Open Font License). The Pet Game keeps its own copy in `pets/fonts/`, so it still works on its own and in the WordPress plugin.
 
+## The cabinets
+
+Each cabinet is an upright arcade machine seen from the front, drawn in plain CSS (`hub.css`): a marquee across the top whose art lights up when the cabinet is hovered or focused, a light bezel around the screen (title, pixel character, tag and "Press start"), a control deck tilted toward the player with a joystick and three buttons that light up, the front panel with the words and the **Play** button, and a kick plate with a coin door. Only the marquee title, the words, the rescue picker and Play are read out by screen readers; the rest is art.
+
+The look was inspired by Steve G's "Arcade Cabinet Pure CSS" on CodePen. No code was copied from it: it shows no license, and this version is written from scratch.
+
 ## Adding a game
 
 Add an entry to `GAMES` in `games.js`. The tests check that every cabinet's words are readable on its colors (4.5:1), that every sprite is a clean grid and that every link is `https://` or on this site. Run them with `node --test tests/hub/*.test.js` from the top of the repository.

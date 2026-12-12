@@ -126,3 +126,18 @@ test('old Pet Game addresses lead to pets/', () => {
   const old = fs.readFileSync(path.join(HUB, 'index.html'), 'utf8');
   assert.ok(old.includes("location.replace('../'"), 'hub/ forwards to the front page');
 });
+
+test('each cabinet is built like a real one, and only its words are read out', () => {
+  const js = fs.readFileSync(path.join(HUB, 'hub.js'), 'utf8');
+  // Top to bottom: marquee with the title, bezel and screen, tilted control deck, front panel, kick plate.
+  const order = ['class="cab-top"', 'class="cab-bezel"', 'class="cab-deck"', 'class="cab-front"', 'class="cab-kick"'];
+  let at = -1;
+  for (const part of order) { const i = js.indexOf(part); assert.ok(i > at, part + ' is in place'); at = i; }
+  assert.match(js, /class="cab-top">[\s\S]{0,200}<h3 id=/, 'the marquee holds the heading');
+  for (const art of ['cab-bezel', 'cab-deck', 'cab-kick', 'm-side']) {
+    assert.match(js, new RegExp('class="' + art + '" aria-hidden="true"'), art + ' is hidden from screen readers');
+  }
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  assert.match(css, /perspective:/, 'the control deck has depth');
+  assert.match(css, /rotateX\(/, 'the control deck tilts toward the player');
+});

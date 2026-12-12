@@ -52,20 +52,37 @@
         (D.RESCUES.length < 2 ? '<p class="note">More rescues are on the way.</p>' : '') +
         '</div>';
     }
+    // Built like a real cabinet front, top to bottom: the lit marquee, the bezel around the screen,
+    // the control deck tilted toward the player, the front panel with the words and the Play button,
+    // and the kick plate with its coin door. Only the marquee title, the words and the controls
+    // that do something are read out; the rest is art.
+    const art = SP.svg(g.sprite, 'm-art');
     return '<li><article class="cab" aria-labelledby="' + tid + '" style="' + style + '">' +
-      '<div class="cab-marquee"><h3 id="' + tid + '">' + esc(g.title) + '</h3></div>' +
-      '<div class="cab-screen" aria-hidden="true">' +
-        '<span class="tag">' + esc(g.tag) + '</span>' + SP.svg(g.sprite) +
-        '<span class="start">Press start</span></div>' +
-      '<div class="cab-panel">' +
-        '<div class="controls" aria-hidden="true"><span class="stick"></span><span class="b"></span><span class="b"></span><span class="b"></span></div>' +
+      '<div class="cab-top">' +
+        '<span class="m-side" aria-hidden="true">' + art + '</span>' +
+        '<h3 id="' + tid + '">' + esc(g.title) + '</h3>' +
+        '<span class="m-side" aria-hidden="true">' + art + '</span>' +
+      '</div>' +
+      '<div class="cab-bezel" aria-hidden="true">' +
+        '<div class="cab-screen">' +
+          '<span class="scr-title">' + esc(g.title) + '</span>' +
+          SP.svg(g.sprite) +
+          '<span class="scr-tag">' + esc(g.tag) + '</span>' +
+          '<span class="start">Press start</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cab-deck" aria-hidden="true"><div class="cab-board">' +
+        '<span class="joy"><span class="joy-stick"></span></span>' +
+        '<span class="btns"><span class="b b-red"></span><span class="b b-yellow"></span><span class="b b-green"></span></span>' +
+      '</div></div>' +
+      '<div class="cab-front">' +
         '<p class="cab-blurb">' + esc(g.blurb) + '</p>' +
         '<p class="cab-where">Plays at ' + esc(g.where) + '</p>' +
         picker +
         '<a class="cab-play" href="' + esc(href) + '"' + (g.rescuePicker ? ' id="pet-play"' : '') + '>' +
           '<span aria-hidden="true">▶</span>Play<span class="sr-only"> ' + playExtra + '</span></a>' +
       '</div>' +
-      '<div class="cab-base" aria-hidden="true"><span class="coin"></span><span class="coin"></span></div>' +
+      '<div class="cab-kick" aria-hidden="true"><span class="coin-door"><span class="coin"></span><span class="coin"></span></span></div>' +
       '</article></li>';
   }
 
