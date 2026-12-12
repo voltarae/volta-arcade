@@ -1,0 +1,29 @@
+# Notice
+
+Rescue Arcade
+Copyright © 2026 Volta Rae (https://voltarae.com)
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero
+General Public License as published by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License in [LICENSE](LICENSE) for more details.
+
+This covers the standalone arcade (`arcade/`) and the WordPress plugin (`wordpress-plugin/`) alike.
+
+## What the license doesn't cover
+
+- **Each rescue's own things.** The names, logos, colors, animal photos, animal names and stories in
+  `arcade/rescues/` (and whatever a rescue enters in the plugin's settings) belong to that rescue. They are
+  here so the arcade can show that rescue; they are not part of the license. Use your own rescue's.
+- **Volta Rae's name.** If you publish or run a changed version, don't present it as made or endorsed by
+  Volta Rae. You may say it is "based on Rescue Arcade by Volta Rae", with a link to
+  https://github.com/voltarae/volta-arcade, and you must keep the copyright notices and give people a link to
+  your version's source code, as the license requires.
+
+Rescues using the arcade as it is, sharing links to it, writing about it and making videos of it are all welcome.
+
+## Fonts
+
+The font in `arcade/fonts/` (Press Start 2P, by CodeMan38) keeps its own license, the SIL Open Font License 1.1
+(`arcade/fonts/OFL-Press-Start-2P.txt`).

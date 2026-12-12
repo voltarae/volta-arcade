@@ -1,0 +1,82 @@
+# Build the Rescue Arcade WordPress plugin zip.
+#
+#   • Every pull request and every merge to main that touches the arcade or the plugin:
+#     checks the PHP, builds rescue-arcade.zip and keeps it as a download on the run
+#     (Actions → this run → Artifacts → rescue-arcade-plugin).
+#   • A version tag like v1.0.0 (matching the plugin's Version) also makes a GitHub release
+#     with rescue-arcade.zip attached, for anyone to download.
+
+name: Build the WordPress plugin
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'arcade/**'
+      - 'wordpress-plugin/**'
+      - 'tools/build_plugin.py'
+      - '.github/workflows/plugin.yml'
+      - 'LICENSE'
+      - 'NOTICE.md'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'arcade/**'
+      - 'wordpress-plugin/**'
+      - 'tools/build_plugin.py'
+      - '.github/workflows/plugin.yml'
+      - 'LICENSE'
+      - 'NOTICE.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and build the plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: PHP has no syntax errors
+        run: |
+          php --version | head -1
+          find wordpress-plugin -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Arcade tests pass
+        run: node --test arcade/tests/*.test.js
+
+      - name: Build rescue-arcade.zip
+        run: |
+          python3 tools/build_plugin.py
+          unzip -l dist/rescue-arcade.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rescue-arcade-plugin
+          path: dist/rescue-arcade.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag matches the plugin's version
+        run: |
+          v=$(sed -n 's/^ \* Version: *//p' wordpress-plugin/rescue-arcade/rescue-arcade.php | head -1)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME doesn't match plugin Version $v"; exit 1; }
+      - run: python3 tools/build_plugin.py
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/rescue-arcade.zip --title "Rescue Arcade $GITHUB_REF_NAME" \
+            --notes "WordPress plugin: download rescue-arcade.zip, then Plugins → Add New Plugin → Upload Plugin. See the README for setup."

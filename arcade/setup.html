@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f6fb3">
+  <title>Rescue Setup · Rescue Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%9B%A0</text></svg>">
+  <link rel="stylesheet" href="shared/arcade.css">
+  <style>
+    .su-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.2rem 1rem}
+    .su-color{display:flex;gap:.5rem;align-items:center}
+    .su-color input[type=color]{width:52px;height:44px;padding:0;border:3px solid #000}
+    .su-color input[type=text]{width:8em}
+    table.su-t{width:100%;border-collapse:collapse}
+    .su-t th,.su-t td{border:2px solid var(--ra-border);padding:.35rem .5rem;text-align:left;vertical-align:middle}
+    .su-scroll{overflow-x:auto}
+    .su-pass{font-weight:700}
+    .su-logo-prev{max-width:160px;max-height:96px;border:3px solid #000;background:#fff;padding:4px}
+  </style>
+</head>
+<body data-page-title="Rescue Setup">
+<header id="ra-head"></header>
+
+<main id="main" tabindex="-1">
+  <section class="ra-screen" aria-labelledby="su-h">
+    <h2 id="su-h">Rescue Setup</h2>
+    <p>Set up the arcade for a rescue: its name, logo, colors, links and animals. Everything here stays on this device until you download the files.</p>
+    <ol>
+      <li>Fill in the details below. It starts from the rescue you’re looking at now.</li>
+      <li>Press <strong>Preview</strong> to try the whole arcade with these settings.</li>
+      <li>Download <strong>rescue.json</strong>, <strong>pets.json</strong> and the logo, and put them in a new folder inside <code>arcade/rescues/</code> named with the rescue’s ID.</li>
+      <li>Open the arcade with <code>?rescue=</code> and the ID at the end of the address.</li>
+    </ol>
+  </section>
+
+  <form id="su-form" novalidate>
+    <fieldset class="ra-screen">
+      <legend>About the rescue</legend>
+      <div class="su-grid">
+        <div class="ra-field"><label for="f-name">Full name</label><input id="f-name" name="name" required autocomplete="organization"></div>
+        <div class="ra-field"><label for="f-shortName">Short name <span class="ra-muted">(for small spaces)</span></label><input id="f-shortName" name="shortName"></div>
+        <div class="ra-field"><label for="f-id">ID for the web address <span class="ra-muted">(letters, numbers and dashes)</span></label><input id="f-id" name="id" pattern="[a-z0-9-]+" aria-describedby="f-id-hint"><p class="ra-muted" id="f-id-hint"></p></div>
+        <div class="ra-field"><label for="f-arcadeTitle">Arcade title</label><input id="f-arcadeTitle" name="arcadeTitle"></div>
+        <div class="ra-field"><label for="f-location">City and state</label><input id="f-location" name="location"></div>
+        <div class="ra-field" style="grid-column:1/-1"><label for="f-tagline">Welcome line on the arcade home page</label><input id="f-tagline" name="tagline"></div>
+      </div>
+      <fieldset style="border:0;padding:0;margin:.5rem 0 0">
+        <legend>Animals they rescue</legend>
+        <label class="ra-check"><input type="checkbox" id="f-sp-cat"> Cats</label>
+        <label class="ra-check"><input type="checkbox" id="f-sp-dog"> Dogs</label>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="ra-screen">
+      <legend>Logo</legend>
+      <div class="ra-row">
+        <div class="ra-field"><label for="f-logo-file">Logo picture (PNG, JPG, WebP or SVG)</label><input type="file" id="f-logo-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></div>
+        <img id="su-logo-prev" class="su-logo-prev" alt="" hidden>
+      </div>
+      <div class="ra-field"><label for="f-logoAlt">Logo description for screen readers</label><input id="f-logoAlt" name="logoAlt"></div>
+      <button class="ra-btn ra-btn-sm" type="button" id="su-logo-clear">Use initials instead of a logo</button>
+      <p class="ra-muted">With no logo, the header shows the rescue’s initials in a pixel badge.</p>
+    </fieldset>
+
+    <fieldset class="ra-screen">
+      <legend>Colors</legend>
+      <p class="ra-muted">Pick the rescue’s brand colors. The arcade picks black or white text for each one, and darkens text when it needs to, so every screen stays easy to read.</p>
+      <div class="su-grid" id="su-colors"></div>
+      <h3 id="su-report-h" style="font-size:1rem">Readability check</h3>
+      <div class="su-scroll"><table class="su-t" aria-labelledby="su-report-h"><thead><tr><th scope="col">Where</th><th scope="col">Contrast</th><th scope="col">Result</th></tr></thead><tbody id="su-report"></tbody></table></div>
+    </fieldset>
+
+    <fieldset class="ra-screen">
+      <legend>Links</legend>
+      <div class="su-grid" id="su-links"></div>
+    </fieldset>
+
+    <fieldset class="ra-screen">
+      <legend>Animals</legend>
+      <p>Bring in the rescue’s animal list as a spreadsheet saved as CSV, or a JSON file. Exports from Wagtopia, Petstablished, Petfinder or a Google Sheet work if they have columns like Name, Species, Status, Photo URL and Description.</p>
+      <div class="ra-row">
+        <div class="ra-field"><label for="su-import">Animal list file (CSV or JSON)</label><input type="file" id="su-import" accept=".csv,.json,text/csv,application/json"></div>
+        <a class="ra-btn ra-btn-sm" id="su-template" href="rescues/_template/pets.csv" download>⬇ Sample spreadsheet</a>
+      </div>
+      <p id="su-import-msg" role="status"></p>
+      <div class="su-scroll"><table class="su-t" aria-describedby="su-pets-sum"><caption id="su-pets-sum" style="text-align:left;font-weight:700"></caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Status</th><th scope="col">Photo</th><th scope="col"><span class="ra-sr">Remove</span></th></tr></thead>
+        <tbody id="su-pets"></tbody></table></div>
+      <details style="margin-top:1rem">
+        <summary>Add one animal by hand</summary>
+        <div class="su-grid">
+          <div class="ra-field"><label for="np-name">Name</label><input id="np-name"></div>
+          <div class="ra-field"><label for="np-species">Species</label><select id="np-species"><option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option></select></div>
+          <div class="ra-field"><label for="np-status">Status</label><select id="np-status"><option value="adoptable">Adoptable</option><option value="pending">Adoption pending</option><option value="adopted">Adopted</option></select></div>
+          <div class="ra-field"><label for="np-tagline">One-line personality</label><input id="np-tagline"></div>
+          <div class="ra-field"><label for="np-photo">Photo web address</label><input id="np-photo" type="url" inputmode="url"></div>
+          <div class="ra-field"><label for="np-profile">Profile page web address</label><input id="np-profile" type="url" inputmode="url"></div>
+        </div>
+        <button class="ra-btn ra-btn-sm" type="button" id="np-add">+ Add animal</button>
+      </details>
+    </fieldset>
+
+    <section class="ra-screen" aria-labelledby="su-out-h">
+      <h2 id="su-out-h">Try it and save it</h2>
+      <div class="ra-row">
+        <button class="ra-btn ra-btn-primary" type="button" id="su-preview">▶ Preview the arcade</button>
+        <button class="ra-btn" type="button" id="su-dl-rescue">⬇ rescue.json</button>
+        <button class="ra-btn" type="button" id="su-dl-pets">⬇ pets.json</button>
+        <button class="ra-btn" type="button" id="su-dl-csv">⬇ pets.csv (for a spreadsheet)</button>
+        <button class="ra-btn" type="button" id="su-dl-logo" hidden>⬇ Logo file</button>
+      </div>
+      <p id="su-msg" role="status"></p>
+      <button class="ra-btn ra-btn-sm" type="button" id="su-reset">Start over from the published settings</button>
+    </section>
+  </form>
+</main>
+
+<footer id="ra-foot"></footer>
+<noscript><p class="ra-screen">Setup needs JavaScript turned on.</p></noscript>
+<script src="shared/arcade.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = RA.$, el = RA.el;
+  const DRAFT = 'ra-local-rescue';
+  const COLORS = [['primary', 'Main color (header bar)'], ['accent', 'Highlight color (buttons)'], ['background', 'Page background'], ['surface', 'Screen panels'], ['text', 'Text']];
+  const LINKS = [['website', 'Website'], ['adopt', 'Adoptable animals page'], ['apply', 'Adoption application'], ['foster', 'Foster page'], ['donate', 'Donate page'], ['happyTails', 'Happy tails page'], ['petfinder', 'Petfinder page'], ['wagtopia', 'Wagtopia page'], ['email', 'Email'], ['phone', 'Phone']];
+  const TEXT = ['name', 'shortName', 'id', 'arcadeTitle', 'location', 'tagline', 'logoAlt'];
+  let cfg, pets, logoData = '', logoName = '';
+
+  function fill() {
+    TEXT.forEach(k => { $('f-' + k).value = cfg[k] || ''; });
+    const sp = cfg.species || ['cat', 'dog'];
+    $('f-sp-cat').checked = sp.includes('cat'); $('f-sp-dog').checked = sp.includes('dog');
+    const cc = $('su-colors'); cc.replaceChildren();
+    COLORS.forEach(([k, label]) => {
+      const v = (cfg.colors || {})[k] || RA.FALLBACK_RESCUE.colors[k];
+      const pick = el('input', { type: 'color', id: 'c-' + k, value: v, 'aria-describedby': 'c-' + k + '-l' });
+      const hex = el('input', { type: 'text', id: 'c-' + k + '-hex', value: v, 'aria-label': label + ', as a hex code', spellcheck: 'false' });
+      pick.addEventListener('input', () => { hex.value = pick.value; changed(); });
+      hex.addEventListener('input', () => { if (RA.hexToRgb(hex.value)) { pick.value = hex.value.startsWith('#') ? hex.value : '#' + hex.value; changed(); } });
+      cc.append(el('div', { class: 'ra-field' }, [el('label', { for: 'c-' + k, id: 'c-' + k + '-l', text: label }), el('div', { class: 'su-color' }, [pick, hex])]));
+    });
+    const lk = $('su-links'); lk.replaceChildren();
+    LINKS.forEach(([k, label]) => lk.append(el('div', { class: 'ra-field' }, [el('label', { for: 'l-' + k, text: label }),
+      el('input', { id: 'l-' + k, type: k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'url', inputmode: k === 'phone' ? 'tel' : k === 'email' ? 'email' : 'url', value: (cfg.links || {})[k] || '' })])));
+    logoData = /^data:image\//.test(cfg.logo || '') ? cfg.logo : '';
+    logoName = cfg.logo && !logoData ? cfg.logo : '';
+    showLogo();
+    petsTable(); report(); idHint();
+  }
+  function read() {
+    const out = Object.assign({}, cfg);
+    TEXT.forEach(k => { out[k] = $('f-' + k).value.trim(); });
+    out.id = RA.slug(out.id || out.shortName || out.name) || 'my-rescue';
+    out.species = [$('f-sp-cat').checked && 'cat', $('f-sp-dog').checked && 'dog'].filter(Boolean);
+    out.colors = {}; COLORS.forEach(([k]) => { out.colors[k] = $('c-' + k).value; });
+    out.links = {}; LINKS.forEach(([k]) => { const v = $('l-' + k).value.trim(); if (v) out.links[k] = v; });
+    out.logo = logoData || logoName || '';
+    out.pets = { source: 'json', url: 'pets.json' };
+    return out;
+  }
+  function changed() { cfg = read(); report(); idHint(); save(); }
+  function save() { RA.LS.set(DRAFT, { config: cfg, pets }); }
+  function idHint() {
+    const id = RA.slug($('f-id').value || $('f-shortName').value || $('f-name').value) || 'my-rescue';
+    $('f-id-hint').textContent = 'Folder: rescues/' + id + '/ · Address ends with ?rescue=' + id;
+  }
+  function report() {
+    const rows = RA.brandReport(read().colors);
+    $('su-report').replaceChildren(...rows.map(r => el('tr', {}, [el('th', { scope: 'row', text: r.label }), el('td', { text: r.ratio + ' to 1 (needs ' + r.need + ')' }),
+      el('td', { class: 'su-pass', text: r.pass ? '✓ Easy to read' : '✗ Too faint: pick a lighter or darker color' })])));
+    RA.applyBrand(Object.assign({}, read(), { logo: logoData || '' }));   // live preview on this page
+  }
+  function showLogo() {
+    const img = $('su-logo-prev');
+    if (logoData) { img.src = logoData; img.hidden = false; img.alt = 'Logo preview'; }
+    else if (logoName) { img.src = RA.resolveAsset(logoName); img.hidden = false; img.alt = 'Current logo'; }
+    else { img.hidden = true; img.removeAttribute('src'); }
+    $('su-dl-logo').hidden = !logoData;
+  }
+
+  /* ── Pets ── */
+  function petsTable() {
+    const tb = $('su-pets'); tb.replaceChildren();
+    const a = pets.filter(p => p.status !== 'adopted').length;
+    $('su-pets-sum').textContent = pets.length + ' animals: ' + a + ' looking for a home, ' + (pets.length - a) + ' adopted';
+    pets.forEach((p, i) => {
+      const st = el('select', { 'aria-label': 'Status for ' + p.name }, [['adoptable', 'Adoptable'], ['pending', 'Adoption pending'], ['adopted', 'Adopted']].map(([v, t]) => el('option', { value: v, selected: p.status === v, text: t })));
+      st.addEventListener('change', () => { p.status = st.value; save(); petsTable(); RA.say(p.name + ' is now ' + RA.statusLabel(p.status) + '.'); });
+      const rm = el('button', { class: 'ra-btn ra-btn-sm', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + p.name });
+      rm.addEventListener('click', () => { pets.splice(i, 1); save(); petsTable(); RA.say(p.name + ' removed.'); $('su-import').focus(); });
+      tb.append(el('tr', {}, [el('th', { scope: 'row', text: p.name }), el('td', { text: p.species }), el('td', {}, [st]),
+        el('td', {}, [p.photo ? el('img', { src: p.photo, alt: '', width: 48, height: 48, style: 'object-fit:cover', loading: 'lazy' }) : el('span', { class: 'ra-muted', text: 'none' })]), el('td', {}, [rm])]));
+    });
+  }
+  function importFile(f) {
+    const msg = $('su-import-msg');
+    if (!f) return;
+    if (f.size > 5e6) { msg.textContent = '✗ That file is too big (over 5 MB).'; return; }
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const list = RA.petsFromText(String(r.result), f.name);
+        if (!list.length) throw new Error('none');
+        pets = list; save(); petsTable();
+        const a = list.filter(p => p.status !== 'adopted').length;
+        msg.textContent = '✓ Brought in ' + list.length + ' animals: ' + a + ' looking for a home and ' + (list.length - a) + ' adopted. Check the status of each one below.';
+      } catch (e) { msg.textContent = '✗ No animals found in that file. It needs a header row with at least a Name column.'; }
+    };
+    r.readAsText(f);
+  }
+
+  function download(name, text, type) {
+    const a = el('a', { download: name });
+    a.href = URL.createObjectURL(new Blob([text], { type }));   // a file made right here
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function publishable() {
+    const c = read();
+    if (logoData) c.logo = 'logo.' + ((logoData.match(/^data:image\/(png|jpeg|webp|svg\+xml)/) || [, 'png'])[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg'));
+    return c;
+  }
+  const cleanPets = () => pets.map(p => { const o = {}; Object.keys(p).forEach(k => { if (p[k] !== '' && p[k] != null) o[k] = p[k]; }); return o; });
+
+  RA.start(function (data) {
+    const local = RA.rescueId === 'local' ? RA.LS.get(DRAFT, null) : null;
+    cfg = JSON.parse(JSON.stringify((local && local.config) || data.rescue));
+    pets = JSON.parse(JSON.stringify((local && local.pets) || data.pets));
+    if (cfg === RA.FALLBACK_RESCUE || cfg.id === 'demo') cfg.id = '';
+    fill();
+    $('su-form').addEventListener('input', e => { if (e.target.closest('#su-colors') || e.target.closest('details') || e.target.type === 'file') return; changed(); });
+    $('su-form').addEventListener('submit', e => e.preventDefault());
+    $('f-logo-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 1.5e6) { RA.say('That logo is over 1.5 MB. Try a smaller file.', true); return; }
+      const r = new FileReader();
+      r.onload = () => { logoData = String(r.result); logoName = ''; if (!$('f-logoAlt').value) $('f-logoAlt').value = ($('f-name').value || 'Rescue') + ' logo'; showLogo(); changed(); RA.say('Logo added.'); };
+      r.readAsDataURL(f);
+    });
+    $('su-logo-clear').addEventListener('click', () => { logoData = ''; logoName = ''; $('f-logo-file').value = ''; showLogo(); changed(); RA.say('Using initials.'); });
+    $('su-import').addEventListener('change', e => importFile(e.target.files[0]));
+    $('np-add').addEventListener('click', () => {
+      const name = $('np-name').value.trim();
+      if (!name) { RA.say('Give the animal a name first.', true); $('np-name').focus(); return; }
+      const p = RA.normalizePet({ name, species: $('np-species').value, status: $('np-status').value, tagline: $('np-tagline').value, photo: $('np-photo').value, profileUrl: $('np-profile').value }, pets.length);
+      if (pets.some(q => q.id === p.id)) p.id += '-' + (pets.length + 1);
+      pets.push(p); save(); petsTable();
+      ['np-name', 'np-tagline', 'np-photo', 'np-profile'].forEach(id => { $(id).value = ''; });
+      RA.say(name + ' added.'); $('np-name').focus();
+    });
+    $('su-preview').addEventListener('click', () => { changed(); location.href = 'index.html?rescue=local'; });
+    $('su-dl-rescue').addEventListener('click', () => { changed(); download('rescue.json', JSON.stringify(publishable(), null, 2) + '\n', 'application/json'); $('su-msg').textContent = 'Put rescue.json in rescues/' + publishable().id + '/.'; });
+    $('su-dl-pets').addEventListener('click', () => download('pets.json', JSON.stringify(cleanPets(), null, 2) + '\n', 'application/json'));
+    $('su-dl-csv').addEventListener('click', () => download('pets.csv', RA.toCSV(cleanPets(), ['name', 'species', 'breed', 'sex', 'age', 'size', 'status', 'tagline', 'story', 'photo', 'profileUrl', 'bondedWith', 'coat']), 'text/csv'));
+    $('su-dl-logo').addEventListener('click', () => { const a = el('a', { download: publishable().logo }); a.href = logoData; document.body.append(a); a.click(); a.remove(); });
+    $('su-reset').addEventListener('click', () => {
+      RA.LS.set(DRAFT, null);
+      location.href = 'setup.html?rescue=' + (RA.rescueId === 'local' ? RA.LS.get('ra-rescue', RA.DEFAULT_RESCUE) : RA.rescueId);
+    });
+  });
+})();
+</script>
+</body>
+</html>
