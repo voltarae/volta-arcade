@@ -9,6 +9,7 @@ on:
       - 'wp/**'
       - 'arcade/shared/**'
       - 'arcade/pets/**'
+      - 'arcade/plants/**'
       - 'arcade/index.html'
       - 'tests/accounts/**'
       - '.github/workflows/accounts-tests.yml'
