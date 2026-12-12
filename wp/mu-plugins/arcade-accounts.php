@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Volta's Arcade accounts
- * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com. Users → Arcade users manages the players.
+ * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com, and Starmatic skies saved to arcade accounts. Users → Arcade users manages the players.
  * Author: Volta Rae
  * Author URI: https://voltarae.com
  * License: AGPL-3.0-or-later
@@ -17,5 +17,6 @@ define( 'ARC_DIR', __DIR__ . '/arcade-accounts' );
 
 require_once ARC_DIR . '/core.php';
 require_once ARC_DIR . '/scores.php';
+require_once ARC_DIR . '/starmatic.php';
 require_once ARC_DIR . '/pages.php';
 require_once ARC_DIR . '/admin.php';
