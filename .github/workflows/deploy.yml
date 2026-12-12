@@ -1,4 +1,10 @@
-# Deploy Volta's Arcade (the arcade/ folder: the front page, hub/ and the Pet Game in pets/) to arcade.voltarae.com on DreamHost (SFTP).
+# Deploy Volta's Arcade (the arcade/ folder: the front page, hub/, the Pet Game in pets/, the plant games in plants/
+# and Starmatic in starmatic/) to arcade.voltarae.com on DreamHost (SFTP).
+#
+#   • Starmatic isn't kept in this repo: each upload copies Starmatic's latest main from voltarae/starmatic
+#     (tools/build_starmatic.py), so the arcade plays what Starmatic's own repo has published. To bring a
+#     Starmatic change to the arcade without merging anything here: Actions → "Deploy to DreamHost" → Run workflow,
+#     with "Preview only" unticked.
 #
 #   • Every merge to main that changes the site deploys by itself. The arcade's tests run
 #     first, and nothing is uploaded unless they pass.
@@ -28,6 +34,7 @@ on:
     paths:
       - 'arcade/**'
       - 'tools/deploy.py'
+      - 'tools/build_starmatic.py'
       - 'wp/**'
       - '.github/workflows/deploy.yml'
   pull_request:            # preview only: shows what a merge would upload, uploads nothing
@@ -35,6 +42,7 @@ on:
     paths:
       - 'arcade/**'
       - 'tools/deploy.py'
+      - 'tools/build_starmatic.py'
       - 'wp/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
@@ -71,7 +79,7 @@ jobs:
           done
           for f in arcade/pets/shared/*.js arcade/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
           node --test arcade/pets/tests/*.test.js
-          python3 -m py_compile tools/deploy.py
+          python3 -m py_compile tools/deploy.py tools/build_starmatic.py
           python3 tools/deploy.py --list
 
   deploy:
@@ -93,6 +101,10 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "false" ]; then echo "::error::$msg"; exit 1; fi
           echo "::notice title=Upload skipped::$msg"
           echo "### Upload skipped: $msg" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Copy Starmatic onto the arcade (from voltarae/starmatic main)
+        # if GitHub can't be reached, the rest still uploads and the server keeps the Starmatic it has
+        run: python3 tools/build_starmatic.py || echo "::warning title=Starmatic not copied::Starmatic couldn't be copied this time. The arcade keeps the Starmatic it has."
 
       - name: Version CSS/JS links (so browsers load the new files)
         if: env.HAS_LOGIN == 'yes'

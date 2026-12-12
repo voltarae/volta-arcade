@@ -240,8 +240,9 @@ function arc_page_account() {
         . '<label for="newpass">New password</label><input type="password" id="newpass" autocomplete="new-password" minlength="8" aria-describedby="np-hint"><p class="hint" id="np-hint">Leave it empty to keep your password.</p>'
         . '<label for="cur">Current password</label><input type="password" id="cur" autocomplete="current-password" required aria-describedby="cur-hint"><p class="hint" id="cur-hint">Needed to change your email or password.</p>'
         . '<button class="go" type="submit">Save changes</button></form>'
+        . apply_filters( 'arc_account_sections', '', $u )   // starmatic.php adds the player's Starmatic skies and devices
         . '<h2>Your data</h2><p><button type="button" id="export">Download my data</button></p>'
-        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account and all your scores for good.' : 'Delete all your saved scores for good.' ) . '</p>'
+        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account, all your scores and your Starmatic skies for good.' : 'Delete all your saved scores for good.' ) . '</p>'
         . '<label for="delpass">Your password</label><input type="password" id="delpass" autocomplete="current-password" required>'
         . '<button class="danger" type="submit">' . ( $cfg['playerOnly'] ? 'Delete my account' : 'Delete my scores' ) . '</button></form>'
         . '<p><a class="btn" href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ) ) ) ) . '">Log out</a> <a class="btn" href="' . esc_url( arc_home() ) . '">Back to the arcade</a></p></div>'

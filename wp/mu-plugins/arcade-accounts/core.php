@@ -231,8 +231,9 @@ function arc_account_routes() {
     // everything kept about this player, as one file
     register_rest_route( $ns, '/me/export', $mine + array( 'methods' => 'GET', 'callback' => function () {
         $u = wp_get_current_user();
-        return array( 'voltasArcade' => 1, 'made' => gmdate( 'c' ), 'player' => $u->display_name, 'email' => $u->user_email,
+        $out = array( 'voltasArcade' => 1, 'made' => gmdate( 'c' ), 'player' => $u->display_name, 'email' => $u->user_email,
             'joined' => $u->user_registered, 'onBoards' => ! get_user_meta( $u->ID, 'arc_hide', true ), 'scores' => arc_my_scores( $u->ID ) );
+        return apply_filters( 'arc_export', $out, $u->ID );   // starmatic.php adds the player's Starmatic skies
     } ) );
 
     // delete the account (arcade-only accounts), or only the saved scores (administrators and other accounts)

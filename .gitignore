@@ -3,3 +3,4 @@ deploy-result.txt
 __pycache__/
 dist/
 tests/accounts/node_modules/
+arcade/starmatic/
