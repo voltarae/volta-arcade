@@ -38,7 +38,7 @@
       id: 'starmatic', section: 'volta', title: 'Starmatic', sprite: 'star',
       tag: 'Learning RPG',
       blurb: 'Set a goal and every skill on the way becomes a galaxy. Your classes and study hours light up its stars.',
-      href: 'https://voltarae.github.io/starmatic/', where: 'voltarae.github.io',
+      href: 'starmatic/', where: 'this site',
       theme: { body: '#0b2725', trim: '#139a93', ink: '#f4f4f2', marquee: '#f5c842', marqueeInk: '#0b2725',
         screen1: '#050f24', screen2: '#0b5d59', btn: '#f5c842', btnInk: '#14101c' }
     },

@@ -1,4 +1,4 @@
-# Checks the arcade accounts (wp/mu-plugins: Arcade users, saved scores, Users → Arcade users) and shared/player.js
+# Checks the arcade accounts (wp/mu-plugins: Arcade users, saved scores, Users → Arcade users, Starmatic skies) and shared/player.js
 # on every pull request that changes them: a throwaway WordPress on SQLite, with the arcade's files beside it.
 # Uploads nothing anywhere: "Deploy to DreamHost" uploads once a pull request is merged.
 name: Arcade accounts checks
@@ -10,6 +10,8 @@ on:
       - 'arcade/shared/**'
       - 'arcade/pets/**'
       - 'arcade/plants/**'
+      - 'arcade/starmatic-link/**'
+      - 'tools/build_starmatic.py'
       - 'arcade/index.html'
       - 'tests/accounts/**'
       - '.github/workflows/accounts-tests.yml'
@@ -31,5 +33,7 @@ jobs:
           node-version: '22'
       - name: PHP files parse
         run: for f in $(find wp -name '*.php'); do php -l "$f"; done
+      - name: Copy Starmatic onto the arcade (from voltarae/starmatic main)
+        run: python3 tools/build_starmatic.py
       - name: Run the tests
         run: tests/accounts/run.sh

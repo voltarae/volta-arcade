@@ -170,6 +170,15 @@ What's different here: each game's end screen also saves to the player's arcade 
 (by plant deck), beside the game's own on-device board. The hooks are the short "VOLTA'S ARCADE" scripts at the end of each
 page, plus one line in `fbqShowScore`. The pages have no Google Analytics, and their images are local.
 
+## Starmatic on the arcade (arcade/starmatic/)
+
+Starmatic, the learning game with Starla, is played at arcade.voltarae.com/starmatic/, and players keep their skies in their arcade accounts.
+
+- **The game isn't kept here.** It's built and tested in its own repo, voltarae/starmatic. Each upload to the arcade copies Starmatic's latest main into `arcade/starmatic/` with `tools/build_starmatic.py` (that folder is in `.gitignore`). To bring a Starmatic change to the arcade without merging anything here: Actions → "Deploy to DreamHost" → Run workflow, with "Preview only" unticked.
+- **What the arcade's copy adds:** a few lines at the top of the page that save skies to this site instead of voltarae.com, links under the game's introduction and in its footer (back to Volta's Arcade, Support Starmatic, Hire Volta), the account wording, and a link to this copy's code for the AGPL. Nothing else in the game changes.
+- **Accounts:** `wp/mu-plugins/arcade-accounts/starmatic.php`. Every arcade account (and administrators) can keep up to 12 skies, with the last 15 versions of each. They're saved in `~/arcade-starmatic-saves` on the server, beside the web folder, never inside it. Connecting the game goes through `/starmatic-link/starmatic/connect/`, which hands on to the arcade's log-in and a "Connect Starmatic?" page; the game then gets a device pass. The account page lists the skies and the connected devices, and can sign a device out. Deleting an arcade account deletes its skies, and "Download my data" includes them.
+- **Donations** go through Starmatic's own "Support Starmatic" page on voltarae.com. No payment code is on the arcade.
+
 ## Arcade accounts (arcade.voltarae.com)
 
 arcade.voltarae.com runs WordPress beside the games, the same way the Starmatic accounts work on voltarae.com:
