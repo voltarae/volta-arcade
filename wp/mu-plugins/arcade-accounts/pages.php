@@ -272,6 +272,8 @@ function arc_page_privacy() {
         . '<li>Your email is only used to send you a sign-up code or a password reset. It\'s never shown or shared.</li>'
         . '<li>A log-in cookie keeps you logged in. The arcade has no ads and no trackers.</li>' . $ts
         . '<li>Accounts are for people 13 and older.</li></ul>'
+        . '<h2>If you ask to add your rescue</h2><p>The <a href="' . esc_url( arr_url() ) . '">Add your rescue</a> page sends what you type to Volta: your rescue\'s details and the name and email of the person to write to. '
+        . 'It\'s kept privately and only used to set your rescue up in the arcade and write to you about it. Ask Volta any time to delete it.</p>'
         . '<h2>Your choices</h2><p>On <a href="' . esc_url( arc_url( 'account' ) ) . '">your account page</a> you can change your name, take your scores off the boards, download everything we keep, or delete your account and scores for good.</p>'
         . '<p>Questions? Write to Volta through <a href="https://voltarae.com/">voltarae.com</a>.</p></div>';
     arc_shell( 'Privacy', $body );

@@ -104,7 +104,7 @@ function arc_turnstile() {
     return ( $site && $secret ) ? array( 'site' => $site, 'secret' => $secret ) : null;
 }
 /** Did Cloudflare's check pass? No keys yet: the emailed code is the check. */
-function arc_turnstile_ok( $token ) {
+function arc_turnstile_ok( $token, $action = 'arcade_signup' ) {
     $keys = arc_turnstile();
     if ( ! $keys ) { return true; }
     if ( ! is_string( $token ) || $token === '' || strlen( $token ) > 2048 ) { return false; }
@@ -112,7 +112,7 @@ function arc_turnstile_ok( $token ) {
     $r = wp_remote_post( $api, array( 'timeout' => 10, 'body' => array( 'secret' => $keys['secret'], 'response' => $token, 'remoteip' => arc_ip() ) ) );
     if ( is_wp_error( $r ) ) { return false; }
     $j = json_decode( wp_remote_retrieve_body( $r ), true );
-    return is_array( $j ) && ! empty( $j['success'] ) && ( empty( $j['action'] ) || $j['action'] === 'arcade_signup' );
+    return is_array( $j ) && ! empty( $j['success'] ) && ( empty( $j['action'] ) || $j['action'] === $action );
 }
 
 add_action( 'admin_menu', function () {

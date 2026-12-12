@@ -59,6 +59,11 @@ Pick the rescue with `?rescue=` and its folder name, for example `index.html?res
 
 ## Adding a rescue (standalone)
 
+How a rescue gets in: on arcade.voltarae.com a rescue asks on the **Add your rescue** page (`/add-your-rescue/`,
+see below). Volta reads the request in the WordPress dashboard under **Rescue requests**, and once it's approved the
+rescue gets its own folder here, made with these steps. A rescue's animals don't update by themselves in the standalone
+arcade: its `pets.json` or `pets.csv` is a copy. (On a rescue's own WordPress, the plugin reads its animals live.)
+
 1. Open `pets/setup.html`, fill it in and press **Preview** to try the whole arcade (`?rescue=local`, kept only on that device).
 2. Download `rescue.json`, `pets.json` and the logo.
 3. Make a folder `pets/rescues/<id>/` with those files (copy `pets/rescues/_template/` to start by hand).
@@ -143,7 +148,7 @@ wp/mu-plugins/          the arcade accounts, uploaded to wp-content/mu-plugins/ 
   arcade-accounts.php   loads the rest (a must-use plugin: on as soon as it's there, nothing to switch on)
   arcade-accounts/      core.php (the Arcade Player role, Settings → Arcade, sign-up and the account API),
                         pages.php (log in, sign up, account, privacy), scores.php (saved scores and boards),
-                        admin.php (Users → Arcade users)
+                        admin.php (Users → Arcade users), requests.php (Add your rescue, Rescue requests)
 wordpress-plugin/rescue-arcade/
   rescue-arcade.php     the plugin
   includes/             settings, the settings page, animals, the two read-only addresses, the shortcode
@@ -198,6 +203,24 @@ arcade.voltarae.com runs WordPress beside the games, the same way the Starmatic 
   `/` to WordPress, WordPress shows the arcade's own `index.html`, so the front page is always Volta's Arcade.
 - Where there's no WordPress (GitHub Pages, a copy on your own computer, the Rescue Arcade plugin on a rescue's own
   site) `shared/player.js` does nothing, and the games keep their on-device scores.
+
+### Add your rescue
+
+- `/add-your-rescue/` (or `/index.php?arcade=rescue`) is a form where a rescue asks to be in the Pet Game: its name,
+  website, city, animals, the contact person's name and email, where its adoptable animals are listed now
+  (its own site, Wagtopia, Petfinder, Adopt-a-Pet, Petstablished, Shelterluv, RescueGroups.org, a spreadsheet),
+  a link to its logo, its colors in words or codes, adopt and donate links, a note, and permission to show its name,
+  logo and animal photos. It works without JavaScript, lists any problems at the top linked to their fields, and keeps
+  what was typed.
+- Robots are turned away by a hidden box, a signed time stamp (sent less than 3 seconds after the page opened is
+  refused), the Turnstile check from Settings → Arcade when its keys are set, and a limit of 5 requests an hour from
+  one address and 40 a day in all.
+- A request is kept privately (never on the site, in search or in the REST API) and emailed to the site's admin
+  address (Settings → General), with Reply-To set to the rescue's contact. The rescue gets no email from the form.
+- **Rescue requests** in the dashboard lists them, newest first, with New, Approved and Declined. Each one has its
+  details, Approve, Decline, notes, Delete, and a `rescue.json` draft. Approving only marks it: nothing goes live
+  until the rescue's folder is added to `arcade/pets/rescues/`. A checkbox there pauses new requests.
+- The Pet Game's footer links to the page on arcade.voltarae.com only.
 
 ## Hosting
 
