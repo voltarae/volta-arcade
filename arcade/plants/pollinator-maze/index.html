@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Pollinator Maze — FlannelBush Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#5fd3de; --teal-dark:#22909c; --teal-darker:#136b76;
+  --purple:#7c5cff; --purple-dark:#5738c9;
+  --ink:#141414; --paper:#faf8ef; --paper2:#f1eeda;
+  --grass:#4caf50; --grass-lt:#7ed957; --grass-dk:#2e7d32;
+  --dirt:#8b5e3c; --dirt-dk:#6b4226;
+  --lav:#e7dbf6; --lav-dk:#c9b3ea;
+  --gold:#ffd54f; --gold-dk:#f6b93b;
+  --pink:#ff6f9c; --red:#e6473d;
+  --white:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  background-image:
+    radial-gradient(circle at 8% 10%, var(--lav) 0 3%, transparent 3.2%),
+    radial-gradient(circle at 92% 14%, var(--lav) 0 3%, transparent 3.2%);
+  font-family:'Press Start 2P', ui-monospace, monospace;
+  color:var(--ink);
+  image-rendering:pixelated;
+}
+#pm-main{
+  min-height:60vh;
+  display:flex; align-items:flex-start; justify-content:center;
+  padding:18px 10px 40px;
+}
+#pm-app{width:100%; max-width:760px; display:flex; flex-direction:column; align-items:center; gap:14px}
+
+/* ---------- shared pixel widgets ---------- */
+.pm-panel{
+  background:var(--paper); border:4px solid var(--ink); border-radius:10px;
+  box-shadow:6px 6px 0 var(--ink);
+  padding:18px 16px; width:100%;
+}
+.pm-btn{
+  font-family:'Press Start 2P', ui-monospace, monospace;
+  font-size:.62rem; line-height:1.6; letter-spacing:.02em;
+  padding:.75em 1em; border:3px solid var(--ink); border-radius:7px;
+  background:var(--teal); color:var(--ink);
+  box-shadow:3px 3px 0 var(--ink); cursor:pointer;
+  transition:transform .08s;
+}
+.pm-btn:hover{filter:brightness(1.06)}
+.pm-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
+.pm-btn[disabled]{opacity:.4; cursor:not-allowed; filter:none}
+.pm-btn.pm-btn-ghost{background:var(--paper)}
+.pm-btn.pm-btn-purple{background:var(--purple); color:#fff}
+.pm-btn.pm-btn-gold{background:var(--gold)}
+.pm-btn.pm-btn-sm{font-size:.52rem; padding:.55em .7em; box-shadow:2px 2px 0 var(--ink)}
+
+/* ---------- title / header ---------- */
+.pm-title{
+  text-align:center; padding:6px 0 2px; position:relative;
+}
+.pm-title h1{
+  margin:0; font-size:1.5rem; color:var(--ink);
+  text-shadow:3px 3px 0 var(--teal);
+  letter-spacing:.03em;
+}
+.pm-title h1 span{display:block; font-size:.85rem; color:var(--grass-dk); margin-top:8px; text-shadow:2px 2px 0 var(--white)}
+.pm-title .pm-spark{position:absolute; font-size:1.1rem; color:var(--gold); animation:pm-spin 3s linear infinite}
+.pm-title .pm-spark.a{top:-4px; left:2%}
+.pm-title .pm-spark.b{top:8px; right:3%; animation-duration:4s}
+@keyframes pm-spin{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(.8)}100%{transform:rotate(360deg)}}
+
+/* ---------- start / picker screen ---------- */
+#pm-start p.pm-lead{font-size:.62rem; line-height:1.8; color:#3b3b3b; text-align:center; margin:0 0 16px}
+.pm-section-label{font-size:.66rem; color:var(--teal-darker); margin:18px 0 8px; letter-spacing:.03em}
+.pm-pick-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;
+}
+.pm-pick-card{
+  border:3px solid var(--ink); border-radius:8px; background:var(--paper2);
+  padding:10px 8px; text-align:center; cursor:pointer; box-shadow:3px 3px 0 var(--ink);
+  transition:transform .08s, background .12s;
+}
+.pm-pick-card:hover{background:#fff}
+.pm-pick-card.sel{background:var(--gold); transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink)}
+.pm-pick-card canvas{image-rendering:pixelated; width:56px; height:56px; display:block; margin:0 auto 6px}
+.pm-pick-card b{display:block; font-size:.56rem; line-height:1.5}
+.pm-pick-card small{display:block; font-size:.44rem; color:#555; margin-top:5px; line-height:1.5}
+.pm-pick-stat{display:flex; align-items:center; justify-content:center; gap:5px; margin-top:8px}
+.pm-pick-stat .pm-pick-stat-label{font-size:.4rem; color:var(--teal-darker); letter-spacing:.03em}
+.pm-pick-pips{display:flex; gap:2px}
+.pm-pick-pip{width:7px; height:11px; background:var(--paper); border:1.5px solid var(--ink); border-radius:1px}
+.pm-pick-pip.filled{background:var(--teal)}
+.pm-instr{font-size:.56rem; line-height:2; color:#333; background:var(--paper2); border:2px dashed var(--teal-dark); border-radius:8px; padding:12px 14px; margin-top:16px}
+.pm-instr b{color:var(--teal-darker)}
+.pm-start-actions{display:flex; justify-content:center; gap:10px; margin-bottom:18px; flex-wrap:wrap}
+
+/* ---------- game screen ---------- */
+#pm-game{display:none; flex-direction:column; align-items:center; gap:0; width:100%}
+/* On a short viewport (a phone rotated to landscape is the main case — width becomes
+   plentiful but height collapses to ~350-420px) the site header/footer + page title above
+   and below the maze eat too much of that scarce vertical space for pickTile() to fit a
+   playable tile size, even though there's room to spare sideways — worse, the footer sits
+   right where the fixed touch joystick/hop button overlay, so the two visibly collide.
+   Tuck all of it away while a round is actually in progress (body.pm-playing, toggled in
+   showScreen()) and give that space back to the maze; everything returns the moment you
+   hit pause/menu/results. */
+@media (max-height:500px){
+  body.pm-playing .fbg-siteheader,
+  body.pm-playing .fbg-sitefooter,
+  body.pm-playing .pm-title{ display:none; }
+  body.pm-playing #pm-main{ min-height:0; padding:4px 6px; }
+}
+.pm-hud{
+  position:relative;
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:var(--ink); color:#fff; border:4px solid var(--ink); border-bottom:none;
+  border-radius:10px 10px 0 0; padding:9px 14px; font-size:.5rem; flex-wrap:wrap;
+}
+.pm-hud .pm-hud-grp{display:flex; align-items:center; gap:8px}
+/* Toast notifications ("Fogger startled away!" etc.) used to float over the maze itself,
+   covering gameplay right when you most need to see it. They now live inside the HUD bar
+   — the same strip the level/score/timer already sit in — briefly taking over its content
+   instead of overlaying the canvas below. */
+.pm-toast{
+  position:absolute; inset:0; border-radius:inherit;
+  background:var(--ink); border:2px solid var(--gold); box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:6px 14px; font-size:.56rem; color:#fff;
+  opacity:0; pointer-events:none; transition:opacity .25s; z-index:5;
+}
+.pm-toast.show{opacity:1}
+.pm-lives{display:flex; gap:3px}
+.pm-lives canvas{width:18px; height:18px; image-rendering:pixelated}
+.pm-timerwrap{width:120px; height:10px; background:#333; border:2px solid #fff; border-radius:5px; overflow:hidden}
+.pm-timerbar{height:100%; background:var(--gold); width:100%; transition:width .2s linear, background .3s}
+.pm-hud-btn{background:none; border:2px solid #fff; color:#fff; font-family:inherit; font-size:.55rem; border-radius:5px; padding:4px 7px; cursor:pointer}
+.pm-hud-btn:hover{background:#333}
+#pm-canvas-wrap{
+  position:relative; border:4px solid var(--ink); border-top:none; border-radius:0 0 10px 10px;
+  overflow:hidden; box-shadow:6px 6px 0 var(--ink); max-width:100%;
+}
+/* Touch controls: a drag joystick (feeds the same arrow-key direction the keyboard does)
+   and a hop button (feeds tryJump(), same as Space). Hidden entirely on desktop/mouse —
+   (hover:none)+(pointer:coarse) targets touch-primary input specifically, not just a
+   narrow window, so a touch laptop with a mouse won't show them and a tablet will. */
+#pm-touch-controls{ display:none; }
+@media (hover:none) and (pointer:coarse){
+  #pm-touch-controls{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    position:fixed; left:0; right:0; bottom:16px; padding:0 22px; z-index:30; pointer-events:none;
+  }
+  #pm-joy-base{
+    width:112px; height:112px; border-radius:50%; pointer-events:auto; touch-action:none;
+    background:rgba(20,18,10,.32); border:3px solid rgba(255,255,255,.55); position:relative;
+  }
+  #pm-joy-knob{
+    width:46px; height:46px; border-radius:50%; position:absolute; left:33px; top:33px;
+    background:var(--teal); border:3px solid var(--ink); box-shadow:2px 2px 0 rgba(0,0,0,.35);
+  }
+  #pm-jump-btn{
+    width:78px; height:78px; border-radius:50%; pointer-events:auto; touch-action:none;
+    background:var(--gold); border:3px solid var(--ink); font-size:1.7rem; line-height:1;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  #pm-jump-btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+}
+/* pickTile() sizes the canvas' backing store to fit the viewport already; max-width/height:auto
+   here is just a safety net (e.g. a mid-round window resize) so it can never force horizontal
+   scrolling instead of shrinking. */
+#pm-canvas{display:block; background:var(--dirt); max-width:100%; height:auto}
+.pm-overlay{
+  position:absolute; inset:0; background:rgba(20,18,10,.82); color:#fff;
+  display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px; text-align:center; padding:20px;
+}
+.pm-overlay.show{display:flex}
+.pm-overlay h2{margin:0; font-size:1rem; text-shadow:3px 3px 0 var(--teal-darker)}
+.pm-overlay-countdown{background:rgba(20,18,10,.55)} /* lighter dim — the maze stays readable behind it */
+.pm-countdown-num{
+  font-size:2.6rem; text-shadow:4px 4px 0 var(--teal-darker); color:var(--gold);
+  animation:pm-count-pop .5s ease-out;
+}
+@keyframes pm-count-pop{ 0%{transform:scale(.4); opacity:0} 60%{transform:scale(1.15); opacity:1} 100%{transform:scale(1)} }
+.pm-overlay p{font-size:.56rem; line-height:1.9; max-width:340px}
+
+/* ---------- results ---------- */
+#pm-results{display:none; text-align:center}
+.pm-res-sprite-wrap{display:flex; justify-content:center; margin-bottom:8px}
+.pm-res-sprite-wrap canvas{width:96px; height:96px; image-rendering:pixelated; filter:drop-shadow(3px 3px 0 var(--ink))}
+#pm-results h2{font-size:1rem; text-shadow:3px 3px 0 var(--teal); margin:0 0 4px}
+#pm-results .pm-res-sub{font-size:.6rem; color:#444; margin-bottom:14px}
+.pm-stat-row{display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin:14px 0}
+.pm-stat{background:var(--paper2); border:2px solid var(--ink); border-radius:8px; padding:8px 14px; min-width:90px}
+.pm-stat b{display:block; font-size:.9rem; color:var(--teal-darker)}
+.pm-stat span{font-size:.48rem; color:#555}
+.pm-journal{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); gap:10px 6px; max-width:660px; margin:14px auto; padding:12px;
+  background:var(--paper2); border:2px solid var(--ink); border-radius:8px;
+}
+.pm-journal-item{display:flex; flex-direction:column; align-items:center; gap:4px; cursor:default}
+.pm-journal canvas{width:100%; aspect-ratio:1; image-rendering:pixelated; opacity:.22; filter:grayscale(1)}
+.pm-journal canvas.got{opacity:1; filter:none}
+/* Visible common-name label under every journal entry (not just on hover) — the hover
+   title attribute carries the scientific name too, but a sighted-but-not-hovering player
+   or anyone on touch still gets the name for free this way. */
+.pm-journal-name{font-size:.38rem; line-height:1.5; text-align:center; color:#9a9a90; word-break:break-word; max-width:100%}
+.pm-journal-name.got{color:var(--ink); font-weight:bold}
+.pm-hiscore{margin-top:14px; margin-bottom:14px}
+.pm-hiscore input{font-family:inherit; font-size:.7rem; text-transform:uppercase; width:70px; text-align:center; padding:6px; border:2px solid var(--ink); border-radius:5px; margin-right:6px}
+.pm-hs-list{list-style:none; margin:10px auto 0; padding:0; max-width:280px; font-size:.54rem; text-align:left}
+.pm-hs-list li{display:flex; align-items:center; gap:7px; padding:3px 6px; border-bottom:1px dashed #ccc}
+.pm-hs-sprite{width:20px; height:20px; flex:none; image-rendering:pixelated}
+.pm-hs-row{display:flex; justify-content:space-between; flex:1; min-width:0; gap:6px}
+.pm-hs-list li b{color:var(--teal-darker)}
+
+.pm-credit{font-size:.44rem; color:#888; text-align:center; margin-bottom:10px; padding-bottom:10px; line-height:1.8; border-bottom:1px dashed var(--teal-dark)}
+
+/* ---------- share score modal ---------- */
+.pm-sharemodal{
+  position:fixed; inset:0; z-index:100; background:rgba(20,18,10,.72);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.pm-sharemodal[hidden]{display:none}
+.pm-sharebox{
+  background:var(--paper); border:4px solid var(--ink); border-radius:10px;
+  box-shadow:6px 6px 0 var(--ink); padding:18px 16px; width:100%; max-width:420px;
+}
+.pm-sharebox h3{margin:0 0 12px; font-size:.72rem; text-shadow:2px 2px 0 var(--teal)}
+#pm-sm-text{
+  width:100%; font-family:inherit; font-size:.56rem; line-height:1.7; color:var(--ink);
+  background:var(--paper2); border:2px solid var(--ink); border-radius:6px; padding:8px;
+  resize:vertical; box-sizing:border-box;
+}
+.pm-sm-note{font-size:.48rem; color:var(--teal-darker); min-height:1.4em; margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ============================================================= -->
+<!--  FlannelBush Arcade — HEADER block   -->
+<!-- ============================================================= -->
+<div class="fbg-siteheader">
+  <style>
+  .fbg-siteheader,.fbg-siteheader *{box-sizing:border-box}
+  .fbg-siteheader{
+    background:linear-gradient(180deg,#e7eddc 0%,#d6e0c6 100%);
+    border-bottom:3px solid #c9962e;
+    padding:16px 20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .fbg-hdr-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between}
+  .fbg-brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .fbg-logolink{flex:none;display:block;line-height:0}
+  .fbg-logo{height:66px;width:auto;display:block}
+  .fbg-brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .fbg-name{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;font-weight:bold;color:#1e5260;text-decoration:none}
+  .fbg-name:hover{text-decoration:underline}
+  .fbg-tag{font-size:.8rem;color:#5c6b50;margin-top:1px}
+  .fbg-contact{font-size:.82rem;margin-top:4px;color:#5c6b50}
+  .fbg-contact a{color:#2b707d;text-decoration:none;font-weight:600}
+  .fbg-contact a:hover{text-decoration:underline}
+  .fbg-contact .fbg-dot{margin:0 7px;color:#9aab90}
+  .fbg-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  /* buttons styled like the arcade's "Share Arcade" button */
+  .fbg-btn{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border:1.5px solid #fff;color:#1e5260;
+    font-size:.92rem;font-weight:bold;padding:.6rem 1.2rem;border-radius:8px;
+    box-shadow:0 1px 4px rgba(0,0,0,.18);text-decoration:none;cursor:pointer;
+    transition:background .15s,border-color .15s,transform .1s;white-space:nowrap;
+  }
+  .fbg-btn:hover{background:#e0f0f3;border-color:#e0f0f3}
+  .fbg-btn:active{transform:translateY(1px)}
+  @media(max-width:560px){
+    .fbg-hdr-in{justify-content:center;text-align:center}
+    .fbg-brand{flex-direction:column;text-align:center}
+    .fbg-actions{justify-content:center}
+  }
+  </style>
+  <div class="fbg-hdr-in">
+    <div class="fbg-brand">
+      <a class="fbg-logolink" href="https://flannelbushgardens.com/"><img class="fbg-logo" src="../flannelbush-gardens-70ssign-500.png" alt="FlannelBush Gardens logo"></a>
+      <span class="fbg-brand-txt">
+        <a class="fbg-name" href="https://flannelbushgardens.com/">FlannelBush Gardens</a>
+        <span class="fbg-tag">California Native Plant Nursery &middot; Wrightwood, CA</span>
+        <span class="fbg-contact">
+          <a href="mailto:info@flannelbushgardens.com">info@flannelbushgardens.com</a>
+          <span class="fbg-dot">&middot;</span>
+          <a href="tel:+16572172109">657-217-2109</a>
+        </span>
+      </span>
+    </div>
+    <nav class="fbg-actions" aria-label="FlannelBush Gardens links">
+      <a class="fbg-btn" href="../" title="Back to the FlannelBush Arcade">🕹️ Back to Arcade</a>
+      <a class="fbg-btn" href="https://flannelbushgardens.com/shop" target="_blank">🛒 Shop Plants</a>
+    </nav>
+  </div>
+</div>
+<!-- END HEADER -->
+
+<div id="pm-main">
+<div id="pm-app">
+
+  <div class="pm-title">
+    <span class="pm-spark a">✦</span><span class="pm-spark b">✦</span>
+    <h1>POLLINATOR MAZE<span>a FlannelBush Arcade original</span></h1>
+  </div>
+
+  <!-- ============ START / PICKER SCREEN ============ -->
+  <div class="pm-panel" id="pm-start">
+    <div class="pm-start-actions">
+      <button class="pm-btn pm-btn-purple" id="pm-start-btn" disabled>▶ START GAME</button>
+      <button class="pm-btn pm-btn-ghost pm-btn-sm" id="pm-sound-toggle">🔊 SOUND ON</button>
+    </div>
+    <div class="pm-hiscore" id="pm-home-hs"></div>
+
+    <p class="pm-lead">Guide your pollinator through a hedge maze, visit every blooming wildflower you can find, and dodge <b>The Fogger</b> before your time runs out!</p>
+
+    <div class="pm-section-label">① CHOOSE YOUR POLLINATOR</div>
+    <div class="pm-pick-grid" id="pm-pick-grid"></div>
+
+    <div class="pm-instr" id="pm-instr">
+      <div class="pm-credit" id="pm-credit-line">🌸 California native plants · pollinators · procedurally-generated hedge maze each round 🌸</div>
+      <b>⌨ CONTROLS</b> — Arrow keys to move.<br>
+      <b>🦋 HOP</b> — Press Space to fly straight over one hedge tile in front of you. Foggers can't follow — a short cooldown stops it being spammed.<br>
+      <b>🌼 GOAL</b> — Step on blooming flowers to pollinate them before the round timer hits zero.<br>
+      <b>🧴 THE FOGGER</b> — A human with an old-fashioned pesticide sprayer is hunting you. Touch one and you lose a life.<br>
+      <b>✨ NECTAR BURST</b> — Grab the glowing gold orb for temporary immunity — touch a Fogger while glowing and <i>they</i> disappear!<br>
+      <b>📈 LEVELS</b> — Every round clears, the maze grows and more Foggers join the hunt. You have 3 lives.
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="pm-game">
+    <div class="pm-hud">
+      <div class="pm-hud-grp">
+        <span id="pm-hud-level">LEVEL 1</span>
+      </div>
+      <div class="pm-hud-grp">
+        <span>🌼<b id="pm-hud-flowers">0</b></span>
+        <span>★<b id="pm-hud-score">0</b></span>
+      </div>
+      <div class="pm-hud-grp">
+        <div class="pm-timerwrap"><div class="pm-timerbar" id="pm-timerbar"></div></div>
+      </div>
+      <div class="pm-hud-grp">
+        <div class="pm-lives" id="pm-hud-lives"></div>
+        <button class="pm-hud-btn" id="pm-pause-btn">⏸</button>
+      </div>
+      <div class="pm-toast" id="pm-toast"></div>
+    </div>
+    <div id="pm-canvas-wrap">
+      <canvas id="pm-canvas"></canvas>
+      <div class="pm-overlay" id="pm-pause-overlay">
+        <h2>⏸ PAUSED</h2>
+        <p>Take a breather among the hedges.</p>
+        <button class="pm-btn pm-btn-purple" id="pm-resume-btn">▶ RESUME</button>
+        <button class="pm-btn pm-btn-ghost pm-btn-sm" id="pm-quit-btn">✕ QUIT TO MENU</button>
+      </div>
+      <div class="pm-overlay" id="pm-levelclear-overlay">
+        <h2 id="pm-lc-title">🌻 ROUND CLEAR!</h2>
+        <p id="pm-lc-sub"></p>
+        <button class="pm-btn pm-btn-gold" id="pm-lc-next">▶ NEXT LEVEL</button>
+      </div>
+      <!-- Shown for a beat before every round actually starts ticking, maze already visible
+           behind it, so players get a moment to see the layout and brace before The Fogger
+           starts moving. See runCountdown(). -->
+      <div class="pm-overlay pm-overlay-countdown" id="pm-countdown-overlay">
+        <div class="pm-countdown-num" id="pm-countdown-num">Ready?</div>
+      </div>
+    </div>
+    <!-- Touch controls — CSS-hidden by default, shown only on touch-primary devices
+         (see @media (hover:none) and (pointer:coarse) below). Desktop keyboard controls
+         are untouched; this just feeds the same S.player.queued / tryJump() they use. -->
+    <div id="pm-touch-controls">
+      <div id="pm-joy-base" aria-label="Move"><div id="pm-joy-knob"></div></div>
+      <button id="pm-jump-btn" aria-label="Hop over hedge">🦋</button>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS / GAME OVER ============ -->
+  <div class="pm-panel" id="pm-results">
+    <div class="pm-start-actions">
+      <button class="pm-btn pm-btn-purple" id="pm-again-btn">↻ PLAY AGAIN</button>
+      <button class="pm-btn pm-btn-ghost pm-btn-sm" id="pm-home-btn">🏠 MENU</button>
+      <button class="pm-btn pm-btn-gold pm-btn-sm" id="pm-share-btn">📤 SHARE SCORE</button>
+    </div>
+
+    <div class="pm-res-sprite-wrap"><canvas id="pm-res-sprite" width="96" height="96"></canvas></div>
+    <h2 id="pm-res-title">GAME OVER</h2>
+    <div class="pm-res-sub" id="pm-res-sub"></div>
+    <div class="pm-stat-row">
+      <div class="pm-stat"><b id="pm-res-score">0</b><span>SCORE</span></div>
+      <div class="pm-stat"><b id="pm-res-level">1</b><span>LEVEL REACHED</span></div>
+      <div class="pm-stat"><b id="pm-res-species">0/0</b><span>SPECIES FOUND</span></div>
+    </div>
+    <div class="pm-hiscore" id="pm-hs-save">
+      <div class="pm-section-label">🏆 NEW HIGH SCORE? ENTER YOUR INITIALS</div>
+      <input id="pm-hs-ini" maxlength="3" placeholder="ABC" autocomplete="off" spellcheck="false">
+      <button class="pm-btn pm-btn-sm pm-btn-gold" id="pm-hs-save-btn">SAVE</button>
+    </div>
+    <ul class="pm-hs-list" id="pm-hs-list"></ul>
+    <div class="pm-section-label">🌼 YOUR POLLINATOR JOURNAL</div>
+    <div class="pm-journal" id="pm-journal"></div>
+  </div>
+
+  <!-- ============ SHARE SCORE modal — same copy/edit-before-sending pattern as the ============ -->
+  <!-- main arcade dashboard's own Share Score dialog, so the two feel like one feature ========= -->
+  <div class="pm-sharemodal" id="pm-sharemodal" hidden>
+    <div class="pm-sharebox" role="dialog" aria-modal="true" aria-labelledby="pm-sm-title">
+      <h3 id="pm-sm-title">📤 Share your score</h3>
+      <textarea id="pm-sm-text" rows="4"></textarea>
+      <div id="pm-sm-note" class="pm-sm-note"></div>
+      <div class="pm-start-actions">
+        <button class="pm-btn pm-btn-purple pm-btn-sm" id="pm-sm-copy">📋 Copy text</button>
+        <button class="pm-btn pm-btn-gold pm-btn-sm" id="pm-sm-native" hidden>📤 Share…</button>
+        <button class="pm-btn pm-btn-ghost pm-btn-sm" id="pm-sm-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================= -->
+<!--  FlannelBush Arcade — FOOTER block.                           -->
+<!-- ============================================================= -->
+<div class="fbg-sitefooter">
+  <style>
+  .fbg-sitefooter,.fbg-sitefooter *{box-sizing:border-box}
+  .fbg-sitefooter{
+    background:linear-gradient(180deg,#d6e0c6 0%,#c8d4b5 100%);
+    border-top:3px solid #c9962e;
+    padding:22px 20px;text-align:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .fbg-ftr-in{max-width:1080px;margin:0 auto}
+  .fbg-ftr-brand{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;font-weight:bold;color:#1e5260}
+  .fbg-ftr-copy{font-size:.82rem;color:#4f5f45;margin-top:5px}
+  .fbg-ftr-attr{font-size:.74rem;color:#6b7a5f;margin-top:6px}
+  .fbg-ftr-links{font-size:.82rem;margin-top:9px}
+  .fbg-ftr-links a{color:#2b707d;text-decoration:none;font-weight:600}
+  .fbg-ftr-links a:hover{text-decoration:underline}
+  .fbg-ftr-links .fbg-dot{margin:0 8px;color:#8fa083}
+  </style>
+  <div class="fbg-ftr-in">
+    <div class="fbg-ftr-brand">FlannelBush Gardens &middot; Wrightwood, CA</div>
+    <div class="fbg-ftr-copy">&copy; 2026 FlannelBush Gardens LLC. All rights reserved.</div>
+    <div class="fbg-ftr-links">
+      <a href="../">Back to Arcade</a>
+      <span class="fbg-dot">&middot;</span>
+      <a href="https://flannelbushgardens.com/shop">Shop Plants</a>
+      <span class="fbg-dot">&middot;</span>
+      <a href="mailto:info@flannelbushgardens.com">info@flannelbushgardens.com</a>
+      <span class="fbg-dot">&middot;</span>
+      <a href="tel:+16572172109">657-217-2109</a>
+    </div>
+  </div>
+</div>
+<!-- END FOOTER BLOCK -->
+
+<script>
+'use strict';
+/* =========================================================================================
+   POLLINATOR MAZE — a FlannelBush Arcade original
+   Single-file 8-bit style maze game. All art is procedurally drawn to <canvas> at build
+   time (no external image assets) using a tiny block-rect "pixel art" sprite engine.
+   ========================================================================================= */
+
+/* ---------------------------------------------------------------------------------------
+   1. PIXEL-ART SPRITE ENGINE — leans 16-bit rather than strict 8-bit: sprites are built
+   from rotated ellipse/circle "stamps" rasterized onto a 32x32 unit grid via scanline
+   fills, instead of flat rectangles, so petals/wings/bodies read as round rather than
+   blocky. mirrorH() mirrors a half-drawn (left side) sprite across the vertical
+   centerline. renderSprite() paints the fills, then traces a single clean outline around
+   the whole silhouette (by dilating its alpha mask) rather than boxing in every shape
+   individually — that's what keeps a multi-part flower or wing from looking like a pile
+   of separately outlined chunks.
+   --------------------------------------------------------------------------------------- */
+const GRID = 32;
+
+function mirrorH(blocks, grid = GRID){
+  const out = blocks.slice();
+  for(const [x,y,w,h,key] of blocks){
+    const mx = grid - x - w;
+    if(mx !== x) out.push([mx,y,w,h,key]);
+  }
+  return out;
+}
+// Rasterizes a filled, optionally rotated ellipse into horizontal-run unit blocks
+// ([x,y,w,1,color] per scanline) so it still fits the flat block-list pipeline everything
+// else uses. This — instead of single big rectangles — is what gives petals, wings and
+// bodies a round, 16-bit-ish silhouette.
+function ellipseBlocks(cx, cy, rx, ry, color, angle = 0){
+  const blocks = [];
+  if(rx<=0 || ry<=0) return blocks;
+  const cosA = Math.cos(-angle), sinA = Math.sin(-angle);
+  const maxR = Math.max(rx, ry) + 1;
+  const y0 = Math.max(0, Math.floor(cy-maxR)), y1 = Math.min(GRID-1, Math.ceil(cy+maxR));
+  const x0 = Math.max(0, Math.floor(cx-maxR)), x1 = Math.min(GRID-1, Math.ceil(cx+maxR));
+  for(let y=y0; y<=y1; y++){
+    let runStart = null;
+    for(let x=x0; x<=x1+1; x++){
+      let inside = false;
+      if(x<=x1){
+        const dx = x+0.5-cx, dy = y+0.5-cy;
+        const rdx = dx*cosA - dy*sinA, rdy = dx*sinA + dy*cosA;
+        inside = (rdx*rdx)/(rx*rx) + (rdy*rdy)/(ry*ry) <= 1;
+      }
+      if(inside && runStart===null) runStart = x;
+      if(!inside && runStart!==null){ blocks.push([runStart, y, x-runStart, 1, color]); runStart=null; }
+    }
+  }
+  return blocks;
+}
+function circleBlocks(cx, cy, r, color){ return ellipseBlocks(cx, cy, r, r, color); }
+// Rasterizes a filled simple polygon (scanline + edge intersection) into horizontal-run
+// unit blocks. Ellipses can't make a proper tapered, sharp-tipped shape (a bird's wing, a
+// leaf) — this can, given a list of [x,y] corner points in order.
+function polygonBlocks(points, color){
+  const blocks = [];
+  const ys = points.map(p=>p[1]);
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const y1 = Math.min(GRID-1, Math.ceil(Math.max(...ys)));
+  for(let y=y0; y<=y1; y++){
+    const yc = y+0.5;
+    const xs = [];
+    for(let i=0;i<points.length;i++){
+      const [x1,y1p] = points[i], [x2,y2p] = points[(i+1)%points.length];
+      if((y1p<=yc && y2p>yc) || (y2p<=yc && y1p>yc)) xs.push(x1 + (yc-y1p)/(y2p-y1p)*(x2-x1));
+    }
+    xs.sort((a,b)=>a-b);
+    for(let i=0;i+1<xs.length;i+=2){
+      const xa = Math.max(0, Math.floor(xs[i])), xb = Math.min(GRID-1, Math.ceil(xs[i+1])-1);
+      if(xb>=xa) blocks.push([xa, y, xb-xa+1, 1, color]);
+    }
+  }
+  return blocks;
+}
+// Arranges `count` petals as rotated ellipses radiating out from (cx,cy) — each with an
+// outer-tone/inner-tone pair for a little gradient — the shared workhorse behind the
+// daisy / sunflower / milkweed / bee-balm / clover models.
+// Pulls every point but one (`baseIdx`, which stays put so the shape still attaches
+// cleanly to the body) inward toward it by a FIXED distance rather than a percentage —
+// draw the full-size polygon in black, then this inset version on top in the fill colour,
+// and what's left showing is an even-width black border band all around the shape (a
+// percentage-based shrink balloons into a huge border near far-away points like a wing
+// tip and stays razor-thin near the base — exactly backwards from what a real margin
+// looks like). That even band, plus real veins (see veinLines below), is what actually
+// makes a wing read as a monarch's rather than a flat colour blob with an outline.
+// baseIdx can be a single index or an array of indices. A wing's "base" (the edge that
+// attaches to the body) is usually TWO points, not one — pinning only one of them (the old
+// single-index-only version) left the other free to shrink inward on the fill layer while
+// the margin layer stayed put, opening a black gap right where two wings are meant to meet
+// (exactly what happened at the Monarch's fore/hindwing seam). Pinning both keeps that
+// whole edge identical between the margin and fill layers, so there's no seam to gap.
+function insetPolygon(points, baseIdx, dist){
+  const pins = Array.isArray(baseIdx) ? baseIdx : [baseIdx];
+  return points.map(([x,y],i)=>{
+    if(pins.includes(i)) return [x,y];
+    let best=null, bestLen=Infinity;
+    for(const pi of pins){
+      const [bx,by] = points[pi];
+      const dx=x-bx, dy=y-by, len=Math.hypot(dx,dy)||1;
+      if(len<bestLen){ bestLen=len; best=[bx,by,dx,dy,len]; }
+    }
+    const [bx,by,dx,dy,len] = best;
+    const t = Math.max(0, (len-dist)/len);
+    return [bx+dx*t, by+dy*t];
+  });
+}
+// Thin lines fanning out from one base point to several tip points — wing veins.
+function veinLines(baseX, baseY, tips, color, width=0.26){
+  const blocks = [];
+  for(const [tx,ty] of tips){
+    const len = Math.hypot(tx-baseX,ty-baseY)/2, ang = Math.atan2(ty-baseY,tx-baseX);
+    blocks.push(...ellipseBlocks((baseX+tx)/2,(baseY+ty)/2, len, width, color, ang));
+  }
+  return blocks;
+}
+// A tapered triangular petal from a base point to a pointed tip — for shapes ellipses
+// can't make (an iris standard, anything that should come to an actual point).
+function petalBlocks(baseX, baseY, tipX, tipY, widthAtBase, color){
+  const dx=tipX-baseX, dy=tipY-baseY, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len*widthAtBase/2, ny=dx/len*widthAtBase/2;
+  return polygonBlocks([[baseX-nx,baseY-ny],[baseX+nx,baseY+ny],[tipX,tipY]], color);
+}
+function radialPetals(cx, cy, count, innerR, petalLen, petalWid, colorA, colorB, startAngle=-Math.PI/2){
+  const blocks = [];
+  for(let i=0;i<count;i++){
+    const angle = startAngle + (i/count)*Math.PI*2;
+    const midR = innerR + petalLen*0.5;
+    const px = cx + Math.cos(angle)*midR, py = cy + Math.sin(angle)*midR;
+    blocks.push(...ellipseBlocks(px, py, petalLen*0.5, petalWid*0.5, (i%2===0)?colorA:colorB, angle));
+  }
+  return blocks;
+}
+// Lightens (amt>0) or darkens (amt<0, amt in [-1,1]) a #rrggbb colour. Used to derive
+// highlight/shadow tones from a single stored species/character colour instead of having
+// to hand-author every shade for every one of the 60 flowers + 6 pollinators.
+function shadeColor(hex, amt){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const adj = (c)=> amt>=0 ? Math.round(c+(255-c)*amt) : Math.round(c*(1+amt));
+  const h = (v)=>Math.max(0,Math.min(255,adj(v))).toString(16).padStart(2,'0');
+  return '#'+h(r)+h(g)+h(b);
+}
+// Renders a block list using the given colour palette, then traces an outline around the
+// result — but at SS× the requested resolution first, then smooth-downsamples to the
+// final size. The raw scanline fills are still hard-edged rectangles/staircases at any one
+// resolution; drawing them bigger and antialiasing the resize down is what turns that
+// staircase into a clean-looking curve instead of visibly jagged steps.
+const SUPERSAMPLE = 2;
+function renderSprite(blocks, palette, unitPx = 2){
+  const hiPx = unitPx * SUPERSAMPLE;
+  const hiSize = GRID * hiPx;
+  const hi = document.createElement('canvas');
+  hi.width = hiSize; hi.height = hiSize;
+  const hctx = hi.getContext('2d');
+  hctx.imageSmoothingEnabled = false;
+  for(const [x,y,w,h,key] of blocks){
+    const col = palette[key];
+    if(!col) continue;
+    hctx.fillStyle = col;
+    hctx.fillRect(x*hiPx, y*hiPx, w*hiPx, h*hiPx);
+  }
+  const outlined = addOutline(hi, hiPx);
+  const size = GRID * unitPx;
+  const out = document.createElement('canvas');
+  out.width = size; out.height = size;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.drawImage(outlined, 0, 0, size, size);
+  return out;
+}
+// Traces a clean black outline around a rendered sprite's actual silhouette (dilating its
+// alpha mask by a few device px and painting that behind the artwork) rather than boxing
+// in every individual shape — keeps round/organic sprites from looking like a pile of
+// separately-outlined rectangles. Dilation is done as two 1-D passes (horizontal then
+// vertical) rather than a full 2-D window per pixel — same result, far cheaper, which
+// matters now that this runs at supersampled resolution.
+function addOutline(cnv, unitPx){
+  const size = cnv.width;
+  const ctx = cnv.getContext('2d');
+  const img = ctx.getImageData(0,0,size,size);
+  const alpha = new Uint8Array(size*size);
+  for(let i=0;i<size*size;i++) alpha[i] = img.data[i*4+3] > 10 ? 1 : 0;
+  const d = Math.max(1, Math.round(unitPx*0.6));
+  const h = new Uint8Array(size*size);
+  for(let y=0;y<size;y++){
+    const row = y*size;
+    for(let x=0;x<size;x++){
+      let v=0;
+      for(let dx=-d; dx<=d; dx++){ const nx=x+dx; if(nx>=0&&nx<size&&alpha[row+nx]){ v=1; break; } }
+      h[row+x]=v;
+    }
+  }
+  const outline = new Uint8Array(size*size);
+  for(let x=0;x<size;x++){
+    for(let y=0;y<size;y++){
+      let v=0;
+      for(let dy=-d; dy<=d; dy++){ const ny=y+dy; if(ny>=0&&ny<size&&h[ny*size+x]){ v=1; break; } }
+      const idx=y*size+x;
+      outline[idx] = (v && !alpha[idx]) ? 1 : 0;
+    }
+  }
+  const out = document.createElement('canvas'); out.width=size; out.height=size;
+  const octx = out.getContext('2d'); octx.imageSmoothingEnabled=false;
+  const outImg = octx.createImageData(size,size);
+  for(let i=0;i<size*size;i++){
+    if(outline[i]){ const o=i*4; outImg.data[o]=20; outImg.data[o+1]=20; outImg.data[o+2]=20; outImg.data[o+3]=255; }
+  }
+  octx.putImageData(outImg,0,0);
+  octx.drawImage(cnv,0,0);
+  return out;
+}
+
+/* ---------------------------------------------------------------------------------------
+   2. FLOWER MODELS — 12 generic 8-bit silhouettes, one per genus/family group.
+   Each returns raw (un-mirrored, un-outlined) blocks using generic colour keys:
+     p = petal main, q = petal shade, c = flower centre, l = stem/leaf
+   The actual per-species colour is supplied later via a palette swap, so 60 species
+   share just these 12 hand-built shapes.
+   --------------------------------------------------------------------------------------- */
+// Stem starts at y9 — deliberately reaching a couple of units UP into where every flower
+// head bottoms out (heads are drawn first, stem is spread last so it paints on top of the
+// overlap). That overlap margin is what guarantees the head is always visually welded to
+// the stem, no matter how a given model's petals are laid out.
+//
+// IMPORTANT ordering note: STEM is spread FIRST in every model below, with the flower
+// head's own blocks after it — so the head naturally paints over the top of the stem
+// where they overlap, exactly like a real flower (the stem tucks in behind the petals).
+// It used to be the other way around (stem spread last / drawn on top), which painted a
+// visible strip of stem right across the middle of anything whose petals dipped down that
+// far — most obviously the sunflower and bergamot.
+const STEM = [
+  [15,18,2,14,'l'],
+  ...ellipseBlocks(10.5,25,3.4,2.1,'l'),
+  ...ellipseBlocks(21.5,25,3.4,2.1,'l'),
+];
+// Shared textured, two-tone flower centre (base disc + inner ring + a scatter of seed-like
+// dots) used by every radial-petal model below.
+function flowerCenter(cx,cy,r,colorMain,colorRing,colorDot,dots=8){
+  const blocks = [...circleBlocks(cx,cy,r,colorMain), ...circleBlocks(cx,cy,r*0.6,colorRing)];
+  for(let i=0;i<dots;i++){
+    const a = (i/dots)*Math.PI*2 + 0.3;
+    const dx = cx+Math.cos(a)*r*0.4, dy = cy+Math.sin(a)*r*0.4;
+    blocks.push(...circleBlocks(dx,dy,Math.max(0.7,r*0.13),colorDot));
+  }
+  return blocks;
+}
+
+function modelDaisy(){ // ring of rounded ray petals around a domed, seed-textured centre —
+  const cx=16, cy=14;                     // sized to stay inside the canvas, no more clipped tips
+  return [
+    ...STEM,
+    ...radialPetals(cx,cy,11, 4, 8, 4.2, 'p','p2'),
+    ...flowerCenter(cx,cy,4.4,'c','c2','cd',10),
+  ];
+}
+// Was sharing the same "ring of rounded ellipse petals" shape as modelDaisy, just with a
+// different count/size — that's why sunflower-family and daisy/coneflower species all read
+// as the same generic flower at a glance. Narrow, pointed rays (petalBlocks, not ellipses)
+// fanned out from a small collar around a big bristly-textured disc is what actually reads
+// as "sunflower" rather than "daisy but bigger".
+function modelSunflower(){
+  const cx=16, cy=14, blocks=[...STEM];
+  const rays = 16, baseR = 4.3, tipR = 12.4;
+  for(let i=0;i<rays;i++){
+    const a = -Math.PI/2 + (i/rays)*Math.PI*2;
+    const midR = (baseR+tipR)/2, len = (tipR-baseR)/2;
+    // A tapered ellipse instead of a hard-edged petalBlocks triangle: polygonBlocks' straight
+    // edges rasterize a long, narrow, steeply-angled shape as a visible staircase at this
+    // grid size ("pixelated" edges); ellipseBlocks' width varies smoothly row to row, so the
+    // same narrow pointed-ray silhouette comes out with a clean taper instead.
+    const px = cx+Math.cos(a)*midR, py = cy+Math.sin(a)*midR;
+    blocks.push(...ellipseBlocks(px,py, len, 2.3, i%2 ? 'p2' : 'p', a));
+  }
+  blocks.push(...flowerCenter(cx,cy,5,'c','c2','cd',16));
+  return blocks;
+}
+// Echinacea's signature look isn't a flat disc at all — the ray petals droop down and back
+// from a raised, bristly cone, not out flat like a daisy. Petal tips are pulled down+outward
+// (not radiating from the centre) to get that reflexed, "flower having a bad day" silhouette,
+// the centre is a domed cluster of small spikes instead of a flat textured circle, and a
+// small side bud (every reference photo of these has one) keeps it from reading as a lone
+// flat disc glued to a stem.
+function modelConeflower(){
+  const cx=16, cy=12, blocks=[...STEM];
+  const rays = 10, baseR = 2.4;
+  for(let i=0;i<rays;i++){
+    const a = -Math.PI/2 + (i/rays)*Math.PI*2;
+    const bx = cx+Math.cos(a)*baseR, by = cy+Math.sin(a)*baseR+1.2;
+    const tx = cx+Math.cos(a)*9.4, ty = cy+Math.sin(a)*9.4*0.5 + 6.2;
+    // A tapered ellipse, not a hard-edged petalBlocks triangle — polygonBlocks' straight
+    // edges stairstep badly on a long, narrow, steeply-angled shape like these petals;
+    // ellipseBlocks' curved, continuously-varying width per row reads as a clean taper
+    // instead (see modelSunflower's identical fix, same underlying cause).
+    const mx=(bx+tx)/2, my=(by+ty)/2, len=Math.hypot(tx-bx,ty-by)/2, ang=Math.atan2(ty-by,tx-bx);
+    blocks.push(...ellipseBlocks(mx,my,len,1.9, i%2 ? 'q' : 'p', ang));
+  }
+  // Raised disc: a smooth two-tone dome (flowerCenter's base-disc + inner-ring + dot-scatter,
+  // the same helper every other family's centre already uses) instead of two hand-scattered
+  // rings of spike circles — those varied in local density enough to read as a blotchy,
+  // uneven patchwork rather than a clean round cone.
+  blocks.push(...flowerCenter(cx,cy+1,3.6,'cd','q','c',9));
+  // small side bud on its own short stem — pushed well clear of the rays' reach (~25.4 at
+  // their widest, cx+tipR) so it reads as a separate bud instead of blotching into the
+  // rightmost petal, same class of bug as the iris's bud fix earlier.
+  blocks.push(...petalBlocks(19,26, 27,19, 1.3, 'l'));
+  blocks.push(...circleBlocks(27.5,17.5,1.8,'q'));
+  blocks.push(...circleBlocks(27.5,17.5,0.9,'cd'));
+  return blocks;
+}
+function modelPoppy(){ // open cup — wide, short petals flare up and out from a narrow base
+  const cx=16, cy=16;                     // (tulip-like, not a flat pinwheel) with a visible throat
+  return [
+    ...STEM,
+    ...radialPetals(cx,cy,5, 1.5, 8, 9, 'p','p2', -Math.PI/2+0.3),
+    ...circleBlocks(cx,cy-1,3.6,'q'),
+    ...circleBlocks(cx,cy-1,1.8,'c'),
+    ...circleBlocks(cx,cy-1,0.7,'cd'),
+  ];
+}
+// Reference photos (Common Milkweed, Butterfly Weed) both show a dense ball-shaped umbel
+// made of MANY small individual star-shaped florets — never one big flower. The old version's
+// florets were big enough (r=2.3) to overlap their neighbours and merge into a handful of
+// blobby lobes, which just read as a generic big daisy-like flower again. Smaller florets,
+// spaced so neighbours stay visibly separate, plus a tiny centre highlight dot per floret
+// standing in for the real flower's raised 5-part "crown" — that's what actually reads as
+// "a cluster of many tiny flowers" instead of "one flower".
+function modelMilkweed(){
+  const cx=16, cy=15, blocks=[...STEM];
+  const rings = [[2.3,5],[5,10],[7.6,13]];
+  rings.forEach(([r,n],ri)=>{
+    for(let i=0;i<n;i++){
+      const a = (i/n)*Math.PI*2 + ri*0.35;
+      const fx = cx+Math.cos(a)*r, fy = cy+Math.sin(a)*r*0.88 - 1;
+      blocks.push(...circleBlocks(fx,fy,1.35, i%2?'p2':'p'));
+      blocks.push(...circleBlocks(fx,fy-0.3,0.5,'c'));
+    }
+  });
+  return blocks;
+}
+function modelLupine(){ // tall raceme spike — rounded two-tone florets alternating sides
+  const cx=16, blocks=[];
+  for(let i=0;i<9;i++){
+    const y=3+i*2.2, side=i%2===0?-1:1;
+    blocks.push(...ellipseBlocks(cx+side*2.6, y, 3.2, 2.1, i%2===0?'p':'p2', side*0.5));
+    blocks.push(...circleBlocks(cx+side*0.8, y, 0.8, 'cd'));
+  }
+  return [...STEM, ...blocks];
+}
+function modelBeeBalm(){ // shaggy pom-pom — many thin radiating spikes, fuzzy centre —
+  const cx=16, cy=14;                     // trimmed to stay clear of the canvas edge
+  return [
+    ...STEM,
+    ...radialPetals(cx,cy,15, 2.2, 7.5, 1.8, 'p','p2'),
+    ...flowerCenter(cx,cy,4.2,'c','c2','cd',8),
+  ];
+}
+// A small individual tubular floret: a prominent petal above and below (the flower's long
+// axis runs vertically) but only small, de-emphasized petals to the sides — narrow rather
+// than a wide phlox-style star, while still reading as one small flower, not a tube. Shared
+// by modelSage (spread singly along a tall spike) and modelClover (packed densely into a
+// short round head — see modelClover's comment for why it reuses this instead of its own
+// shape).
+function floret(x,y,colA,colB){
+  return [
+    ...ellipseBlocks(x, y-1.5, 1.0, 1.6, colA),
+    ...ellipseBlocks(x, y+1.3, 0.9, 1.3, colB),
+    ...ellipseBlocks(x-1.0, y, 0.55, 0.8, colB),
+    ...ellipseBlocks(x+1.0, y, 0.55, 0.8, colB),
+    ...circleBlocks(x, y, 0.55, 'cd'),
+  ];
+}
+function modelSage(){ // a stalk of small INDIVIDUAL florets, like the phlox minis, rather
+  const cx=16, blocks=[];        // than the previous design: big fused ellipses (rx 2.4,
+  for(let i=0;i<8;i++){ // start low enough (y=3.8) that the top floret's own reach (-1.5-1.6)
+    const y = 3.8 + i*2.3, side = i%2===0?-1:1;   // doesn't clip off the top of the canvas
+    blocks.push(...floret(cx+side*1.6, y, i%2===0?'p':'p2', i%2===0?'p2':'p'));
+  }
+  return [...STEM, ...blocks];
+}
+function modelPenstemon(){ // stalk of drooping tubular bells, shaded tube + dark throat
+  const cx=16, blocks=[];
+  // The main tube is a ~52°-rotated ellipse (rx=4.4,ry=2.7) — rotation stretches its actual
+  // vertical extent to ~3.8 units, well past ry alone. The topmost bell used to start at
+  // y=3, putting its top edge at y≈-0.8 — off-canvas, which is exactly the "cut off" being
+  // reported. Starting lower (y=5) gives that rotated extent enough headroom to fit on-canvas.
+  for(let i=0;i<4;i++){
+    const y=5+i*4.5, side=i%2===0?-1:1;
+    blocks.push(...ellipseBlocks(cx+side*3, y, 4.4, 2.7, 'p', side*0.9));
+    blocks.push(...ellipseBlocks(cx+side*4.6, y, 1.7, 1.2, 'p2', side*0.9));
+    blocks.push(...circleBlocks(cx+side*5.4, y, 0.9, 'cd'));
+  }
+  return [...STEM, ...blocks];
+}
+function modelPhlox(){ // cluster of tiny rounded five-petal star flowers
+  function mini(cx,cy,scale,colA,colB){
+    return [...radialPetals(cx,cy,5,0.6,3.4*scale,2.3*scale,colA,colB), ...circleBlocks(cx,cy,1.2*scale,'c')];
+  }
+  return [
+    ...STEM,
+    ...mini(11,9,1,'p','p2'), ...mini(20,8,0.9,'p2','p'), ...mini(15,15,1,'p','p2'),
+    ...mini(9,16,0.9,'p2','p'), ...mini(21,16,1,'p','p2'),
+  ];
+}
+// Sharp petalBlocks triangles read as a spiky little flag, not an iris — real irises are
+// big, round, and ruffled: rounded ellipse "standards" fanning up, even bigger rounded
+// "falls" drooping down and out, a pale blaze where each fall meets the throat, and (like
+// the coneflower) a small bud, since a single iris head floating alone on a bare stem
+// doesn't read as a real plant.
+function modelIris(){
+  const cx=16, cy=15, blocks=[];
+  // 3 upright standards
+  blocks.push(...ellipseBlocks(cx, cy-9.5, 3.5, 5.6, 'p', 0));
+  blocks.push(...ellipseBlocks(cx-3.4, cy-8, 3, 5, 'p2', -0.5));
+  blocks.push(...ellipseBlocks(cx+3.4, cy-8, 3, 5, 'p2', 0.5));
+  // 3 drooping falls — bigger than the standards, swept down and outward
+  blocks.push(...ellipseBlocks(cx, cy+4.2, 4.2, 6.2, 'q', 0));
+  blocks.push(...ellipseBlocks(cx-6.6, cy+0.8, 3.8, 5.8, 'p', -1.05));
+  blocks.push(...ellipseBlocks(cx+6.6, cy+0.8, 3.8, 5.8, 'p', 1.05));
+  // pale blaze + signal patch where the falls meet the throat
+  blocks.push(...ellipseBlocks(cx, cy+1.5, 1.7, 3.2, 'c2', 0));
+  blocks.push(...circleBlocks(cx, cy-0.5, 1.3, 'c'));
+  // small bud on its own short side stem — pushed well clear of the falls' silhouette
+  // (x up to ~26 at their widest) so it reads as a separate bud, not a blend artifact
+  // smeared across the edge of the main bloom
+  blocks.push(...petalBlocks(19,26, 27,20, 1.2, 'l'));
+  blocks.push(...ellipseBlocks(28,18.5, 1.5,2.5, 'p2', 0.35));
+  return [...STEM, ...blocks];
+}
+function modelColumbine(){ // nodding flower, rounded backward spurs, dark spur tips
+  const cx=16, cy=14, blocks=[
+    ...radialPetals(cx,cy,5, 3, 8, 4, 'p','p2', -Math.PI/2),
+  ];
+  for(let i=0;i<5;i++){
+    const a=-Math.PI/2 + (i/5)*Math.PI*2;
+    blocks.push(...ellipseBlocks(cx+Math.cos(a)*9, cy+Math.sin(a)*9, 2.3, 1.2, 'pd', a));
+  }
+  blocks.push(...flowerCenter(cx,cy,3.5,'c','c2','cd',6));
+  return [...STEM, ...blocks];
+}
+// Real clover heads are a short, dense, roughly egg-shaped cluster of many small tubular
+// florets — not the big fused pom-pom of overlapping circles this used to be (which read as
+// too close to the poppy's cup shape) and, critically, real clover has no distinct flower
+// centre at all, so the old version's green centre-dot read as odd/out of place. Reuses
+// sage's floret() shape — same flower, packed short and dense instead of spread up a tall
+// spike — rather than inventing a new shape from scratch.
+function modelClover(){
+  const cx=16, cy=15;
+  const offsets = [
+    [0,-3.2], [-1.6,-1.9], [1.6,-1.9], [-1.8,0.7], [1.8,0.7], [-1,2.7], [1,2.7],
+  ];
+  const blocks = offsets.map(([dx,dy],i)=>
+    floret(cx+dx, cy+dy, i%2?'p2':'p', i%2?'p':'p2')
+  ).flat();
+  return [...STEM, ...blocks];
+}
+
+// ---------- trees & shrubs ----------
+// These don't use the flowers' shared STEM constant — they're their own woody trunk, not a
+// thin green stem — and their trunk/foliage colours are FIXED (added once in
+// buildStaticSprites' shared palette, not per-species) since real trees vary by bloom, not
+// by leaf or bark colour. Only the bloom/canopy-accent colours (p/p2/c) come from each
+// species' own palette entry, same as every flower.
+function modelOakTree(){ // broad, lumpy, rounded canopy (overlapping circles) on a sturdy
+  const cx=16;              // trunk, with a few acorns peeking out — same treatment as walnut's nuts
+  return [
+    [cx-1.6,20,3.2,11,'trunk'],
+    ...circleBlocks(cx,13,9,'leaf'),
+    ...circleBlocks(cx-7,15,5.5,'leaf2'),
+    ...circleBlocks(cx+7,15,5.5,'leaf2'),
+    ...circleBlocks(cx-4,7.5,5,'leaf2'),
+    ...circleBlocks(cx+4,7.5,5,'leaf2'),
+    ...circleBlocks(cx,5.5,4.3,'leaf2'),
+    ...circleBlocks(cx-6,17,1.1,'nut'),
+    ...circleBlocks(cx+6.5,16,1.1,'nut'),
+    ...circleBlocks(cx-1,19,1.1,'nut'),
+    ...circleBlocks(cx+3,18.5,1.1,'nut'),
+  ];
+}
+// The old version aimed each frond diagonally outward from a few fixed points, which read
+// as octopus tentacles, not a weeping willow — real ones hang essentially STRAIGHT DOWN,
+// and there's no visible seam between canopy and "limbs" because the strands are foliage,
+// not separate branches. Fixed both: every strand is a plain vertical ellipse (same x top
+// and bottom, no outward angle), spread evenly across the full canopy width, and each one
+// starts well inside the canopy circles (not at their edge) so it blends rather than
+// visibly sprouting from a gap.
+function modelWillowTree(){
+  const cx=16;
+  const blocks = [
+    [cx-1.2,18,2.4,13,'trunk'], // starts higher so it overlaps the shortest strands —
+    ...circleBlocks(cx,9,7,'leaf'),           // otherwise there's a sliver of gap right above it
+    ...circleBlocks(cx-4.2,8,4.6,'leaf2'),
+    ...circleBlocks(cx+4.2,8,4.6,'leaf2'),
+    ...circleBlocks(cx,5,4.2,'leaf2'),
+  ];
+  const topY = 6.5;
+  // Plain rectangles, not thin ellipses — an ellipse this narrow (rx=0.55) tapers to a
+  // per-row width under 1 grid unit near its ends, which can fall entirely between two
+  // integer cell centers and leave a genuine gap in the strand (same failure as the thin
+  // monarch veins earlier). A rectangle has constant width at every row, so it can't do that.
+  const lens = [11,14,12.5,16,13,17,12,17,13,16,12.5,14,11];
+  const n = lens.length;
+  for(let i=0;i<n;i++){
+    const x = cx - 7 + i*(14/(n-1));
+    blocks.push([x-0.5, topY, 1, lens[i], i%2?'leaf2':'leaf']);
+  }
+  return blocks;
+}
+function modelWalnutTree(){ // similar rounded-canopy structure to oak, but taller/ovaler,
+  const cx=16;              // with a few walnuts peeking out to tell it apart at a glance
+  return [
+    [cx-1.6,19,3.2,12,'trunk'],
+    ...ellipseBlocks(cx,11,8,9.5,'leaf'),
+    ...circleBlocks(cx-5,9,4.5,'leaf2'),
+    ...circleBlocks(cx+5,9,4.5,'leaf2'),
+    ...circleBlocks(cx,4.8,4,'leaf2'),
+    ...circleBlocks(cx-4,14.5,1.3,'nut'),
+    ...circleBlocks(cx+5,13,1.3,'nut'),
+    ...circleBlocks(cx+1,17.5,1.3,'nut'),
+  ];
+}
+function modelFlannelBush(){ // rounded bush with big individual 5-petaled cup flowers
+  const cx=16;                // dotted across it (Fremontodendron's actual look — showy
+  const blocks = [             // single blooms, not small clustered ones like the other shrubs)
+    [cx-2,24,4,7,'trunk'],
+    ...circleBlocks(cx,17,8,'leaf'),
+    ...circleBlocks(cx-6,19,5,'leaf2'),
+    ...circleBlocks(cx+6,19,5,'leaf2'),
+    ...circleBlocks(cx,11,5.3,'leaf2'),
+  ];
+  function bigFlower(x,y,scale){
+    return [...radialPetals(x,y,5,0.5,3.1*scale,3*scale,'p','p2'), ...circleBlocks(x,y,0.9*scale,'c')];
+  }
+  blocks.push(...bigFlower(cx-5,13,1));
+  blocks.push(...bigFlower(cx+4.5,10,0.9));
+  blocks.push(...bigFlower(cx-0.5,18,1.1));
+  blocks.push(...bigFlower(cx-3,22,0.85));
+  blocks.push(...bigFlower(cx+6,16,0.9));
+  return blocks;
+}
+// Shared by Hollyleaf Cherry, Elderberry, Ceanothus, Toyon and Manzanita — real flowering
+// shrubs, each with a genuinely different bloom shape (spikes, flat umbels, puffy clusters,
+// dangling bells), but at this scale a rounded bush studded with many small two-tone bloom
+// clusters reads as "flowering shrub" for all five, and the per-species colour (white, blue,
+// pink...) is what actually needs to carry the identity — same trade-off the 60 flowers
+// already make (12 shapes covering 60 species).
+function modelFlowerShrub(){
+  const cx=16;
+  const blocks = [
+    [cx-2,23,4,8,'trunk'],
+    ...circleBlocks(cx,16,8,'leaf'),
+    ...circleBlocks(cx-6,18,5,'leaf2'),
+    ...circleBlocks(cx+6,18,5,'leaf2'),
+    ...circleBlocks(cx,10,5,'leaf2'),
+  ];
+  const spots = [[-5,10],[4,9],[-6.5,15],[6.5,14],[0,8],[-2.5,19],[3,20],[0,13],[-4,22],[5,21]];
+  for(const [dx,dy] of spots){
+    blocks.push(...circleBlocks(cx+dx,dy,1.3,'p'));
+    blocks.push(...circleBlocks(cx+dx,dy,0.55,'p2'));
+  }
+  return blocks;
+}
+// Same flowering-shrub base as modelFlowerShrub, plus small dark-red cherry fruit dots —
+// hollyleaf cherry's other namesake feature besides its white bloom clusters.
+function modelHollyleafCherry(){
+  const cx=16;
+  const blocks = modelFlowerShrub();
+  // r=0.85, not the ~0.65 a "small dot" first suggests — circleBlocks' scanline test
+  // samples at whole-unit cell centres, so anything much below r~0.75 here can miss every
+  // cell and silently rasterize to nothing (verified directly: r=0.55/0.65 produced zero
+  // blocks, r=0.75+ reliably didn't). Exactly the eyespot-ring failure mode from the monarch
+  // work, just newly rediscovered here.
+  const fruit = [[-4,17],[5,16],[-2,21],[3,22],[0,11]];
+  for(const [dx,dy] of fruit) blocks.push(...circleBlocks(cx+dx,dy,0.85,'fruit'));
+  return blocks;
+}
+
+const FLOWER_MODELS = {
+  daisy:modelDaisy, sunflower:modelSunflower, coneflower:modelConeflower, poppy:modelPoppy,
+  milkweed:modelMilkweed, lupine:modelLupine, beebalm:modelBeeBalm, sage:modelSage,
+  penstemon:modelPenstemon, phlox:modelPhlox, iris:modelIris, columbine:modelColumbine,
+  clover:modelClover, oaktree:modelOakTree, willowtree:modelWillowTree,
+  walnuttree:modelWalnutTree, flannelbush:modelFlannelBush, flowershrub:modelFlowerShrub,
+  hollyleafcherry:modelHollyleafCherry,
+};
+
+/* ---------------------------------------------------------------------------------------
+   3. POLLINATOR MODELS — 6 playable characters
+   --------------------------------------------------------------------------------------- */
+function modelMasonBee(){ // compact metallic blue-black solitary bee — no yellow stripes
+  const cx=16, blocks=[];
+  blocks.push(...ellipseBlocks(cx, 20, 6.2, 7.4, 'body'));
+  blocks.push(...ellipseBlocks(cx, 17, 4.6, 2.8, 'bodyHi'));
+  blocks.push(...ellipseBlocks(cx, 10.5, 4.6, 3.6, 'thorax'));
+  blocks.push(...ellipseBlocks(cx-8, 13, 5.2, 8.4, 'wing', -0.35));
+  blocks.push(...ellipseBlocks(cx+8, 13, 5.2, 8.4, 'wing', 0.35));
+  blocks.push(...ellipseBlocks(cx-6.4, 13, 2, 4.2, 'wingHi', -0.35));
+  blocks.push(...ellipseBlocks(cx+6.4, 13, 2, 4.2, 'wingHi', 0.35));
+  blocks.push(...circleBlocks(cx, 5.6, 3.6, 'head'));
+  blocks.push([cx-1.7,2.6,1,3.2,'k'], [cx+0.7,2.6,1,3.2,'k']);
+  blocks.push(...circleBlocks(cx-1.1,5.4,0.8,'k'), ...circleBlocks(cx+1.1,5.4,0.8,'k'));
+  blocks.push([cx-3.2,25,1.4,3,'legs'], [cx+1.8,25,1.4,3,'legs']);
+  return blocks;
+}
+function modelBumble(){ // rounded, fuzzy, banded abdomen
+  const cx=16, blocks=[];
+  blocks.push(...ellipseBlocks(cx, 20, 6.8, 8, 'body'));
+  blocks.push(...ellipseBlocks(cx, 10, 3.6, 3, 'body'));
+  blocks.push(...ellipseBlocks(cx, 12.5, 5, 1.3, 'stripe'));
+  blocks.push(...ellipseBlocks(cx, 16, 5.6, 1.4, 'stripe'));
+  blocks.push(...ellipseBlocks(cx, 20.5, 5.7, 1.4, 'stripe'));
+  blocks.push(...ellipseBlocks(cx-8, 13, 5.2, 8.4, 'wing', -0.35));
+  blocks.push(...ellipseBlocks(cx+8, 13, 5.2, 8.4, 'wing', 0.35));
+  blocks.push(...ellipseBlocks(cx-6.4, 13, 2, 4.2, 'wingHi', -0.35));
+  blocks.push(...ellipseBlocks(cx+6.4, 13, 2, 4.2, 'wingHi', 0.35));
+  blocks.push(...circleBlocks(cx, 6, 3.8, 'head'));
+  blocks.push([cx-1.7,3.2,1,3,'k'], [cx+0.7,3.2,1,3,'k']);
+  blocks.push(...circleBlocks(cx-1.2,5.8,0.8,'k'), ...circleBlocks(cx+1.2,5.8,0.8,'k'));
+  blocks.push([cx-3.2,25.5,1.4,3,'legs'], [cx+1.8,25.5,1.4,3,'legs']);
+  return blocks;
+}
+// Shared angular wing silhouette for both butterflies — pointed forewing (nearly-straight
+// leading edge sweeping to a sharp tip, notched trailing edge) + a smaller pointed
+// hindwing, built from polygons rather than ellipses so it actually reads as a butterfly
+// wing instead of a round lobe.
+function butterflyBody(cx, cy, blocks){
+  blocks.push(...ellipseBlocks(cx, cy, 1.7, 10, 'body'));
+  blocks.push(...circleBlocks(cx, cy-9, 1.9, 'head'));
+  blocks.push(...ellipseBlocks(cx-2.4, cy-13, 0.6, 2.6, 'k', -0.3));
+  blocks.push(...ellipseBlocks(cx+2.4, cy-13, 0.6, 2.6, 'k', 0.3));
+  blocks.push(...circleBlocks(cx-3.2, cy-15.4, 0.8, 'k'), ...circleBlocks(cx+3.2, cy-15.4, 0.8, 'k'));
+  return blocks;
+}
+// A previous pass tried thin veins here and pulled them back out — at this size they cut
+// too far across the wing and fragmented it into confetti. Retried below with a lighter
+// touch (3 short, thin veins per wing, stopped well short of the outer margin instead of running
+// edge-to-edge) now that a real reference photo is on hand to check the result against,
+// rather than dropping the idea entirely.
+function modelMonarch(){ // solid-orange wings, black margin band + veins, two rows of white dots
+  const cx=16, cy=19, blocks=[];
+  // The black "gap" was never really a gap — sampling the actual rendered pixels shows the
+  // body (solid black, correctly) filling that whole column at every row; wings and body
+  // were already meeting cleanly. What "too much angle between the wings" actually meant:
+  // the apex/notch points sat too high above the body (apex y=2 vs a base around y=8-16),
+  // holding the wings in a steep, narrow V/X instead of the flatter, more horizontal spread
+  // a real monarch shows at rest — reference photos confirm the wings sweep mostly SIDEWAYS,
+  // not sharply up/down. Lowering the apex and notch (closer to the base's own y) flattens
+  // that angle without changing anything about the body/margin seam.
+  const fw = [[14.5,8],[1,6],[5,12.5],[13,16]];
+  const hw = [[13,15],[3,18.5],[7,23.5],[13,25]];
+  blocks.push(...mirrorH([
+    // Hindwing drawn first so the forewing (below) paints over it near the thorax — on a
+    // real monarch the forewing sits in front of the hindwing where they overlap, not the
+    // other way around.
+    ...polygonBlocks(hw, 'k'),
+    ...polygonBlocks(insetPolygon(hw,0,1.3), 'wing'),
+    // Veins were rendering (verified by sampling actual pixels) but as scattered 1-2 unit
+    // fragments that didn't overlap row-to-row on such a steep diagonal, so they never read
+    // as a continuous line — just noise indistinguishable from the margin. Much thicker
+    // (0.34→0.6) so each row's fragment is wide enough to connect with the next.
+    ...veinLines(11,19, [[4,18.7],[7.5,21],[10,23.5]], 'k', 0.6),
+    // Forewing: inset pins BOTH base points (0 and 3), not just 0 — see insetPolygon's
+    // comment. Pinning only point 0 (the old code) let point 3 — the corner that's supposed
+    // to meet the hindwing — shrink inward on just the fill layer while the margin stayed
+    // put, opening the black gap that was reported.
+    ...polygonBlocks(fw, 'k'),
+    ...polygonBlocks(insetPolygon(fw,[0,3],1.3), 'wing'),
+    ...veinLines(12,12, [[2.5,7],[6,9.5],[9,13]], 'k', 0.6),
+  ]));
+  for(const side of [-1,1]){
+    // Top-row (forewing) spots checked with an actual point-in-polygon test against fw —
+    // when the wing angle got flattened, these three ended up floating past the now-lower
+    // top edge instead of sitting on it, which is exactly the "lumps outside the wing"
+    // being reported. Repositioned along that edge, nudged into the interior so they land
+    // inside the silhouette instead of outside it.
+    blocks.push(...circleBlocks(cx+side*3.5, 9.3, 0.85, 'spot'));
+    blocks.push(...circleBlocks(cx+side*6.9, 8.8, 0.8, 'spot'));
+    blocks.push(...circleBlocks(cx+side*10.3, 8.3, 0.75, 'spot'));
+    blocks.push(...circleBlocks(cx+side*6, 19, 0.85, 'spot'));
+    blocks.push(...circleBlocks(cx+side*9.5, 22.5, 0.75, 'spot'));
+  }
+  return butterflyBody(cx, cy, blocks);
+}
+function modelEchoBlue(){ // Echo Blue (Celastrina echo) — a totally different shape from the
+  const cx=16, cy=19, blocks=[];    // Monarch/Painted Lady's pointed wings, not just a recolour:
+  const half = [                    // small, rounded, scalloped wings in silvery-lavender blue
+    // hindwing drawn first, forewing last — a real butterfly's forewing sits in front of
+    // (overlaps) the hindwing near the body, not the reverse, which is what put the
+    // hindwing on top here before.
+    ...ellipseBlocks(8,20, 6.8,6.0, 'fringe', -0.15),
+    ...ellipseBlocks(8,20, 6.0,5.2, 'wing2', -0.15),
+    ...ellipseBlocks(8,20, 5.0,4.2, 'wing', -0.15),
+    // forewing: pale fringe / dark thin margin / blue fill, as three concentric ellipses
+    ...ellipseBlocks(9,11, 7.8,6.2, 'fringe', -0.4),
+    ...ellipseBlocks(9,11, 6.9,5.4, 'wing2', -0.4),
+    ...ellipseBlocks(9,11, 5.9,4.5, 'wing', -0.4),
+  ];
+  blocks.push(...mirrorH(half));
+  blocks.push(...ellipseBlocks(cx, cy, 1.9, 9, 'body'));
+  blocks.push(...circleBlocks(cx, cy-9, 2, 'head'));
+  blocks.push(...ellipseBlocks(cx-2.2, cy-12.5, 0.5, 2.4, 'k', -0.25));
+  blocks.push(...ellipseBlocks(cx+2.2, cy-12.5, 0.5, 2.4, 'k', 0.25));
+  blocks.push(...circleBlocks(cx-3, cy-14.7, 0.7, 'k'), ...circleBlocks(cx+3, cy-14.7, 0.7, 'k'));
+  return blocks;
+}
+function modelHummingbird(){ // side profile: long beak, ruby throat patch, shaded rounded
+  const blocks=[];              // body, and a proper pointed swept-back wing (not a rounded
+  blocks.push(...ellipseBlocks(15,17,7,8,'body'));           // butterfly-style lobe)
+  blocks.push(...ellipseBlocks(15,15,4,3,'bodyHi'));
+  blocks.push(...ellipseBlocks(15,22,4,3,'belly'));
+  // fanned, pointed tail feathers — scaled to 65% of the original size (same shape, same
+  // attachment point near the body) since they were reading as too round and large
+  blocks.push(...polygonBlocks([[10,20],[4.15,18.1],[5.45,22],[10,24]], 'tail'));
+  blocks.push(...polygonBlocks([[10,22.65],[4.8,24],[6.75,26.55],[10.65,25.25]], 'tail'));
+  blocks.push(...circleBlocks(21,8,4,'head'));
+  blocks.push(...circleBlocks(20.2,8,0.7,'k'));
+  blocks.push(...ellipseBlocks(20,13,3,2.4,'throat'));
+  blocks.push(...ellipseBlocks(26,10,3,1,'beak'));
+  // wing: nearly-straight leading edge sweeping to a sharp tip, notched trailing edge —
+  // a scythe shape, not an ellipse, so it reads as a hummingbird wing rather than a wing lobe
+  blocks.push(...polygonBlocks([[18,10],[2,1],[7,12],[15,16]], 'wing'));
+  blocks.push(...polygonBlocks([[17,10.5],[6,4.5],[9,12],[15,15]], 'wingHi'));
+  for(let i=0;i<3;i++){ // thin dark strokes hinting at separated flight feathers
+    const t = i*0.16+0.06;
+    const bx=18-t*16, by=10-t*9, tx=2+t*7, ty=1+t*11;
+    const len=Math.hypot(tx-bx,ty-by)/2, ang=Math.atan2(ty-by,tx-bx);
+    blocks.push(...ellipseBlocks((bx+tx)/2,(by+ty)/2, len, 0.35, 'k', ang));
+  }
+  // leg now overlaps the body's own bottom edge (was starting 3 units below it, leaving a
+  // visible gap of bare background between the bird and its own foot) plus a tiny foot tick
+  blocks.push([14.6,23,1.3,6.5,'legs']);
+  blocks.push([13.6,28.8,2.6,0.9,'legs']);
+  return blocks;
+}
+// A dark-ringed eyespot. IMPORTANT: below about r=1.6, circleBlocks' scanline test (which
+// samples at whole-unit cell centres) rasterizes the outer ring and the inner fill to the
+// *identical* handful of cells — there's no grid resolution left to tell them apart, so the
+// fill silently paints right over the ring and the "eyespot" is just a flat dot with no
+// ring at all. (A third, even-smaller pale-centre layer never had a chance — verified by
+// dumping the actual block list: below r~1.6 the inner tiers produce zero blocks.) So: a
+// fixed-distance inset (not a percentage, same fix as the Monarch's wing border) with a
+// floor that keeps the ring from collapsing, and just two tones instead of three.
+function eyespot(cx,cy,r,fill){
+  const rIn = Math.max(0.75, r-0.85);
+  return [...circleBlocks(cx,cy,r,'k'), ...circleBlocks(cx,cy,rIn,fill)];
+}
+function modelMoth(){ // Luna Moth. The petalBlocks taper (previous pass) always narrows to a
+  const cx=16, cy=15, blocks=[];     // literal point at the body attachment — no matter where
+  const half = [                     // that point sits, there's a band around it too narrow for
+    // a point-taper to cover and too far out for the body alone to bridge, which is exactly
+    // the "gap around the centre" that kept surviving each numeric tweak. Fixed at the root
+    // by switching the forewing to a genuine 4-point quadrilateral with real width along its
+    // ENTIRE inner edge (not just at one point) — checked by scanning row-by-row for
+    // uncovered cells between the mirrored wing halves, iterating until the only gaps left
+    // were single stray pixels (which the outline dilation bridges), instead of the 3-11
+    // unit-wide bands the point-taper and my first, badly-shaped quadrilateral both left.
+    // hindwing drawn first — bigger and shifted further out so it reaches under the
+    // forewing's entire lower edge (including the outer corner), not just the part nearest
+    // the body. Drawn before the forewing below so the forewing paints over it at the
+    // overlap, matching how a real moth's wings actually stack (forewing in front).
+    ...ellipseBlocks(8,19.5, 6.6,4.8, 'fringe', -0.12),
+    ...ellipseBlocks(8,19.5, 5.5,3.8, 'wing', -0.12),
+    ...petalBlocks(7,21.5, 5,29, 1.9, 'wing'),
+    // forewing drawn last so it sits on top of the hindwing near the body
+    ...polygonBlocks([[13.3,5.8],[1.3,4.6],[1.3,17],[12.3,16]], 'border'),
+    ...polygonBlocks([[13,6.6],[2.3,5.5],[2.3,16],[12,15]], 'wing'),
+  ];
+  blocks.push(...mirrorH(half));
+  for(const side of [-1,1]){
+    blocks.push(...eyespot(cx+side*6, 10, 1.6, 'ring'));      // smaller than the hindwing's,
+    blocks.push(...eyespot(cx+side*7, 19.5, 1.9, 'ring'));    // per feedback, but not smaller
+  }                                                            // than the ring can still render
+  blocks.push(...ellipseBlocks(cx, cy+1, 3.6, 7.5, 'body'));  // a bit wider — the last sliver
+  blocks.push(...circleBlocks(cx, cy-7, 2.2, 'head'));         // of bridging the two wings
+  for(const side of [-1,1]){ // broad, feathery (comb-like) antennae, not thin butterfly ones
+    for(let i=0;i<4;i++){
+      blocks.push(...ellipseBlocks(cx+side*(1+i*1), cy-9-i*1.3, 1.2, 0.5, 'antenna', side*0.7));
+    }
+  }
+  return blocks;
+}
+// White-lined Sphinx (Hyles lineata) — a hawk moth, like the transparent-winged hummingbird
+// clearwing (Hemaris) that prompted this, but with opaque, boldly striped wings instead of
+// the clearwing's see-through membrane — genuinely a different visual problem (colour/pattern
+// vs. actual transparency), not just an easier cop-out, and it's still a hawk moth (family
+// Sphingidae) either way. Reference: pinned dorsal specimens on Wikimedia Commons — long,
+// swept, pointed wings (not rounded like every other moth/butterfly here), a bold pale
+// diagonal band slashing across each forewing, a pink-and-black band on the hindwing, and a
+// tapered, banded torpedo-shaped body quite unlike a butterfly's.
+function modelSphinxMoth(){
+  const cx=16, cy=17, blocks=[];
+  const half = [
+    // hindwing drawn first — pink band bordered dark, tucked mostly behind the forewing
+    ...ellipseBlocks(9,19.5, 5.2,3.2, 'wing2', -0.1),
+    ...ellipseBlocks(9,19.5, 4.1,2.1, 'pink', -0.1),
+    // forewing drawn last so it overlaps the hindwing near the body — long, swept, pointed,
+    // not rounded, with a bold pale diagonal stripe slashing across it
+    ...polygonBlocks([[14.5,11],[1.5,7],[4,11.5],[13,16]], 'wing'),
+    ...polygonBlocks([[13.3,11.8],[4.3,9],[6.3,12],[12.4,15.3]], 'stripe'),
+  ];
+  blocks.push(...mirrorH(half));
+  // tapered, banded torpedo body — thicker fuzzy thorax, long pointed abdomen with alternating
+  // dark/pale bands, quite unlike a butterfly's slim one
+  blocks.push(...ellipseBlocks(cx, cy+3, 2.5, 7.4, 'body'));
+  blocks.push(...ellipseBlocks(cx, cy-4.5, 2.7, 3.2, 'body'));
+  for(let i=0;i<3;i++){
+    blocks.push(...ellipseBlocks(cx, cy+0.5+i*2.8, 2.2, 0.7, i%2 ? 'k' : 'stripe'));
+  }
+  blocks.push(...circleBlocks(cx, cy-8, 1.7, 'body'));
+  blocks.push(...ellipseBlocks(cx-1.5, cy-10, 0.4, 1.8, 'k', -0.2));
+  blocks.push(...ellipseBlocks(cx+1.5, cy-10, 0.4, 1.8, 'k', 0.2));
+  return blocks;
+}
+const POLLINATOR_MODELS = { masonbee:modelMasonBee, bumble:modelBumble, monarch:modelMonarch,
+  echoblue:modelEchoBlue, hummingbird:modelHummingbird, moth:modelMoth, sphinxmoth:modelSphinxMoth };
+
+/* ---------------------------------------------------------------------------------------
+   4. THE FOGGER (monster) + power orb + tiles
+   --------------------------------------------------------------------------------------- */
+// These four models were authored back when GRID was 16; scale2() doubles every
+// coordinate so they still fill the (now 32-unit) sprite canvas instead of rendering
+// tiny in one corner of it.
+function scale2(blocks){ return blocks.map(([x,y,w,h,key])=>[x*2,y*2,w*2,h*2,key]); }
+function modelFogger(){
+  const half = [
+    [6,2,2,2,'hat'],[5,3,3,1,'hat'],      // hat brim
+    [6,4,2,2,'skin'],                     // face
+    [5,6,3,5,'overalls'],                 // body
+    [5,11,2,3,'boot'],
+  ];
+  const blocks = scale2([...mirrorH(half, 16),
+    [10,5,3,6,'tank'],       // pesticide tank on back
+    [11,4,2,1,'tank'],       // tank cap
+    [3,7,7,1,'wand'],        // spray wand
+    [1,6,3,2,'puff'],        // spray puff
+  ]);
+  return blocks;
+}
+function modelFoggerScared(){ // frightened palette variant reuses same shape
+  return modelFogger();
+}
+function modelOrb(){
+  const half = [ [6,3,2,2,'glow'],[4,5,2,2,'glow'] ];
+  return scale2([...mirrorH(half, 16), [6,5,4,4,'core'], [7,6,2,2,'w']]);
+}
+function modelHedge(){ // bush / hedge wall tile — leafy clumps, full-bleed so tiles butt
+  const blocks = [                                    // seamlessly with no outline seam
+    [0,0,16,16,'hedge'],
+    [2,2,3,3,'leaf'],[9,2,4,3,'leaf'],[2,9,4,4,'leaf'],[9,9,4,4,'leaf'],[5,5,5,5,'leaf2'],
+  ];
+  return scale2(blocks);
+}
+function modelFloor(variant){
+  // subtle two-tone dirt path with occasional pebble fleck
+  const blocks = [[0,0,16,16, variant? 'dirt2':'dirt']];
+  if(variant===2) blocks.push([3,3,2,2,'pebble'],[10,9,2,2,'pebble']);
+  if(variant===3) blocks.push([9,4,2,2,'pebble']);
+  return scale2(blocks);
+}
+function modelHeart(){
+  const half = [[5,3,3,3,'p']];
+  return scale2([...mirrorH(half, 16), [6,5,4,4,'p'], [6,9,4,3,'p'], [7,12,2,1,'p']]);
+}
+
+/* ---------------------------------------------------------------------------------------
+   5. SPECIES DATA — 6 pollinators, 60 wildflowers (12 families x 5 species)
+   --------------------------------------------------------------------------------------- */
+const POLLINATORS = [
+  { id:'masonbee', name:'Mason Bee', blurb:'A solitary native bee and one of the most efficient spring pollinators — no hive, no honey, just steady work.', model:'masonbee', speed:1.1,
+    palette:{ k:'#0a0a12', body:'#1c2a4a', bodyHi:'#4a6fc0', thorax:'#4a3f35', head:'#141420', wing:'#dfe9f2', wingHi:'#ffffff', legs:'#0a0a12' } },
+  { id:'bumble', name:'Bumblebee', blurb:'A steady, unhurried flier that buzzes flowers to shake loose their pollen — key for tomatoes and many native plants.', model:'bumble', speed:0.9,
+    palette:{ k:'#141414', body:'#4a3222', stripe:'#f4c531', head:'#141414', wing:'#eaf6ff' } },
+  { id:'monarch', name:'Monarch Butterfly', blurb:'Famous for a multi-generation migration across North America — its caterpillars can only eat milkweed.', model:'monarch', speed:0.95,
+    palette:{ k:'#141414', wing:'#f07d1f', wing2:'#c85f10', wing3:'#241a1a', spot:'#fff2cc', eyespot:'#c23a7a', body:'#141414', head:'#141414' } },
+  { id:'echoblue', name:'Echo Blue Butterfly', blurb:'One of the first butterflies out in early spring, sipping nectar and puddling on damp soil for minerals.', model:'echoblue', speed:1.15,
+    palette:{ k:'#20223a', body:'#4a4f74', head:'#2a2c48', wing:'#8b9fd6', wing2:'#3a3f5e', fringe:'#eef0fa' } },
+  { id:'hummingbird', name:'Ruby-throated Hummingbird', blurb:'The fastest flyer here — hovers, dives, and can even fly backwards, but burns through energy fast.', model:'hummingbird', speed:1.25,
+    palette:{ k:'#141414', beak:'#3a3a3a', head:'#2e7d4f', throat:'#e6473d', body:'#43a06a', belly:'#eaf6ff', wing:'#245a3a', tail:'#1c5a38' } },
+  { id:'moth', name:'Luna Moth', blurb:"A nocturnal silk moth whose adults have no mouthparts and never feed — living only about a week, just long enough to mate and lay eggs on a host tree like walnut.", model:'moth', speed:1.05,
+    palette:{ k:'#241a12', wing:'#bfe2a0', border:'#7a4a5c', ring:'#e2ac3c', eyecenter:'#f4efd8', body:'#f0ead6', head:'#ddd0a4', antenna:'#a4875a', fringe:'#eef7e2' } },
+  { id:'sphinxmoth', name:'White-lined Sphinx', blurb:'A powerful, fast-hovering moth active at dusk — often mistaken for a hummingbird itself.', model:'sphinxmoth', speed:1.2,
+    palette:{ k:'#141414', wing:'#8a7a4a', wing2:'#4a3a2a', pink:'#d97a8a', stripe:'#f0e6c8', body:'#5a4a2e' } },
+];
+
+// 12 flower "families" — each defines the generic 8-bit shape + a base palette recipe.
+// Individual species below reuse the model and simply swap petal/centre colour.
+const FLOWER_FAMILIES = {
+  daisy:      { label:'Aster / Daisy family',    model:'daisy' },
+  sunflower:  { label:'Sunflower group',         model:'sunflower' },
+  coneflower: { label:'Coneflower group',        model:'coneflower' },
+  poppy:      { label:'Poppy family',            model:'poppy' },
+  milkweed: { label:'Milkweed family',         model:'milkweed' },
+  lupine:   { label:'Lupine (pea) family',     model:'lupine' },
+  beebalm:  { label:'Bee Balm / Mint family',  model:'beebalm' },
+  sage:     { label:'Sage (Salvia) group',     model:'sage' },
+  penstemon:{ label:'Penstemon group',         model:'penstemon' },
+  phlox:    { label:'Phlox family',            model:'phlox' },
+  iris:     { label:'Iris family',             model:'iris' },
+  columbine:{ label:'Columbine group',         model:'columbine' },
+  clover:   { label:'Clover (pea) group',      model:'clover' },
+  // Trees & shrubs — same collection mechanic as the flower families above (see
+  // TREE_SHRUB_RAW below), just visually distinct and, for a couple of species, tagged as
+  // an actual caterpillar host plant.
+  oaktree:     { label:'Oak',              model:'oaktree' },
+  willowtree:  { label:'Willow',           model:'willowtree' },
+  walnuttree:  { label:'Walnut',           model:'walnuttree' },
+  flannelbush: { label:'Flannel Bush',     model:'flannelbush' },
+  flowershrub: { label:'Flowering shrub',  model:'flowershrub' },
+  hollyleafcherry: { label:'Hollyleaf Cherry', model:'hollyleafcherry' },
+};
+
+// [commonName, familyId, petalColor, shadeColor, centerColor]
+// [commonName, scientificName, familyId, petalColor, shadeColor, centerColor]
+const FLOWER_RAW = [
+  // Aster / Daisy
+  ['Black-eyed Susan','Rudbeckia hirta','daisy','#f6c445','#e0a72c','#3a2a12'],
+  ['Purple Coneflower','Echinacea purpurea','coneflower','#d2679a','#e0954a','#2a1c14'],
+  ['New England Aster','Symphyotrichum novae-angliae','daisy','#8d6bc9','#6d4bb0','#f6c445'],
+  ['Lanceleaf Coreopsis','Coreopsis lanceolata','daisy','#ffd54f','#e0a72c','#7a4a10'],
+  ['Blanketflower','Gaillardia pulchella','daisy','#e2572b','#c93f1c','#f6c445'],
+  // Sunflower
+  ['Common Sunflower','Helianthus annuus','sunflower','#ffd54f','#f6b93b','#5a3a1a'],
+  ['Maximilian Sunflower','Helianthus maximiliani','sunflower','#f7c948','#e0a72c','#6b4226'],
+  ['Narrowleaf Sunflower','Helianthus angustifolius','sunflower','#f7c948','#e0a72c','#3a1a10'],
+  ['Cup Plant','Silphium perfoliatum','sunflower','#f0d24a','#d9b636','#4a3220'],
+  ['Prairie Coneflower','Ratibida columnifera','sunflower','#c9862f','#a86a20','#3a2a12'],
+  // Poppy
+  ['California Poppy','Eschscholzia californica','poppy','#ff8c2e','#e56f14','#c94f00'],
+  ['Matilija Poppy','Romneya coulteri','poppy','#ffffff','#eaeaea','#f6c445'],
+  ['Bloodroot','Sanguinaria canadensis','poppy','#ffffff','#e6e6e6','#f6c445'],
+  ['Celandine Poppy','Stylophorum diphyllum','poppy','#ffd54f','#f0b429','#8a5a10'],
+  ['Prickly Poppy','Argemone polyanthemos','poppy','#fef7e3','#eadfc0','#e0a72c'],
+  // Milkweed
+  ['Common Milkweed','Asclepias syriaca','milkweed','#c98fb0','#a8688f','#6b3a52'],
+  ['Butterfly Weed','Asclepias tuberosa','milkweed','#ff8c2e','#e56f14','#8a3a00'],
+  ['Swamp Milkweed','Asclepias incarnata','milkweed','#e0679c','#c14b7c','#6b3a52'],
+  ['Showy Milkweed','Asclepias speciosa','milkweed','#e8c4dc','#c9a0be','#6b3a52'],
+  ['Whorled Milkweed','Asclepias verticillata','milkweed','#ffffff','#e6e6e6','#6b3a52'],
+  // Lupine
+  ['Wild Lupine','Lupinus perennis','lupine','#6a52c9','#4d399e','#e5deff'],
+  ['Texas Bluebonnet','Lupinus texensis','lupine','#3a5ac9','#28409e','#e5deff'],
+  ['Bush Lupine','Lupinus arboreus','lupine','#f0d24a','#d9b636','#5a4a1a'],
+  ['Silvery Lupine','Lupinus argenteus','lupine','#a892e0','#8672bd','#eee9ff'],
+  ['Broadleaf Lupine','Lupinus latifolius','lupine','#8d6bc9','#6d4bb0','#e5deff'],
+  // Bee Balm
+  ['Wild Bergamot','Monarda fistulosa','beebalm','#c4699a','#a24c7c','#5a3a1a'],
+  ['Scarlet Bee Balm','Monarda didyma','beebalm','#e6473d','#c72f26','#3a1a10'],
+  ['Anise Hyssop','Agastache foeniculum','beebalm','#8d6bc9','#6d4bb0','#3a2a5a'],
+  ['Hoary Mountain Mint','Pycnanthemum incanum','beebalm','#ffffff','#e6e6e6','#5a5a5a'],
+  ['Lemon Beebalm','Monarda citriodora','beebalm','#f0d24a','#d9b636','#5a4a1a'],
+  // Sage
+  ['Scarlet Sage','Salvia coccinea','sage','#e6473d','#c72f26','#3a1a10'],
+  ['Chia Sage','Salvia columbariae','sage','#3a5ac9','#28409e','#1a2a5a'],
+  ['Blue Sage','Salvia azurea','sage','#5578c9','#3d5ba8','#1a2a5a'],
+  ['Mealycup Sage','Salvia farinacea','sage','#8d6bc9','#6d4bb0','#3a2a5a'],
+  ['Autumn Sage','Salvia greggii','sage','#e6473d','#c72f26','#4a1a10'],
+  // Penstemon
+  ['Foxglove Penstemon','Penstemon digitalis','penstemon','#ffffff','#e6e6e6','#8a5a1a'],
+  ['Firecracker Penstemon','Penstemon eatonii','penstemon','#e6473d','#c72f26','#8a1a10'],
+  ['Palmer’s Penstemon','Penstemon palmeri','penstemon','#e0a0c4','#c07ba4','#6b3a52'],
+  ['Rocky Mtn Penstemon','Penstemon strictus','penstemon','#5578c9','#3d5ba8','#1a2a5a'],
+  ['Scarlet Bugler','Penstemon centranthifolius','penstemon','#e2572b','#c93f1c','#5a1a10'],
+  // Phlox
+  ['Wild Blue Phlox','Phlox divaricata','phlox','#7ea0e0','#5c7ec2','#f0d24a'],
+  ['Moss Phlox','Phlox subulata','phlox','#e0679c','#c14b7c','#f0d24a'],
+  ['Prairie Phlox','Phlox pilosa','phlox','#c4699a','#a24c7c','#f0d24a'],
+  ['Standing Cypress','Ipomopsis rubra','phlox','#e2572b','#c93f1c','#f0d24a'],
+  ['Annual Phlox','Phlox drummondii','phlox','#ffffff','#e6e6e6','#c14b7c'],
+  // Iris
+  ['Blue Flag Iris','Iris versicolor','iris','#5578c9','#3d5ba8','#f0d24a'],
+  ['Douglas Iris','Iris douglasiana','iris','#8d6bc9','#6d4bb0','#f0d24a'],
+  ['Rocky Mtn Iris','Iris missouriensis','iris','#7ea0e0','#5c7ec2','#f0d24a'],
+  ['Copper Iris','Iris fulva','iris','#c9862f','#a86a20','#5a3a12'],
+  ['Zigzag Iris','Iris brevicaulis','iris','#8d6bc9','#6d4bb0','#f0d24a'],
+  // Columbine
+  ['Wild Columbine','Aquilegia canadensis','columbine','#e6473d','#c72f26','#f0d24a'],
+  ['Golden Columbine','Aquilegia chrysantha','columbine','#f0d24a','#d9b636','#8a5a10'],
+  ['Rocky Mtn Columbine','Aquilegia coerulea','columbine','#7ea0e0','#5c7ec2','#ffffff'],
+  ['Western Columbine','Aquilegia formosa','columbine','#e2572b','#c93f1c','#f0d24a'],
+  ['Yellow Columbine','Aquilegia flavescens','columbine','#f0d24a','#d9b636','#8a5a10'],
+  // Clover
+  ['Silky Prairie Clover','Dalea villosa','clover','#c4699a','#a24c7c','#3a5a2a'],
+  ['Running Buffalo Clover','Trifolium stoloniferum','clover','#ffffff','#e6e6e6','#3a5a2a'],
+  ['Purple Prairie Clover','Dalea purpurea','clover','#8d6bc9','#6d4bb0','#3a5a2a'],
+  ['Golden Prairie Clover','Dalea aurea','clover','#f0d24a','#d9b636','#3a5a2a'],
+  ['White Prairie Clover','Dalea candida','clover','#f7f3e3','#e6ddc0','#3a5a2a'],
+];
+// Trees & shrubs — annuals and perennials aren't the whole picture; these are host/nectar
+// woody plants a real pollinator maze would also have. Same [name, sci, family, petal,
+// shade, center] shape as FLOWER_RAW plus two more: `kind` ('tree'|'shrub', used to pick a
+// slightly different toast icon) and `host` (pollinator ids this is an actual caterpillar
+// host plant for — Walnut for the Luna Moth and Ceanothus for the Echo Blue, both verified
+// against real sources, see collectMessage()).
+const TREE_SHRUB_RAW = [
+  ['Coast Live Oak','Quercus agrifolia','oaktree','#5c7a3a','#3f5a28','#8a6a3a','tree',[]],
+  ['Arroyo Willow','Salix lasiolepis','willowtree','#7a9a5a','#5c7a3a','#c9a86a','tree',[]],
+  ['Walnut','Juglans californica','walnuttree','#4a6a35','#33501f','#6b4a2a','tree',['moth']],
+  ['Flannel Bush','Fremontodendron californicum','flannelbush','#f6c445','#e0a72c','#8a6a2a','shrub',[]],
+  ['Hollyleaf Cherry','Prunus ilicifolia','hollyleafcherry','#f7f3e3','#e6ddc0','#5a7a3a','shrub',[]],
+  ['Elderberry','Sambucus nigra','flowershrub','#f7f3e3','#e6ddc0','#5a7a3a','shrub',[]],
+  ['Ceanothus','Ceanothus spp.','flowershrub','#8b9fd6','#5a6fb0','#3a4a6a','shrub',['echoblue']],
+  ['Toyon','Heteromeles arbutifolia','flowershrub','#f7f3e3','#e6ddc0','#5a7a3a','shrub',[]],
+  ['Manzanita','Arctostaphylos manzanita','flowershrub','#f0b8c4','#d98ea0','#8a4a3a','shrub',[]],
+];
+const FLOWERS = [
+  ...FLOWER_RAW.map((f,i)=>({
+    id:'f'+i, name:f[0], sci:f[1], family:f[2], familyLabel:FLOWER_FAMILIES[f[2]].label,
+    petal:f[3], shade:f[4], center:f[5], kind:'flower', host:[],
+  })),
+  ...TREE_SHRUB_RAW.map((f,i)=>({
+    id:'t'+i, name:f[0], sci:f[1], family:f[2], familyLabel:FLOWER_FAMILIES[f[2]].label,
+    petal:f[3], shade:f[4], center:f[5], kind:f[6], host:f[7],
+  })),
+];
+
+/* ---------------------------------------------------------------------------------------
+   6. SPRITE CACHE — build every sprite once at load time
+   --------------------------------------------------------------------------------------- */
+const SPR = { pollinators:{}, flowers:{}, fogger:null, foggerScared:null, orb:null,
+  hedge:null, floor:[], heart:null };
+
+function buildStaticSprites(){
+  for(const p of POLLINATORS){
+    const blocks = POLLINATOR_MODELS[p.model]();
+    // derive a couple of extra highlight tones from whatever base colours each character
+    // already defines, so the models can add depth (wing sheen, leg/antenna dots) without
+    // every one of the 6 pollinators needing hand-authored extra palette entries
+    const palette = { ...p.palette };
+    if(palette.wing && !palette.wingHi) palette.wingHi = shadeColor(palette.wing, 0.35);
+    if(palette.body && !palette.bodyHi) palette.bodyHi = shadeColor(palette.body, 0.3);
+    if(!palette.legs) palette.legs = shadeColor(palette.k, 0.15);
+    SPR.pollinators[p.id] = renderSprite(blocks, palette, 4);
+  }
+  for(const f of FLOWERS){
+    const blocks = FLOWER_MODELS[FLOWER_FAMILIES[f.family].model]();
+    // three tones per petal/centre colour (base, lightened, darkened) instead of one flat
+    // fill — this is most of what makes the redone flowers read as more detailed
+    const palette = {
+      k:'#141414',
+      p:f.petal, p2:shadeColor(f.petal,0.32), pd:shadeColor(f.petal,-0.28),
+      q:f.shade,
+      c:f.center, c2:shadeColor(f.center,0.35), cd:shadeColor(f.center,-0.3),
+      l:'#3f8f45',
+      // Fixed bark/foliage tones for the tree & shrub models — every woody species shares
+      // these regardless of its own bloom colour (real trunks/leaves don't vary by species
+      // here the way real bloom colour does), so unlike p/c above these aren't per-species.
+      trunk:'#6b4a2a', leaf:'#4a7a3a', leaf2:'#3a6a2a', nut:'#5a3a1f', fruit:'#a5241f',
+    };
+    SPR.flowers[f.id] = renderSprite(blocks, palette, 3);
+  }
+  SPR.fogger = renderSprite(modelFogger(), {
+    k:'#141414', hat:'#5a4226', skin:'#e8b48a', overalls:'#7a8a5a', boot:'#3a2a1a',
+    tank:'#9aa3ab', wand:'#3a2a1a', puff:'#d9e8d0',
+  }, 2);
+  SPR.foggerScared = renderSprite(modelFoggerScared(), {
+    k:'#1a2a5a', hat:'#3d5ba8', skin:'#c9d8ff', overalls:'#5578c9', boot:'#1a2a5a',
+    tank:'#c9d8ff', wand:'#1a2a5a', puff:'#eaf2ff',
+  }, 2);
+  SPR.orb = renderSprite(modelOrb(), { k:'#8a5a00', glow:'#ffe38a', core:'#ffd54f', w:'#ffffff' }, 2);
+  SPR.hedge = renderSprite(modelHedge(), { hedge:'#2e7d32', leaf:'#4caf50', leaf2:'#7ed957' }, 3);
+  SPR.floor = [
+    renderSprite(modelFloor(0), { dirt:'#a9754b' }, 3),
+    renderSprite(modelFloor(1), { dirt2:'#9c6a43' }, 3),
+    renderSprite(modelFloor(2), { dirt2:'#9c6a43', pebble:'#7a8a5a' }, 3),
+    renderSprite(modelFloor(3), { dirt:'#a9754b', pebble:'#7a8a5a' }, 3),
+  ];
+  SPR.heart = renderSprite(modelHeart(), { k:'#141414', p:'#ff6f9c' }, 3);
+}
+
+/* ---------------------------------------------------------------------------------------
+   7. MAZE GENERATION — carved on an odd grid (classic "double-step DFS"), mirrored
+   left/right for a Pac-Man-style symmetric board, with extra loop-holes cut in so the
+   Fogger can't simply corner you in a strict tree maze. A side tunnel wraps left<->right.
+   --------------------------------------------------------------------------------------- */
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=rnd(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function carveHalf(rows, halfCols){
+  const grid = Array.from({length:rows}, ()=>new Array(halfCols).fill(1));
+  const visited = new Set();
+  function key(r,c){ return r+','+c; }
+  const start = [1,1];
+  grid[1][1] = 0; visited.add(key(1,1));
+  const stack = [start];
+  while(stack.length){
+    const [r,c] = stack[stack.length-1];
+    const dirs = shuffle([[-2,0],[2,0],[0,-2],[0,2]]);
+    let moved = false;
+    for(const [dr,dc] of dirs){
+      const nr=r+dr, nc=c+dc;
+      if(nr>0 && nr<rows-1 && nc>0 && nc<halfCols-1 && !visited.has(key(nr,nc))){
+        grid[r+dr/2][c+dc/2]=0; grid[nr][nc]=0; visited.add(key(nr,nc));
+        stack.push([nr,nc]); moved = true; break;
+      }
+    }
+    if(!moved) stack.pop();
+  }
+  // punch extra loop-holes so the maze isn't a strict tree (keeps chases fair & fun)
+  for(let r=1;r<rows-1;r++){
+    for(let c=1;c<halfCols-1;c++){
+      if(grid[r][c]===1){
+        const h = grid[r][c-1]===0 && grid[r][c+1]===0;
+        const v = grid[r-1][c]===0 && grid[r+1][c]===0;
+        if((h||v) && Math.random() < 0.16) grid[r][c]=0;
+      }
+    }
+  }
+  return grid;
+}
+
+function generateMaze(cols, rows){
+  if(cols % 2 === 0) cols++;
+  if(rows % 2 === 0) rows++;
+  // Exactly half the columns, including the shared centre column once. The earlier "+1"
+  // padding here made the mirror loop below write each seam column twice — the second
+  // (mirrored) write clobbered the first, leaving the two columns flanking centre BOTH
+  // permanently walled off from each other and stranding whatever the true centre column
+  // carved as an isolated 1-wide pocket. That pocket is exactly where a Fogger (or the
+  // player) could spawn "trapped" with no legal moves. No overlap, no clobbering now.
+  const halfCols = Math.ceil(cols/2);
+  const left = carveHalf(rows, halfCols);
+  const grid = Array.from({length:rows}, ()=>new Array(cols).fill(1));
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<halfCols && c<cols;c++){
+      grid[r][c] = left[r][c];
+      grid[r][cols-1-c] = left[r][c];
+    }
+  }
+  // Side tunnel: because the fold line down the centre is otherwise a solid hedge (the
+  // last column of each carved half is always a wall by construction), the two mirrored
+  // halves would only ever touch at this one row. Clear the ENTIRE row edge-to-edge —
+  // not just a few cells by each border — so the halves are always connected no matter
+  // what the rest of the maze looks like, and it doubles as the classic Pac-Man-style
+  // wraparound shortcut.
+  let midRow = Math.floor(rows/2);
+  if(midRow<1) midRow=1; if(midRow>rows-2) midRow=rows-2;
+  for(let c=0;c<cols;c++) grid[midRow][c] = 0;
+  return { grid, cols, rows, tunnelRow:midRow };
+}
+
+function floorCells(maze){
+  const out = [];
+  for(let r=0;r<maze.rows;r++) for(let c=0;c<maze.cols;c++) if(maze.grid[r][c]===0) out.push([r,c]);
+  return out;
+}
+function isFloor(maze,r,c){
+  if(r<0||r>=maze.rows) return false;
+  if(c<0) c = maze.cols-1; // tunnel wrap only matters on tunnel row but harmless elsewhere check
+  if(c>=maze.cols) c = 0;
+  return maze.grid[r][c]===0;
+}
+// breadth-first shortest path distance/next-step map from a source cell
+function bfsFrom(maze, sr, sc){
+  const {rows,cols,grid} = maze;
+  const dist = Array.from({length:rows}, ()=>new Array(cols).fill(Infinity));
+  const prev = Array.from({length:rows}, ()=>new Array(cols).fill(null));
+  dist[sr][sc]=0;
+  const q=[[sr,sc]]; let qi=0;
+  while(qi<q.length){
+    const [r,c]=q[qi++];
+    const nbs = [[r-1,c],[r+1,c],[r,c-1],[r,c+1],
+      c===0?[r,cols-1]:null, c===cols-1?[r,0]:null].filter(Boolean);
+    for(const [nr,nc] of nbs){
+      if(nr<0||nr>=rows||nc<0||nc>=cols) continue;
+      if(grid[nr][nc]!==0) continue;
+      if(dist[nr][nc] > dist[r][c]+1){
+        dist[nr][nc] = dist[r][c]+1; prev[nr][nc]=[r,c]; q.push([nr,nc]);
+      }
+    }
+  }
+  return { dist, prev };
+}
+
+/* ---------------------------------------------------------------------------------------
+   8. GAME STATE
+   --------------------------------------------------------------------------------------- */
+const S = {
+  screen:'start', chosenPollinator:null, soundOn:true,
+  level:1, lives:3, score:0, collectedSet:new Set(), roundQueue:[], bloomed:[],
+  maze:null, tile:28, cols:0, rows:0,
+  player:null, foggers:[], orb:null, orbTimer:0,
+  timeLeft:0, timeTotal:0, paused:false, running:false, lastTs:0, acc:0,
+  toastTimer:0, canvas:null, ctx:null, flowersThisRound:0,
+};
+
+const HS_KEY = 'pmHighScores';
+function loadHighScores(){ try{ return JSON.parse(localStorage.getItem(HS_KEY))||[]; }catch(e){ return []; } }
+function saveHighScores(list){ localStorage.setItem(HS_KEY, JSON.stringify(list.slice(0,10))); }
+
+/* ---------------------------------------------------------------------------------------
+   9. AUDIO — tiny WebAudio beeps, no files
+   --------------------------------------------------------------------------------------- */
+let actx = null;
+function beep(freq, dur, type='square', vol=0.05, delay=0){
+  if(!S.soundOn) return;
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    const t0 = actx.currentTime + delay;
+    const osc = actx.createOscillator(); const gain = actx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    osc.connect(gain); gain.connect(actx.destination);
+    osc.start(t0); osc.stop(t0+dur);
+  }catch(e){/* audio unavailable, ignore */}
+}
+const SFX = {
+  collect:()=>beep(880,.09,'square',.05),
+  power:()=>{beep(520,.08,'square',.05,0);beep(780,.08,'square',.05,.08);beep(1040,.12,'square',.06,.16);},
+  eat:()=>{beep(1200,.06,'square',.06,0);beep(700,.08,'square',.05,.06);},
+  hurt:()=>{beep(180,.25,'sawtooth',.07);},
+  levelup:()=>{beep(660,.09,'square',.05,0);beep(880,.09,'square',.05,.1);beep(1100,.16,'square',.06,.2);},
+  gameover:()=>{beep(300,.18,'sawtooth',.06,0);beep(220,.18,'sawtooth',.06,.18);beep(140,.3,'sawtooth',.06,.36);},
+  hop:()=>{beep(500,.05,'triangle',.05,0);beep(760,.07,'triangle',.05,.05);},
+  tick:()=>beep(520,.08,'square',.05),
+  go:()=>{beep(660,.07,'square',.06,0);beep(990,.14,'square',.07,.08);},
+};
+
+/* ---------------------------------------------------------------------------------------
+   10. SETUP / LEVEL BUILD
+   --------------------------------------------------------------------------------------- */
+function levelDims(level){
+  const cols = Math.min(25, 15 + (level-1)*2);
+  const rows = Math.min(21, 13 + (level-1)*2);
+  return {cols, rows};
+}
+function foggerCount(level){ return Math.min(4, 1 + Math.floor((level-1)/2)); }
+function roundTime(level){ return Math.min(100, 65 + (level-1)*7); }
+function foggerStepMs(level){ return Math.max(150, 210 - (level-1)*6); }
+
+function pickTile(){
+  // Bounded by the actual viewport, not just a fixed desktop budget — on a phone-width
+  // screen a level-6 maze at the old fixed 660px budget would render ~650px wide with
+  // nothing to shrink it, forcing horizontal scroll instead of a smaller maze.
+  const sidePadding = 36;
+  const hasWindow = typeof window!=='undefined';
+  // The site header + page title sit above the maze and vary in real height (the header
+  // can wrap to two lines on a narrow screen); measure them instead of guessing, so the
+  // budget stays correct as that chrome changes. On a short/landscape viewport they're
+  // hidden via the @media(max-height:500px) rule while body.pm-playing is set, so this
+  // naturally reads back 0 for them there instead of stealing rows from the maze.
+  const headerEl = hasWindow ? document.querySelector('.fbg-siteheader') : null;
+  const titleEl = hasWindow ? document.querySelector('.pm-title') : null;
+  const headerH = headerEl ? headerEl.offsetHeight : 0;
+  const titleH = titleEl ? titleEl.offsetHeight : 0;
+  const isTouch = hasWindow && window.matchMedia && window.matchMedia('(hover:none) and (pointer:coarse)').matches;
+  // On a short viewport while a round is live, the @media(max-height:500px) rule above
+  // hides the header/footer/title and trims #pm-main's padding to almost nothing — so the
+  // only chrome left is the HUD bar + canvas-wrap border (~55px). Off that "slim" mode,
+  // header/title read their real (non-zero) height above, but there's still the HUD +
+  // border + #pm-app/#pm-main gaps & padding (~130px) to account for, plus room for the
+  // fixed joystick/hop button overlaying the bottom of the screen on touch devices so it
+  // doesn't sit on top of the maze's last couple of rows.
+  const slim = hasWindow && window.matchMedia && window.matchMedia('(max-height:500px)').matches
+    && document.body.classList.contains('pm-playing');
+  const chrome = slim ? (55 + (isTouch ? 40 : 0)) : (130 + (isTouch ? 120 : 0));
+  const availW = Math.min(660, (hasWindow?window.innerWidth:800) - sidePadding);
+  const availH = Math.min(480, (hasWindow?window.innerHeight:600) - headerH - titleH - chrome);
+  return Math.max(10, Math.min(30, Math.floor(availW/S.cols), Math.floor(availH/S.rows)));
+}
+
+// Re-fit the maze in place (no new layout, same S.maze) when the viewport changes shape —
+// covers rotating a phone mid-round, not just picking a tile size once at round start.
+function refitCanvas(){
+  if(!S.maze || S.screen!=='game') return;
+  const t = pickTile();
+  if(t===S.tile) return;
+  S.tile = t;
+  resizeCanvas();
+  render();
+}
+
+// Shows the maze for a beat before a round's timer/Fogger actually start moving, so players
+// can see the fresh layout and get their bearings first — "Ready?" → 3 → 2 → 1 → "GO!".
+// The maze is drawn once up front (a static render() call) so it's visible, not animating,
+// behind the countdown; nothing in `update()` runs until S.running flips true at the end,
+// so there's no risk of the round silently ticking away underneath the countdown.
+function runCountdown(onDone){
+  const overlay = document.getElementById('pm-countdown-overlay');
+  const numEl = document.getElementById('pm-countdown-num');
+  const steps = ['Ready?','3','2','1','GO!'];
+  overlay.classList.add('show');
+  let i = 0;
+  const showStep = ()=>{
+    numEl.textContent = steps[i];
+    numEl.style.animation = 'none'; void numEl.offsetWidth; numEl.style.animation = ''; // restart the pop animation each step
+    if(i===steps.length-1) SFX.go(); else SFX.tick();
+  };
+  showStep();
+  const timer = setInterval(()=>{
+    i++;
+    if(i>=steps.length){
+      clearInterval(timer);
+      overlay.classList.remove('show');
+      onDone();
+      return;
+    }
+    showStep();
+  }, 650);
+}
+function startNewGame(){
+  S.level=1; S.lives=3; S.score=0; S.collectedSet=new Set();
+  // A toast from the previous round (e.g. "The Fogger got you!") was staying on screen
+  // through the countdown into the new game if it hadn't finished its own timer yet —
+  // hideToast() clears the visible state immediately, and zeroing toastTimer stops update()
+  // from re-hiding (a harmless no-op) or, worse, a leftover timer racing a toast the new
+  // round triggers of its own in the first second.
+  hideToast(); S.toastTimer = 0;
+  // Flip this on before buildLevel() (not just via the showScreen('game') a few lines down)
+  // so the very first pickTile() of the round already sees the header collapsed in the
+  // @media(max-height:500px) landscape case — otherwise level 1 sizes against the header's
+  // full height and only levels 2+ benefit.
+  document.body.classList.add('pm-playing');
+  buildLevel();
+  S.paused=false;
+  showScreen('game');
+  render(); // paint the maze immediately so it's visible under the countdown
+  runCountdown(()=>{
+    S.running=true; S.lastTs=0;
+    requestAnimationFrame(loop);
+  });
+}
+function buildLevel(){
+  const {cols,rows} = levelDims(S.level);
+  S.maze = generateMaze(cols, rows);
+  S.cols = S.maze.cols; S.rows = S.maze.rows;
+  S.tile = pickTile();
+  const cells = floorCells(S.maze);
+
+  // player spawns near a bottom-left-ish open cell
+  cells.sort((a,b)=> (a[0]+a[1]) - (b[0]+b[1]));
+  const playerCell = cells[0];
+  // stepMs (ms per tile) scales inversely with the chosen pollinator's speed stat — this
+  // was previously stored on every pollinator but never actually read anywhere, so "The
+  // fastest flyer" etc. was flavour text with no effect on play. Now it actually is faster.
+  S.player = { r:playerCell[0], c:playerCell[1], pr:playerCell[0], pc:playerCell[1],
+    dir:{r:0,c:0}, queued:{r:0,c:0}, moveT:0, stepMs:Math.round(140/S.chosenPollinator.speed), immuneT:0, hitFlashT:0,
+    jumping:false, jumpFrom:{r:playerCell[0],c:playerCell[1]}, jumpT:0, jumpDur:260, jumpCooldown:0 };
+
+  // foggers spawn near the far corner / centreish, spaced apart
+  cells.sort((a,b)=> (b[0]+b[1]) - (a[0]+a[1]));
+  S.foggers = [];
+  const n = foggerCount(S.level);
+  for(let i=0;i<n;i++){
+    const cell = cells[i*3 % cells.length];
+    S.foggers.push({ r:cell[0], c:cell[1], pr:cell[0], pc:cell[1], dir:{r:0,c:0},
+      moveT:0, stepMs:foggerStepMs(S.level), scared:false, respawnT:0, alive:true });
+  }
+
+  // round flower queue: shuffle all 60, we'll bloom through them progressively
+  S.roundQueue = shuffle(FLOWERS.slice());
+  S.bloomed = [];
+  S.flowersThisRound = 0;
+  S.bloomTimer = 0;
+  S.orb = null; S.orbTimer = 6 + Math.random()*6;
+
+  S.timeTotal = roundTime(S.level);
+  S.timeLeft = S.timeTotal;
+
+  resizeCanvas();
+  updateHud();
+  hideOverlays();
+}
+
+function resizeCanvas(){
+  S.canvas.width = S.cols*S.tile;
+  S.canvas.height = S.rows*S.tile;
+}
+
+/* ---------------------------------------------------------------------------------------
+   11. INPUT
+   --------------------------------------------------------------------------------------- */
+const KEYMAP = {
+  ArrowUp:{r:-1,c:0}, ArrowDown:{r:1,c:0}, ArrowLeft:{r:0,c:-1}, ArrowRight:{r:0,c:1},
+};
+window.addEventListener('keydown', (e)=>{
+  const shareModal = document.getElementById('pm-sharemodal');
+  if(shareModal && !shareModal.hidden){
+    if(e.key==='Escape'){ e.preventDefault(); pmCloseShare(); }
+    return; // don't let Escape also reach the pause toggle below, or arrow keys move the player
+  }
+  if(KEYMAP[e.key]){
+    e.preventDefault();
+    if(S.screen==='game' && !S.paused) S.player.queued = KEYMAP[e.key];
+  }
+  if(e.key===' ' || e.code==='Space'){
+    if(S.screen==='game'){ e.preventDefault(); if(!S.paused) tryJump(); }
+  }
+  if(e.key==='Escape' && S.screen==='game'){ togglePause(); }
+});
+
+/* ---------------------------------------------------------------------------------------
+   12. MAIN LOOP
+   --------------------------------------------------------------------------------------- */
+function loop(ts){
+  if(!S.running) return;
+  if(!S.lastTs) S.lastTs = ts;
+  const dt = Math.min(50, ts - S.lastTs);
+  S.lastTs = ts;
+  if(!S.paused && S.screen==='game'){
+    update(dt);
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+
+function update(dt){
+  // timer
+  S.timeLeft -= dt/1000;
+  if(S.timeLeft <= 0){ S.timeLeft = 0; endRound(true); return; }
+  updateTimerBar();
+
+  updatePlayer(dt);
+  updateFoggers(dt);
+  updateBloom(dt);
+  updateOrb(dt);
+  checkCollisions();
+
+  if(S.player.immuneT>0) S.player.immuneT -= dt/1000;
+  if(S.player.hitFlashT>0) S.player.hitFlashT -= dt/1000;
+  if(S.player.jumpCooldown>0) S.player.jumpCooldown -= dt;
+  if(S.player.jumping){
+    S.player.jumpT += dt;
+    if(S.player.jumpT >= S.player.jumpDur){ S.player.jumping = false; S.player.jumpT = S.player.jumpDur; }
+  }
+  S.foggers.forEach(f=>{ if(!f.alive){ f.respawnT -= dt/1000; if(f.respawnT<=0) respawnFogger(f); } });
+
+  if(S.toastTimer>0){ S.toastTimer -= dt; if(S.toastTimer<=0) hideToast(); }
+}
+
+function wrapCol(c){ if(c<0) return S.cols-1; if(c>=S.cols) return 0; return c; }
+
+function tryMove(entity, dir, maze){
+  if(dir.r===0 && dir.c===0) return false;
+  const nr = entity.r+dir.r, nc = wrapCol(entity.c+dir.c);
+  if(nr<0||nr>=S.rows) return false;
+  if(maze.grid[nr][nc]!==0) return false;
+  entity.pr = entity.r; entity.pc = entity.c;
+  entity.r = nr; entity.c = nc;
+  entity.dir = dir;
+  entity.moveT = 0;
+  return true;
+}
+
+function updatePlayer(dt){
+  const p = S.player;
+  if(p.jumping) return; // airborne — position already set, just let the hop animation play out
+  p.moveT += dt;
+  if(p.moveT >= p.stepMs){
+    p.moveT = 0;
+    let moved = false;
+    if(p.queued.r || p.queued.c){ moved = tryMove(p, p.queued, S.maze); }
+    if(!moved && (p.dir.r||p.dir.c)) moved = tryMove(p, p.dir, S.maze);
+    if(!moved){ p.pr=p.r; p.pc=p.c; }
+    tryCollectFlower();
+  }
+}
+
+// SPACE BAR — pollinators can fly, so they hop clean over one hedge tile in whatever
+// direction they're currently facing (Foggers stay grounded and can never do this).
+// Requires an open landing tile on the far side; a short cooldown stops it being spammed
+// into a full flight across the maze.
+function tryJump(){
+  const p = S.player;
+  if(!S.running || p.jumping || p.jumpCooldown>0) return;
+  const dir = (p.queued.r||p.queued.c) ? p.queued : p.dir;
+  if(!dir || (dir.r===0 && dir.c===0)){ showToast('🦋 Face a direction to hop!'); return; }
+  const wallR = p.r+dir.r, wallC = wrapCol(p.c+dir.c);
+  if(wallR<0||wallR>=S.rows || S.maze.grid[wallR][wallC]!==1) return; // only hops a hedge, not open ground
+  const landR = wallR+dir.r, landC = wrapCol(wallC+dir.c);
+  if(landR<0||landR>=S.rows || S.maze.grid[landR][landC]!==0) return; // must land clear on the far side
+  p.jumpFrom = {r:p.r, c:p.c};
+  p.pr = p.r; p.pc = p.c;
+  p.r = landR; p.c = landC;
+  p.dir = dir;
+  p.jumping = true; p.jumpT = 0; p.jumpDur = 260;
+  p.jumpCooldown = 650;
+  p.moveT = 0;
+  SFX.hop();
+  tryCollectFlower();
+}
+
+function updateFoggers(dt){
+  for(const f of S.foggers){
+    if(!f.alive) continue;
+    f.moveT += dt;
+    const stepMs = S.player.immuneT>0 ? Math.max(130, f.stepMs-30) : f.stepMs;
+    if(f.moveT >= stepMs){
+      f.moveT = 0;
+      const {prev} = bfsFrom(S.maze, S.player.r, S.player.c);
+      const candidates = [[-1,0],[1,0],[0,-1],[0,1]].map(([dr,dc])=>({r:dr,c:dc}));
+      let best = null, bestScore = S.player.immuneT>0 ? -Infinity : Infinity;
+      for(const dir of candidates){
+        const nr=f.r+dir.r, nc=wrapCol(f.c+dir.c);
+        if(nr<0||nr>=S.rows) continue;
+        if(S.maze.grid[nr][nc]!==0) continue;
+        // distance of that neighbour back to the player, via BFS from player
+        const d = prev[nr] && (nr===S.player.r && nc===S.player.c ? 0 : distLookup(S.maze,S.player.r,S.player.c,nr,nc));
+        const score = d===null||d===undefined ? (S.player.immuneT>0?-9999:9999) : d;
+        if(S.player.immuneT>0){ if(score>bestScore){ bestScore=score; best=dir; } }
+        else{ if(score<bestScore){ bestScore=score; best=dir; } }
+      }
+      if(best) tryMove(f, best, S.maze);
+    }
+  }
+}
+// Small cache so we don't rerun BFS per-neighbour — was keyed ONLY on the player's row/col,
+// not on which maze it was computed for. Real bug this exposed: if the player's spawn cell
+// happens to land on the same row/col in a new (bigger) level's maze as it did in the old
+// one — plausible, since buildLevel() always spawns near the same corner — the cache key
+// matches by coincidence, so the STALE dist array (sized for the smaller old maze) gets
+// reused against the new maze, and looking up a row that only exists in the bigger maze
+// reads off the end of the stale array. Reproduced directly: cycling buildLevel() through
+// levels 2-5 crashed updateFoggers() within ~10-15 ticks every time. Fixed by keying the
+// cache on the maze object's own identity too, not just the query coordinates, plus a
+// defensive guard on the lookup itself so a cache miss degrades to "unknown distance"
+// (the caller already handles that) instead of throwing.
+let _bfsCache = null, _bfsCacheKey = null, _bfsCacheMaze = null;
+function distLookup(maze, sr, sc, r, c){
+  const key = sr+','+sc;
+  if(_bfsCacheMaze !== maze || _bfsCacheKey !== key){
+    _bfsCache = bfsFrom(maze, sr, sc).dist;
+    _bfsCacheKey = key;
+    _bfsCacheMaze = maze;
+  }
+  return _bfsCache[r] ? _bfsCache[r][c] : undefined;
+}
+
+function respawnFogger(f){
+  const cells = floorCells(S.maze);
+  const far = cells.filter(([r,c])=> Math.abs(r-S.player.r)+Math.abs(c-S.player.c) > 4);
+  const cell = (far.length?far:cells)[rnd(far.length?far.length:cells.length)];
+  f.r=cell[0]; f.c=cell[1]; f.pr=f.r; f.pc=f.c; f.alive=true; f.scared=false;
+}
+
+const MAX_BLOOMS = 5;
+function updateBloom(dt){
+  S.bloomTimer -= dt/1000;
+  if(S.bloomed.length < MAX_BLOOMS && S.bloomTimer<=0 && S.roundQueue.length){
+    S.bloomTimer = 1.1 + Math.random()*1.3;
+    const species = S.roundQueue.shift();
+    const cells = floorCells(S.maze).filter(([r,c])=>
+      !(r===S.player.r&&c===S.player.c) &&
+      !S.bloomed.some(b=>b.r===r&&b.c===c) &&
+      !S.foggers.some(f=>f.r===r&&f.c===c)
+    );
+    if(cells.length){
+      const cell = cells[rnd(cells.length)];
+      S.bloomed.push({ r:cell[0], c:cell[1], species, life: 14+Math.random()*6 });
+    } else {
+      S.roundQueue.unshift(species); // no room, try again later
+    }
+  }
+  for(const b of S.bloomed) b.life -= dt/1000;
+  S.bloomed = S.bloomed.filter(b=> b.life>0 || true); // wilted flowers just stop showing but we recycle below
+  const wilted = S.bloomed.filter(b=>b.life<=0);
+  if(wilted.length){
+    S.bloomed = S.bloomed.filter(b=>b.life>0);
+    for(const w of wilted) S.roundQueue.push(w.species); // recycle back into the pool
+  }
+}
+
+function updateOrb(dt){
+  if(S.orb){
+    S.orb.life -= dt/1000;
+    if(S.orb.life<=0) S.orb = null;
+    return;
+  }
+  S.orbTimer -= dt/1000;
+  if(S.orbTimer<=0){
+    const cells = floorCells(S.maze).filter(([r,c])=> !(r===S.player.r&&c===S.player.c));
+    if(cells.length){
+      const cell = cells[rnd(cells.length)];
+      S.orb = { r:cell[0], c:cell[1], life:12 };
+    }
+    S.orbTimer = 16 + Math.random()*10;
+  }
+}
+
+// What the toast says on a visit depends on who's visiting, not just what was visited — the
+// Luna Moth is the special case: real adults have no mouthparts and never feed, so "🌼
+// [name]!" (implying it's drinking nectar like every other pollinator) would be flatly
+// wrong for it specifically. Landing on its actual caterpillar host plant (right now just
+// Walnut, tagged via species.host) reads as egg-laying; anything else reads as a waypoint
+// stop, not a meal. Every other pollinator keeps the plain visit message, just with an icon
+// that matches what was actually visited.
+// Real host-plant (egg-laying) relationships among the roster's actual pollinators, checked
+// against real sources rather than assumed — see the comments on each branch below for what
+// backs it. Not every pollinator has one: bees here nest in cavities (a hole in wood, a gap
+// in the ground) rather than on a specific plant species, so they always get the plain visit
+// message.
+function collectMessage(species){
+  const pid = S.chosenPollinator.id;
+  // Luna Moth: adults have no mouthparts and never feed, so NOTHING it visits is a "meal" —
+  // it's either the one real host (Walnut, tagged via species.host) where it actually lays
+  // eggs, or just a stop while it searches for a mate.
+  if(pid==='moth'){
+    if(species.host && species.host.includes('moth')) return '🌙 Luna Moth laid eggs on the '+species.name+'!';
+    return '🌙 Luna Moth looked for a mate at the '+species.name+'!';
+  }
+  // Monarchs lay eggs exclusively on milkweed (Asclepias) — their caterpillars can eat
+  // nothing else. Every other flower/tree/shrub they visit is a normal nectar stop, since
+  // (unlike the Luna Moth) adult monarchs do actually feed.
+  if(pid==='monarch' && species.family==='milkweed') return '🦋 Monarch laid eggs on the '+species.name+'!';
+  // Echo Blue caterpillars feed on Ceanothus flower buds — confirmed via Wikipedia's
+  // Celastrina echo entry, one of only a handful of species in this roster with a
+  // documented, specific host relationship (tagged the same way Walnut is for the moth).
+  if(pid==='echoblue' && species.host && species.host.includes('echoblue')) return '🦋 Echo Blue laid eggs on the '+species.name+'!';
+  // Hummingbirds don't lay eggs ON a plant the way an insect does — they BUILD A NEST on a
+  // tree limb (oak specifically documented; any of the roster's other trees is the same
+  // category). Different mechanism, so a different verb, and shrubs are left out since
+  // hummingbirds are documented nesting 10-40ft up on tree limbs, not in low shrubs.
+  if(pid==='hummingbird' && species.kind==='tree') return '🐦 Hummingbird built a nest in the '+species.name+'!';
+  const icon = species.kind==='tree' ? '🌳' : species.kind==='shrub' ? '🌿' : '🌼';
+  return icon+' '+species.name+'!';
+}
+function tryCollectFlower(){
+  const idx = S.bloomed.findIndex(b=> b.r===S.player.r && b.c===S.player.c);
+  if(idx>=0){
+    const b = S.bloomed[idx];
+    S.bloomed.splice(idx,1);
+    S.collectedSet.add(b.species.id);
+    S.score += 100;
+    S.flowersThisRound++;
+    SFX.collect();
+    showToast(collectMessage(b.species));
+    updateHud();
+  }
+  if(S.orb && S.orb.r===S.player.r && S.orb.c===S.player.c){
+    S.orb = null;
+    S.player.immuneT = 8;
+    S.score += 50;
+    SFX.power();
+    showToast('✨ NECTAR BURST! Foggers are vulnerable!');
+    updateHud();
+  }
+}
+
+// How close two sprites' *visual* (interpolated) positions need to be, in tile-widths, to
+// count as an actual touch. 1.0 would mean "centers a full tile apart" (edges just
+// grazing); comfortably under that so it reads as real overlap, not adjacency.
+const TOUCH_DIST = 0.62;
+function checkCollisions(){
+  const p = S.player;
+  const pv = visualPos(p);
+  for(const f of S.foggers){
+    if(!f.alive) continue;
+    const fv = visualPos(f);
+    const dr = pv.r-fv.r, dc = pv.c-fv.c;
+    if(Math.sqrt(dr*dr+dc*dc) > TOUCH_DIST) continue;
+    if(p.immuneT>0){
+      f.alive=false; f.respawnT = 5;
+      S.score += 300;
+      SFX.eat();
+      showToast('💨 Fogger startled away!');
+      updateHud();
+    } else if(p.hitFlashT>0){
+      // Brief post-hit grace period (see loseLife()) — the player is already invulnerable
+      // and "The Fogger got you!" already showed a moment ago. A fogger grazing them again
+      // while they're still resetting shouldn't score, and definitely isn't a startle.
+      continue;
+    } else {
+      loseLife();
+    }
+  }
+}
+
+function loseLife(){
+  S.lives--; SFX.hurt(); updateHud();
+  // hitFlashT both drives the "ouch" flicker below AND, via checkCollisions() above, gates
+  // the brief post-hit grace period — deliberately NOT S.player.immuneT (that's real Nectar
+  // Burst power). The two used to share immuneT, which meant a fogger grazing you right
+  // after a hit got wrongly credited as "Fogger startled away!" (+300 pts, scared sprite,
+  // nectar-style flicker) instead of the reset just... doing nothing, as intended.
+  S.player.hitFlashT = 2;
+  if(S.lives<=0){ endGame(); return; }
+  showToast('💥 The Fogger got you!');
+  // reset positions
+  const cells = floorCells(S.maze);
+  cells.sort((a,b)=> (a[0]+a[1]) - (b[0]+b[1]));
+  S.player.r = cells[0][0]; S.player.c = cells[0][1];
+  S.player.pr=S.player.r; S.player.pc=S.player.c;
+  S.player.dir={r:0,c:0}; S.player.queued={r:0,c:0};
+  S.player.jumping = false; S.player.jumpT = 0; S.player.jumpCooldown = 0;
+}
+
+/* ---------------------------------------------------------------------------------------
+   13. ROUND / LEVEL / GAME FLOW
+   --------------------------------------------------------------------------------------- */
+function endRound(byTimer){
+  S.running = false;
+  SFX.levelup();
+  document.getElementById('pm-lc-title').textContent = '🌻 LEVEL '+S.level+' CLEAR!';
+  document.getElementById('pm-lc-sub').innerHTML =
+    'You pollinated <b>'+S.flowersThisRound+'</b> flowers this round.<br>Species so far: '+S.collectedSet.size+'/'+FLOWERS.length+'<br>Score: '+S.score;
+  document.getElementById('pm-levelclear-overlay').classList.add('show');
+}
+function nextLevel(){
+  document.getElementById('pm-levelclear-overlay').classList.remove('show');
+  // Same leftover-toast clear as startNewGame() — a message from the round that just ended
+  // could otherwise still be sitting in the HUD when the new level's countdown starts.
+  hideToast(); S.toastTimer = 0;
+  S.level++;
+  buildLevel();
+  render(); // new (bigger) maze — show it under the countdown same as the very first round
+  runCountdown(()=>{
+    S.running = true; S.lastTs = 0;
+    requestAnimationFrame(loop);
+  });
+}
+function endGame(){
+  S.running = false;
+  SFX.gameover();
+  showResults();
+}
+
+/* ---------------------------------------------------------------------------------------
+   14. RENDERING
+   --------------------------------------------------------------------------------------- */
+function render(){
+  const ctx = S.ctx, T = S.tile;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0,0,S.canvas.width,S.canvas.height);
+  // floor + walls
+  for(let r=0;r<S.rows;r++){
+    for(let c=0;c<S.cols;c++){
+      const isWall = S.maze.grid[r][c]===1;
+      if(isWall){
+        ctx.drawImage(SPR.hedge, c*T, r*T, T, T);
+      } else {
+        const variant = (r*31+c*17)%4;
+        ctx.drawImage(SPR.floor[variant], c*T, r*T, T, T);
+      }
+    }
+  }
+  // bloomed flowers
+  const now = performance.now();
+  for(const b of S.bloomed){
+    const pulse = b.life<3 ? (Math.sin(now/80)*0.5+0.5) : 1;
+    ctx.save();
+    ctx.globalAlpha = b.life<3 ? 0.4+0.6*pulse : 1;
+    ctx.drawImage(SPR.flowers[b.species.id], b.c*T, b.r*T, T, T);
+    ctx.restore();
+  }
+  // orb
+  if(S.orb){
+    const bob = Math.sin(now/150)*2;
+    const scale = 1 + Math.sin(now/120)*0.08;
+    const s = T*scale;
+    ctx.drawImage(SPR.orb, S.orb.c*T + (T-s)/2, S.orb.r*T + (T-s)/2 + bob, s, s);
+  }
+  // foggers
+  for(const f of S.foggers){
+    if(!f.alive) continue;
+    const x = lerpPos(f.pc, f.c, f.moveT, f.stepMs, T);
+    const y = lerpPos(f.pr, f.r, f.moveT, f.stepMs, T);
+    const scared = S.player.immuneT>0;
+    ctx.drawImage(scared?SPR.foggerScared:SPR.fogger, x, y, T, T);
+  }
+  // player
+  const p = S.player;
+  let px, py, hop = 0, airScale = 1;
+  if(p.jumping){
+    const jt = Math.min(1, p.jumpT/p.jumpDur);
+    px = lerpPos(p.jumpFrom.c, p.c, p.jumpT, p.jumpDur, T, 2);
+    py = lerpPos(p.jumpFrom.r, p.r, p.jumpT, p.jumpDur, T, 2);
+    hop = -Math.sin(jt*Math.PI) * T * 0.85; // arc up and back down over the hedge
+    airScale = 1 + Math.sin(jt*Math.PI) * 0.25; // slight grow while airborne, like it's closer to camera
+    // little ground shadow at the true (non-hopping) position so the hop reads as height
+    ctx.save();
+    ctx.globalAlpha = 0.25 * (1-Math.sin(jt*Math.PI)*0.6);
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.ellipse(px+T/2, py+T*0.82, T*0.32, T*0.12, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    px = lerpPos(p.pc, p.c, p.moveT, p.stepMs, T);
+    py = lerpPos(p.pr, p.r, p.moveT, p.stepMs, T);
+  }
+  ctx.save();
+  if(p.immuneT>0 && p.immuneT<8){ ctx.globalAlpha = 0.55+0.45*Math.sin(now/90); }
+  if(p.hitFlashT>0){ ctx.globalAlpha = Math.sin(now/60)>0?1:0.2; }
+  const flutter = 0.86 + 0.14*Math.sin(now/60);
+  ctx.translate(px+T/2, py+T/2+hop);
+  ctx.scale(flutter*airScale, airScale);
+  ctx.drawImage(SPR.pollinators[S.chosenPollinator.id], -T/2, -T/2, T, T);
+  ctx.restore();
+}
+// A side-tunnel wrap (or any teleport) jumps prevCell/cell far apart in grid units —
+// interpolating that naively would slide the sprite clean across the board over the
+// hedges. Snap straight to the destination instead whenever the gap is bigger than a
+// single legitimate step (maxDelta lets a 2-tile hedge-hop still animate normally).
+function lerpUnit(prevCell, cell, t, maxDelta){
+  if(Math.abs(cell-prevCell) > (maxDelta||1)) return cell;
+  return prevCell + (cell-prevCell)*Math.min(1, t);
+}
+function lerpPos(prevCell, cell, moveT, stepMs, T, maxDelta){
+  return lerpUnit(prevCell, cell, moveT/stepMs, maxDelta) * T;
+}
+// Continuous (fractional) row/col for an entity mid-step — i.e. where it's actually drawn
+// right now, not just its logical grid cell. Grid cell flips the instant a step *starts*,
+// well before the sprite has visually slid there, so collisions based on raw r/c fire too
+// early ("touches" while still visibly a step away). Basing it on the same interpolation
+// render() uses keeps "touching" matched to what the player sees.
+function visualPos(e){
+  if(e===S.player && e.jumping){
+    const t = e.jumpT/e.jumpDur;
+    return { r: lerpUnit(e.jumpFrom.r, e.r, t, 2), c: lerpUnit(e.jumpFrom.c, e.c, t, 2) };
+  }
+  return { r: lerpUnit(e.pr, e.r, e.moveT/e.stepMs, 1), c: lerpUnit(e.pc, e.c, e.moveT/e.stepMs, 1) };
+}
+
+/* ---------------------------------------------------------------------------------------
+   15. HUD / UI HELPERS
+   --------------------------------------------------------------------------------------- */
+function updateHud(){
+  document.getElementById('pm-hud-level').textContent = 'LEVEL '+S.level;
+  document.getElementById('pm-hud-flowers').textContent = S.collectedSet.size+'/'+FLOWERS.length;
+  document.getElementById('pm-hud-score').textContent = S.score;
+  const livesWrap = document.getElementById('pm-hud-lives');
+  livesWrap.innerHTML='';
+  for(let i=0;i<S.lives;i++){
+    const c = document.createElement('canvas'); c.width=48; c.height=48;
+    c.getContext('2d').drawImage(SPR.heart,0,0,48,48);
+    livesWrap.appendChild(c);
+  }
+}
+function updateTimerBar(){
+  const pct = Math.max(0, S.timeLeft/S.timeTotal*100);
+  const bar = document.getElementById('pm-timerbar');
+  bar.style.width = pct+'%';
+  bar.style.background = pct<25 ? 'var(--red)' : (pct<55?'var(--gold)':'var(--grass-lt)');
+}
+let toastT=null;
+function showToast(msg){
+  const el = document.getElementById('pm-toast');
+  el.textContent = msg; el.classList.add('show');
+  S.toastTimer = 1600;
+}
+function hideToast(){ document.getElementById('pm-toast').classList.remove('show'); }
+function hideOverlays(){
+  document.getElementById('pm-pause-overlay').classList.remove('show');
+  document.getElementById('pm-levelclear-overlay').classList.remove('show');
+}
+function togglePause(){
+  if(!S.running) return; // ignore pause while a level-clear/results overlay owns the screen
+  S.paused = !S.paused;
+  document.getElementById('pm-pause-overlay').classList.toggle('show', S.paused);
+  document.getElementById('pm-pause-btn').textContent = S.paused?'▶':'⏸';
+}
+
+/* ---------------------------------------------------------------------------------------
+   16. SCREENS
+   --------------------------------------------------------------------------------------- */
+function showScreen(name){
+  S.screen = name;
+  document.getElementById('pm-start').style.display = name==='start' ? 'block' : 'none';
+  document.getElementById('pm-game').style.display = name==='game' ? 'flex' : 'none';
+  document.getElementById('pm-results').style.display = name==='results' ? 'block' : 'none';
+  document.body.classList.toggle('pm-playing', name==='game');
+}
+
+// Turns the raw `speed` stat (the multiplier that now actually drives player.stepMs — see
+// buildLevel) into a 1-5 pip rating, scaled across whatever range the roster currently
+// spans, so the bar stays meaningful even if pollinators are added/rebalanced later.
+function speedPips(speed){
+  const speeds = POLLINATORS.map(p=>p.speed);
+  const min = Math.min(...speeds), max = Math.max(...speeds);
+  if(max===min) return 3;
+  return Math.max(1, Math.min(5, Math.round(1 + (speed-min)/(max-min)*4)));
+}
+function buildPickerUI(){
+  const grid = document.getElementById('pm-pick-grid');
+  grid.innerHTML = '';
+  for(const p of POLLINATORS){
+    const card = document.createElement('div');
+    card.className = 'pm-pick-card';
+    card.dataset.id = p.id;
+    const cnv = document.createElement('canvas'); cnv.width=64; cnv.height=64;
+    cnv.getContext('2d').drawImage(SPR.pollinators[p.id],0,0,64,64);
+    card.appendChild(cnv);
+    const b = document.createElement('b'); b.textContent = p.name; card.appendChild(b);
+    const s = document.createElement('small'); s.textContent = p.blurb; card.appendChild(s);
+    const statRow = document.createElement('div'); statRow.className = 'pm-pick-stat';
+    const lbl = document.createElement('span'); lbl.className = 'pm-pick-stat-label'; lbl.textContent = 'SPEED';
+    const pipsWrap = document.createElement('div'); pipsWrap.className = 'pm-pick-pips';
+    const rating = speedPips(p.speed);
+    for(let i=1;i<=5;i++){
+      const pip = document.createElement('div');
+      pip.className = 'pm-pick-pip' + (i<=rating ? ' filled' : '');
+      pipsWrap.appendChild(pip);
+    }
+    statRow.append(lbl, pipsWrap);
+    statRow.title = 'Movement speed — faster pollinators cover the maze quicker but the Fogger is just as fast either way';
+    card.appendChild(statRow);
+    card.addEventListener('click', ()=>{
+      document.querySelectorAll('.pm-pick-card').forEach(el=>el.classList.remove('sel'));
+      card.classList.add('sel');
+      S.chosenPollinator = p;
+      document.getElementById('pm-start-btn').disabled = false;
+    });
+    grid.appendChild(card);
+  }
+}
+
+// Scores saved before this feature existed have no `pollinator` field — quietly skip the
+// icon for those instead of drawing a broken image, everything else about the row still works.
+function hsSpriteImg(e){
+  const spr = e.pollinator && SPR.pollinators[e.pollinator];
+  return spr ? '<img class="pm-hs-sprite" src="'+spr.toDataURL()+'" alt="">' : '';
+}
+function renderHomeHighScores(){
+  const list = loadHighScores();
+  const wrap = document.getElementById('pm-home-hs');
+  if(!list.length){ wrap.innerHTML=''; return; }
+  let html = '<div class="pm-section-label">🏆 TOP SCORES</div><ul class="pm-hs-list">';
+  for(const e of list.slice(0,5)) html += '<li>'+hsSpriteImg(e)+'<div class="pm-hs-row"><b>'+esc(e.ini)+'</b><span>Lv'+e.level+' · '+e.score+'</span></div></li>';
+  html += '</ul>';
+  wrap.innerHTML = html;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function showResults(){
+  showScreen('results');
+  // Show the actual pixel-art sprite of whichever pollinator was played, not a generic
+  // stand-in emoji — a mason bee and a bumblebee both used to render as the same 🐝.
+  const resCnv = document.getElementById('pm-res-sprite');
+  const resCtx = resCnv.getContext('2d');
+  resCtx.imageSmoothingEnabled = false;
+  resCtx.clearRect(0,0,resCnv.width,resCnv.height);
+  resCtx.drawImage(SPR.pollinators[S.chosenPollinator.id],0,0,resCnv.width,resCnv.height);
+  document.getElementById('pm-res-title').textContent = 'GAME OVER';
+  document.getElementById('pm-res-sub').textContent = S.chosenPollinator.name+' — thanks for playing!';
+  document.getElementById('pm-res-score').textContent = S.score;
+  document.getElementById('pm-res-level').textContent = S.level;
+  document.getElementById('pm-res-species').textContent = S.collectedSet.size+'/'+FLOWERS.length;
+
+  const j = document.getElementById('pm-journal');
+  j.innerHTML = '';
+  for(const f of FLOWERS){
+    const got = S.collectedSet.has(f.id);
+    const hoverText = got ? f.name+' — '+f.sci : '??? — keep exploring to identify this one';
+    const item = document.createElement('div');
+    item.className = 'pm-journal-item';
+    item.title = hoverText;
+    const c = document.createElement('canvas'); c.width=48; c.height=48;
+    c.getContext('2d').drawImage(SPR.flowers[f.id],0,0,48,48);
+    if(got) c.classList.add('got');
+    item.appendChild(c);
+    const label = document.createElement('div');
+    label.className = 'pm-journal-name'+(got?' got':'');
+    label.textContent = got ? f.name : '???';
+    item.appendChild(label);
+    j.appendChild(item);
+  }
+
+  const list = loadHighScores();
+  const qualifies = list.length<10 || S.score > list[list.length-1].score;
+  document.getElementById('pm-hs-save').style.display = (qualifies && S.score>0) ? 'block' : 'none';
+  renderResultsHighScores();
+}
+function renderResultsHighScores(){
+  const list = loadHighScores();
+  const ul = document.getElementById('pm-hs-list');
+  ul.innerHTML = list.map(e=>'<li>'+hsSpriteImg(e)+'<div class="pm-hs-row"><b>'+esc(e.ini)+'</b><span>Lv'+e.level+' · '+e.score+' pts</span></div></li>').join('');
+}
+
+/* ---------------------------------------------------------------------------------------
+   SHARE SCORE — same copy/edit-before-sending pattern as the main arcade dashboard's own
+   Share Score dialog (fbqShareScore/fbqOpenShare in index-1.html), reimplemented here
+   standalone since this page doesn't share that page's JS. Two things happen when a score
+   is saved: it's kept in this page's own local leaderboard (unchanged, see the save-button
+   handler below), AND it's written into the SAME localStorage key the arcade dashboard
+   reads for every other game's "best score" tile badge (see fbqBestFor/renderScoreStrip in
+   index-1.html) — so once this file and the dashboard are both live on the same domain, a
+   maze score shows up on the dashboard's own tile automatically, without needing to visit
+   this page first.
+   --------------------------------------------------------------------------------------- */
+function pmShareUrl(){ return location.href.split('#')[0].split('?')[0]; }
+function pmShareText(){
+  return 'I scored '+S.score+' pts (Level '+S.level+', '+S.collectedSet.size+'/'+FLOWERS.length+' species) playing Pollinator Maze as a '
+    +S.chosenPollinator.name+' at the FlannelBush Native Plant Arcade! 🌿\nPlay: '+pmShareUrl();
+}
+function pmCopyText(val, ok){
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(ok||function(){}, function(){});
+}
+function pmOpenShare(){
+  const m = document.getElementById('pm-sharemodal');
+  const text = pmShareText();
+  document.getElementById('pm-sm-text').value = text;
+  const nb = document.getElementById('pm-sm-native'); if(nb) nb.hidden = !navigator.share;
+  const note = document.getElementById('pm-sm-note'); if(note) note.textContent = '';
+  m.hidden = false;
+  pmCopyText(text, function(){ if(note) note.textContent = '✓ Copied to your clipboard — edit it above, or paste it anywhere.'; });
+}
+function pmCloseShare(){ document.getElementById('pm-sharemodal').hidden = true; }
+// Same shape and 50-entry cap as the arcade's own scores[key] records (ini/score/disp/
+// short/deck/ts) so this slots into fbqBestFor()/renderScoreStrip() with no special-casing
+// on the dashboard side beyond adding data-scorekey="pollinator-maze" to its tile.
+function pmBridgeScoreToArcade(ini){
+  try{
+    const KEY = 'fbq-scores-v1';
+    const scores = JSON.parse(localStorage.getItem(KEY)) || {};
+    const rec = { ini, score:S.score, disp:S.score+' pts', short:String(S.score), deck:'Pollinator Maze', ts:Date.now() };
+    (scores['pollinator-maze'] = scores['pollinator-maze'] || []).push(rec);
+    scores['pollinator-maze'].sort((a,b)=>b.score-a.score || a.ts-b.ts);
+    scores['pollinator-maze'] = scores['pollinator-maze'].slice(0,50);
+    localStorage.setItem(KEY, JSON.stringify(scores));
+  }catch(e){}
+}
+
+/* ---------------------------------------------------------------------------------------
+   17. EVENT WIRING
+   --------------------------------------------------------------------------------------- */
+function wireEvents(){
+  // Rotating the phone mid-round (portrait<->landscape) changes innerWidth/innerHeight —
+  // refit the existing maze to the new shape instead of leaving it sized for the old one.
+  // Debounced + a short trailing delay: iOS in particular fires several resize events
+  // during a rotation before innerHeight/innerWidth settle on their final values.
+  let refitT = null;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(refitT);
+    refitT = setTimeout(refitCanvas, 150);
+  });
+  window.addEventListener('orientationchange', ()=>{
+    clearTimeout(refitT);
+    refitT = setTimeout(refitCanvas, 250);
+  });
+  document.getElementById('pm-start-btn').addEventListener('click', ()=>{
+    if(!S.chosenPollinator) return;
+    startNewGame();
+  });
+  document.getElementById('pm-sound-toggle').addEventListener('click', (e)=>{
+    S.soundOn = !S.soundOn;
+    e.target.textContent = S.soundOn ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+  });
+  document.getElementById('pm-pause-btn').addEventListener('click', togglePause);
+  document.getElementById('pm-resume-btn').addEventListener('click', togglePause);
+  document.getElementById('pm-quit-btn').addEventListener('click', ()=>{
+    S.running=false; S.paused=false; hideOverlays();
+    showScreen('start'); renderHomeHighScores();
+  });
+  document.getElementById('pm-lc-next').addEventListener('click', nextLevel);
+  document.getElementById('pm-again-btn').addEventListener('click', ()=>{ startNewGame(); });
+  document.getElementById('pm-home-btn').addEventListener('click', ()=>{ showScreen('start'); renderHomeHighScores(); });
+  document.getElementById('pm-hs-save-btn').addEventListener('click', ()=>{
+    const ini = (document.getElementById('pm-hs-ini').value||'YOU').toUpperCase().slice(0,3) || 'YOU';
+    const list = loadHighScores();
+    list.push({ini, score:S.score, level:S.level, ts:Date.now(), pollinator:S.chosenPollinator.id});
+    list.sort((a,b)=>b.score-a.score);
+    saveHighScores(list);
+    pmBridgeScoreToArcade(ini);
+    document.getElementById('pm-hs-save').style.display='none';
+    renderResultsHighScores();
+  });
+  document.getElementById('pm-share-btn').addEventListener('click', pmOpenShare);
+  document.getElementById('pm-sm-close').addEventListener('click', pmCloseShare);
+  document.getElementById('pm-sm-copy').addEventListener('click', ()=>{
+    pmCopyText(document.getElementById('pm-sm-text').value, ()=>{
+      const note = document.getElementById('pm-sm-note'); if(note) note.textContent = '✓ Copied — paste it anywhere.';
+    });
+  });
+  document.getElementById('pm-sm-native').addEventListener('click', ()=>{
+    if(!navigator.share) return;
+    try{ navigator.share({title:'Pollinator Maze score', text:document.getElementById('pm-sm-text').value}).catch(()=>{}); }catch(e){}
+  });
+  document.getElementById('pm-sharemodal').addEventListener('click', (e)=>{ if(e.target.id==='pm-sharemodal') pmCloseShare(); });
+  setupTouchControls();
+}
+
+// Drag joystick + hop button for touch devices. CSS hides the whole #pm-touch-controls
+// block on desktop, so these listeners just sit idle there — no separate "is this mobile"
+// check needed in JS. The joystick feeds S.player.queued and the button calls tryJump(),
+// the exact same state the keyboard handlers use, so every rule (grid snapping, holding a
+// direction, jump cooldown) behaves identically regardless of input source.
+function setupTouchControls(){
+  const base = document.getElementById('pm-joy-base');
+  const knob = document.getElementById('pm-joy-knob');
+  const jumpBtn = document.getElementById('pm-jump-btn');
+  if(!base || !knob || !jumpBtn) return;
+  const MAX_KNOB = 34, DEAD_ZONE = 12;
+  let originX = 0, originY = 0, activeId = null;
+
+  function setKnob(dx,dy){
+    const dist = Math.min(MAX_KNOB, Math.hypot(dx,dy));
+    const ang = Math.atan2(dy,dx);
+    knob.style.left = (33 + Math.cos(ang)*dist) + 'px';
+    knob.style.top = (33 + Math.sin(ang)*dist) + 'px';
+  }
+  function resetKnob(){ knob.style.left='33px'; knob.style.top='33px'; }
+  function applyDirection(dx,dy){
+    if(Math.hypot(dx,dy) < DEAD_ZONE) return; // small drags don't change direction (dead zone)
+    // snap the drag to whichever cardinal axis is dominant — movement is grid-based, no diagonals
+    if(Math.abs(dx) > Math.abs(dy)) S.player.queued = dx>0 ? {r:0,c:1} : {r:0,c:-1};
+    else S.player.queued = dy>0 ? {r:1,c:0} : {r:-1,c:0};
+  }
+  function findTouch(list){ for(const t of list) if(t.identifier===activeId) return t; return null; }
+
+  base.addEventListener('touchstart', (e)=>{
+    if(S.screen!=='game' || S.paused) return;
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    activeId = t.identifier;
+    const rect = base.getBoundingClientRect();
+    originX = rect.left + rect.width/2; originY = rect.top + rect.height/2;
+    setKnob(t.clientX-originX, t.clientY-originY);
+    applyDirection(t.clientX-originX, t.clientY-originY);
+  }, {passive:false});
+  base.addEventListener('touchmove', (e)=>{
+    const t = findTouch(e.changedTouches); if(!t) return;
+    e.preventDefault();
+    setKnob(t.clientX-originX, t.clientY-originY);
+    applyDirection(t.clientX-originX, t.clientY-originY);
+  }, {passive:false});
+  function releaseJoystick(e){
+    if(!findTouch(e.changedTouches)) return;
+    activeId = null; resetKnob();
+  }
+  base.addEventListener('touchend', releaseJoystick);
+  base.addEventListener('touchcancel', releaseJoystick);
+
+  jumpBtn.addEventListener('touchstart', (e)=>{
+    e.preventDefault();
+    if(S.screen==='game' && !S.paused) tryJump();
+  }, {passive:false});
+}
+
+/* ---------------------------------------------------------------------------------------
+   18. INIT
+   --------------------------------------------------------------------------------------- */
+function init(){
+  buildStaticSprites();
+  S.canvas = document.getElementById('pm-canvas');
+  S.ctx = S.canvas.getContext('2d');
+  buildPickerUI();
+  wireEvents();
+  renderHomeHighScores();
+  // Built from the actual roster instead of a hand-typed count, so this line (and the two
+  // "X/Y" counters elsewhere, which already read FLOWERS.length) can't drift out of sync
+  // with FLOWERS/POLLINATORS again the way the old hardcoded "60 wildflowers · 6
+  // pollinators" did after trees/shrubs and the 7th pollinator were added.
+  const flowerCount = FLOWERS.filter(f=>f.kind==='flower').length;
+  const woodyCount = FLOWERS.length - flowerCount;
+  document.getElementById('pm-credit-line').textContent =
+    '🌸 '+flowerCount+' wildflowers, '+woodyCount+' trees & shrubs · '+POLLINATORS.length+' pollinators · procedurally-generated hedge maze each round 🌸';
+  showScreen('start');
+}
+init();
+</script>
+<!-- VOLTA'S ARCADE: arcade accounts and saved scores. The game-over screen keeps its own board on this device, and also
+     saves to the player's arcade account and shows the arcade-wide Pollinator Maze board. Without WordPress it does nothing. -->
+<script src="../../shared/player.js"></script>
+<script>
+(function(){
+  if(typeof window.showResults!=='function')return;
+  var show=window.showResults;
+  window.showResults=function(){
+    try{ return show.apply(this,arguments); }
+    finally{ addArcadeBoard(); }
+  };
+  function addArcadeBoard(){
+    var old=document.getElementById('pm-arcade-board'); if(old)old.remove();
+    var AP=window.ArcadePlayer, list=document.getElementById('pm-hs-list');
+    if(!AP||!list||typeof S==='undefined')return;
+    var score=Math.max(0,Math.round(Number(S.score))||0);
+    var species=S.collectedSet?S.collectedSet.size:0;
+    var box=AP.scoreBox('plants-pollinator-maze','',score,{disp:score+' pts, level '+S.level,level:S.level,species:species,
+      pollinator:S.chosenPollinator?String(S.chosenPollinator.name||''):''});
+    if(!box)return;
+    box.id='pm-arcade-board';
+    list.parentNode.insertBefore(box,list.nextSibling);
+  }
+})();
+</script>
+</body>
+</html>

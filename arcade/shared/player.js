@@ -98,7 +98,7 @@
     if (!p || !s.in || Date.now() - p.t > 30 * 60 * 1000) return;
     try {
       const r = await api('POST', 'scores', { game: p.game, board: p.board, score: p.score, extra: p.extra });
-      const note = el('p', { role: 'status', class: 'ap-note', text: 'Saved your score of ' + fmt(p.score) + ' to your account' + (r.newBest ? ', a new best!' : '.') });
+      const note = el('p', { role: 'status', class: 'ap-note', text: 'Saved your score of ' + ((p.extra && p.extra.disp) || fmt(p.score)) + ' to your account' + (r.newBest ? ', a new best!' : '.') });
       nav.querySelector('.ap-note').replaceWith(note);
     } catch (e) { /* nothing to undo */ }
   }
@@ -106,7 +106,7 @@
   function boardList(rows) {
     if (!rows.length) return el('p', { text: 'No arcade scores here yet. Yours could be the first!' });
     return el('ol', null, rows.map(r => el('li', { class: r.me ? 'ap-me' : null },
-      [r.name + ': ' + fmt(r.score) + (r.me ? ' (you)' : '')])));
+      [r.name + ': ' + (r.disp || fmt(r.score)) + (r.me ? ' (you)' : '')])));
   }
 
   /**
@@ -128,7 +128,7 @@
         status.textContent = 'Saving your score…';
         try {
           const r = await api('POST', 'scores', { game, board, score, extra: extra || {} });
-          status.textContent = 'Saved to your account.' + (r.newBest ? ' A new personal best!' : ' Your best here is ' + fmt(r.best) + '.') +
+          status.textContent = 'Saved to your account.' + (r.newBest ? ' A new personal best!' : ' Your best here is ' + (r.bestDisp || fmt(r.best)) + '.') +
             (r.rank ? ' You\'re number ' + r.rank + ' on this board.' : '');
         } catch (e) { status.textContent = 'This score couldn\'t be saved: ' + e.message; }
       } else {
