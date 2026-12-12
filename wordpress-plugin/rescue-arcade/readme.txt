@@ -1,0 +1,51 @@
+=== Rescue Arcade ===
+Contributors: voltarae
+Tags: animal rescue, adoption, games, accessibility, pets
+Requires at least: 6.0
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: AGPL-3.0-or-later
+License URI: https://www.gnu.org/licenses/agpl-3.0.html
+
+A 16-bit, fully accessible arcade for animal rescues, in the rescue's own name, logo and colors.
+
+== Description ==
+
+Rescue Arcade puts a small arcade on an animal rescue's website:
+
+* **Rescues** flash cards of the animals waiting for a home, and **Happy Tails** cards of the ones that found one, plus a "Who's who?" guessing game.
+* **Rescue Run**, a maze game: play as an adoptable pet, find the treats and reach the forever home while avoiding animal control and a thief.
+* **Paws & Facts Quiz**: cat, dog and rescue questions, each with a link to a reputable source.
+* **Pet Pixel Builder**: turn a pet's photo into a 16-bit portrait.
+
+Every game works with a keyboard alone, with a screen reader and by touch, with settings for reduced motion, high contrast, bigger text, turn-by-turn play and more. Colors are checked as the arcade loads, so a brand color can never make text hard to read.
+
+The animals come from the site's own animal posts (any public post type, like "Dogs", with the custom fields you choose for status, sex, age and so on) or from a pasted CSV or JSON list. Only published posts are shown. Nothing is sent to any other site.
+
+Source code: https://github.com/voltarae/volta-arcade
+
+== Installation ==
+
+1. Plugins → Add New Plugin → Upload Plugin, choose rescue-arcade.zip, Install Now, Activate.
+2. Open **Rescue Arcade** in the dashboard menu: name, logo, colors, links and where the animals come from.
+3. Add a Shortcode block to any page with `[rescue_arcade]`, or one game: `game="cards"`, `"happy-tails"`, `"maze"`, `"quiz"` or `"builder"`.
+
+== Frequently Asked Questions ==
+
+= Where are the animals read from? =
+
+Two read-only addresses on your own site, /wp-json/rescue-arcade/v1/rescue and /wp-json/rescue-arcade/v1/pets, which hold only what you already show the public.
+
+= Can I use it without WordPress? =
+
+Yes. The same arcade runs as plain files on any web host. See the README on GitHub.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release.
+
+== License ==
+
+Copyright (C) 2026 Volta Rae. GNU Affero General Public License, version 3 or later. Each rescue's name, logo, photos and animal stories belong to that rescue. The Press Start 2P font keeps the SIL Open Font License 1.1. See LICENSE and NOTICE.md.

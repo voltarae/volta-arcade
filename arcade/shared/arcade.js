@@ -261,8 +261,24 @@
   const params = new URLSearchParams(location.search);
   RA.params = params;
   RA.rescueId = (params.get('rescue') || LS.get('ra-rescue', '') || RA.DEFAULT_RESCUE).replace(/[^a-z0-9-]/gi, '').toLowerCase() || RA.DEFAULT_RESCUE;
+  /* Inside the WordPress plugin, the rescue's settings and animals come from the site's own
+     REST API: ?api=/wp-json/rescue-arcade/v1/ . Only a path on this same site is accepted. */
+  RA.siteApi = (function () {
+    const a = params.get('api');
+    if (!a) return '';
+    try {
+      const u = new URL(a, location.href);
+      if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return '';
+      let p = u.pathname + u.search;          // keeps ?rest_route=… on sites without pretty permalinks
+      if (!p.endsWith('/')) p += '/';
+      return p;
+    } catch (e) { return ''; }
+  })();
+  if (RA.siteApi && !params.get('rescue')) RA.rescueId = 'site';
   RA.link = function (page, extra) {
     const q = new URLSearchParams(extra || {}); q.set('rescue', RA.rescueId);
+    if (RA.siteApi) q.set('api', RA.siteApi);
+    if (params.get('embed')) q.set('embed', '1');
     return page + '?' + q.toString();
   };
   RA.rescueBase = () => 'rescues/' + RA.rescueId + '/';
@@ -301,8 +317,12 @@
       pets = RA.normalizePets((local && local.pets) || []);
     } else {
       try {
-        cfg = JSON.parse(await fetchText(RA.rescueBase() + 'rescue.json'));
-        LS.set('ra-rescue', RA.rescueId);   // remember a rescue that loaded (never a setup preview)
+        if (RA.siteApi) {
+          cfg = JSON.parse(await fetchText(RA.siteApi + 'rescue'));
+        } else {
+          cfg = JSON.parse(await fetchText(RA.rescueBase() + 'rescue.json'));
+          LS.set('ra-rescue', RA.rescueId);   // remember a rescue that loaded (never a setup preview or a site's own)
+        }
       } catch (e) {
         problem = 'This rescue’s settings could not be loaded, so a sample rescue is showing.';
         cfg = RA.FALLBACK_RESCUE;
@@ -374,12 +394,13 @@
       foot.append(
         RA.el('div', { text: (cfg.name || '') + (cfg.location ? ' · ' + cfg.location : '') }),
         links,
-        RA.el('div', { class: 'ra-foot-small' }, [
-          RA.el('a', { href: RA.link('index.html'), text: 'Arcade home' }), ' · ',
-          RA.el('a', { href: RA.link('setup.html'), text: 'Rescue setup' }),
-          cfg.credit === false ? '' : ' · Arcade by ',
-          cfg.credit === false ? '' : RA.el('a', { href: 'https://voltarae.com', text: 'Volta Rae' })
-        ])
+        RA.el('div', { class: 'ra-foot-small' }, (() => {
+          const bits = [[RA.el('a', { href: RA.link('index.html'), text: 'Arcade home' })]];
+          if (!RA.siteApi) bits.push([RA.el('a', { href: RA.link('setup.html'), text: 'Rescue setup' })]);
+          if (cfg.photoCredit) bits.push([String(cfg.photoCredit)]);
+          if (cfg.credit !== false) bits.push(['Arcade by ', RA.el('a', { href: 'https://voltarae.com', text: 'Volta Rae' })]);
+          return bits.flatMap((b, i) => i ? [' · '].concat(b) : b);
+        })())
       );
     }
   };
@@ -518,6 +539,34 @@
       if (m) m.prepend(RA.el('p', { class: 'ra-screen', role: 'note', text: data.problem }));
     }
     if (pageMain) await pageMain(data);
+    RA.reportHeight();
+  };
+
+  /* Inside the WordPress plugin the arcade sits in a frame on the rescue's page.
+     Tell that page how tall the arcade is, so the frame grows with it (same site only). */
+  RA.reportHeight = function () {
+    if (!params.get('embed') || window.parent === window || RA._heightOn) return;
+    RA._heightOn = true;
+    document.documentElement.classList.add('ra-embed');   // no full-window height, so the frame can't keep growing
+    // Links that leave the arcade (the rescue's own pages, sources, donate) open in the whole window, not the frame.
+    const appDir = location.pathname.replace(/[^/]*$/, '');
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      let u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+      if (!/^https?:$/.test(u.protocol)) return;
+      if (u.origin !== location.origin || !u.pathname.startsWith(appDir)) a.target = '_top';
+    }, true);
+    let last = 0;
+    const send = () => {
+      const h = Math.ceil(document.documentElement.scrollHeight);
+      if (Math.abs(h - last) < 2) return;
+      last = h;
+      try { window.parent.postMessage({ type: 'volta-arcade-height', height: h }, location.origin); } catch (e) { /* not our site */ }
+    };
+    send();
+    if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    else window.addEventListener('resize', send);
   };
   return RA;
 });

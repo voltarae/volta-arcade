@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload the Rescue Arcade (arcade.voltarae.com/) to arcade.voltarae.com on DreamHost over SFTP.
+"""Upload the Rescue Arcade (the arcade/ folder) to arcade.voltarae.com on DreamHost over SFTP.
 
 Works like the other DreamHost uploads:
   * A file is uploaded only if it differs from the copy on the server.
@@ -17,7 +17,7 @@ Run with --list to print the files that would be uploaded, without connecting.
 """
 import io, os, posixpath, sys, time
 
-SRC = "arcade.voltarae.com"
+SRC = "arcade"
 SITE = "arcade.voltarae.com"
 HOST = os.environ.get("DH_HOST") or SITE
 USER = os.environ.get("DH_USER") or "dh_x4iudw"
@@ -31,7 +31,7 @@ SKIP_FILES = {"README.md", ".DS_Store"}
 
 
 def local_files(root=SRC):
-    """Every file to upload, as paths relative to arcade.voltarae.com/ with / separators."""
+    """Every file to upload, as paths relative to arcade/ with / separators."""
     out = []
     for d, dirs, files in os.walk(root):
         rel_dir = os.path.relpath(d, root)

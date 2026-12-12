@@ -1,4 +1,4 @@
-/* Rescue Arcade checks. Run with:  node --test arcade.voltarae.com/tests/*.test.js */
+/* Rescue Arcade checks. Run with:  node --test arcade/tests/*.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
