@@ -343,23 +343,34 @@ main:focus { outline: none; }
     8px 14px 0 rgba(8, 5, 24, .8);
 }
 
-/* Marquee: the game's art dimmed under a "blanket" until the cabinet is hovered or focused;
-   the title itself always stays at full strength, so it is readable either way. */
+/* Marquee: a backlit sign like a real arcade cabinet's. The art (rays, the game's characters,
+   sparkles) is painted by art.js and sits a little dim until the cabinet is hovered or focused,
+   when the light comes on. The game's name is real text set big over it in the game's own face,
+   with a dark outline all round and a raised edge, so it reads the same on any part of the art. */
 .cab-top {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .4rem;
-  min-height: 5rem;
-  padding: .6rem 1.4rem;
+  min-height: 7.25rem;
+  padding: .5rem 1.4rem;
   text-align: center;
-  color: var(--c-marquee-ink);
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 2px, transparent 2px 10px),
-    var(--c-marquee);
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--c-marquee);
   border-bottom: 5px solid var(--rim);
 }
+.marquee-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  filter: brightness(.72) saturate(.85);
+  transition: filter .2s steps(3);
+}
+.cab:hover .marquee-art, .cab:focus-within .marquee-art { filter: none; }
 .cab-top::before, .cab-top::after,      /* white trim pieces at each end */
 .cab-bezel::before, .cab-bezel::after {
   content: "";
@@ -368,33 +379,31 @@ main:focus { outline: none; }
   width: 7px;
   background: var(--trim);
   border: 2px solid var(--rim);
+  z-index: 1;
 }
 .cab-top::before, .cab-bezel::before { left: 6px; }
 .cab-top::after, .cab-bezel::after { right: 6px; }
-/* Each marquee title is set in its game's own face, raised off the glass with stepped shadows. */
 .cab-top h3 {
   position: relative;
+  z-index: 1;
   margin: 0;
+  padding: 0 9%;
   font-family: var(--f-family, "Press Start 2P"), var(--pixel);
   font-weight: var(--f-weight, 400);
-  font-size: calc(1.1rem * var(--f-size, .72));
-  line-height: 1.25;
+  font-size: calc(var(--f-size, .72) * clamp(1rem, 9cqi, 1.75rem));
+  line-height: 1.05;
   letter-spacing: .02em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
+  color: var(--logo-fill, var(--c-marquee-ink));
   text-shadow:
-    1px 1px 0 color-mix(in srgb, var(--c-marquee) 55%, #000),
-    2px 2px 0 color-mix(in srgb, var(--c-marquee) 55%, #000),
-    3px 3px 0 color-mix(in srgb, var(--c-marquee) 35%, #000);
+    -2px 0 0 var(--logo-outline, #0b0814), 2px 0 0 var(--logo-outline, #0b0814),
+    0 -2px 0 var(--logo-outline, #0b0814), 0 2px 0 var(--logo-outline, #0b0814),
+    -2px -2px 0 var(--logo-outline, #0b0814), 2px -2px 0 var(--logo-outline, #0b0814),
+    -2px 2px 0 var(--logo-outline, #0b0814), 2px 2px 0 var(--logo-outline, #0b0814),
+    3px 3px 0 var(--logo-edge, #0b0814), 4px 4px 0 var(--logo-edge, #0b0814),
+    5px 5px 0 var(--logo-outline, #0b0814), 6px 6px 0 var(--logo-outline, #0b0814);
 }
-.m-side { flex: none; width: 1.9rem; display: grid; place-items: center; }
-.m-art {
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-  filter: brightness(.4) saturate(.6);
-  transition: filter .2s steps(3);
-}
-.cab:hover .m-art, .cab:focus-within .m-art { filter: none; }
 
 /* Bezel and screen */
 .cab-bezel {
@@ -650,7 +659,8 @@ body.still .cab:hover, body.still .cab:focus-within { transform: none; }
 /* Windows High Contrast / forced colours: keep borders and focus visible. */
 @media (forced-colors: active) {
   .cab, .cab-top, .cab-bezel, .cab-deck, .cab-kick, .cab-play, .section-head, .top-bar { border-color: CanvasText; }
-  .cab-top h3 { forced-color-adjust: none; color: CanvasText; background: Canvas; padding: .2rem .4rem; }
+  .cab-top h3 { forced-color-adjust: none; color: CanvasText; background: Canvas; padding: .2rem .4rem; text-shadow: none; }
+  .marquee-art { display: none; }
   .cab-play { forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
   .wm-letters path, .wm-letters rect { stroke: CanvasText; filter: none; }
   .wm-bolt { fill: Highlight; stroke: CanvasText; filter: none; }
@@ -660,6 +670,4 @@ body.still .cab:hover, body.still .cab:focus-within { transform: none; }
 
 @media (max-width: 30rem) {
   .top { padding-top: 1.75rem; }
-  .cab-top h3 { font-size: calc(1rem * var(--f-size, .72)); }
-  .m-side { width: 1.5rem; }
 }
