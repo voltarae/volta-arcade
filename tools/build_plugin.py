@@ -76,6 +76,8 @@ def main():
             if rel.endswith(".html"):
                 html = open(full, encoding="utf-8").read()
                 html = re.sub(r'((?:src|href)="shared/[^"?]+\.(?:js|css))"', r'\1?v=' + v + '"', html)
+                # arcade accounts live only on arcade.voltarae.com, never inside a rescue's own site
+                html = re.sub(r'<script src="\.\./shared/player\.js"></script>\n?', '', html)
                 data = html.encode("utf-8")
             add(full, "app/" + rel, data)
     print(f"Built {os.path.relpath(dest, ROOT)}: Rescue Arcade {v}, {count} files")

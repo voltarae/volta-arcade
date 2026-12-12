@@ -2,3 +2,4 @@ deploy-result.txt
 .DS_Store
 __pycache__/
 dist/
+tests/accounts/node_modules/

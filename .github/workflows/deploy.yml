@@ -28,12 +28,14 @@ on:
     paths:
       - 'arcade/**'
       - 'tools/deploy.py'
+      - 'wp/**'
       - '.github/workflows/deploy.yml'
   pull_request:            # preview only: shows what a merge would upload, uploads nothing
     branches: [main]
     paths:
       - 'arcade/**'
       - 'tools/deploy.py'
+      - 'wp/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
@@ -67,7 +69,7 @@ jobs:
             for j in /tmp/rchk*.js; do node --check "$j" || { echo "::error::Script error in $f"; exit 1; }; done
             rm -f /tmp/rchk*.js
           done
-          for f in arcade/pets/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
+          for f in arcade/pets/shared/*.js arcade/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
           node --test arcade/pets/tests/*.test.js
           python3 -m py_compile tools/deploy.py
           python3 tools/deploy.py --list
@@ -97,6 +99,7 @@ jobs:
         run: |
           v=${GITHUB_SHA::8}
           sed -i -E "s#((src|href)=\"shared/[^\"?]+\.(js|css))\"#\1?v=$v\"#g" arcade/pets/*.html
+          sed -i -E "s#(src=\"(\.\./)?shared/player\.js)\"#\1?v=$v\"#g" arcade/*.html arcade/pets/*.html
           grep -ho 'shared/[a-z0-9._-]*?v=[0-9a-f]*' arcade/pets/*.html | sort -u
 
       - name: Upload (or preview)

@@ -1,0 +1,34 @@
+# Checks the arcade accounts (wp/mu-plugins: Arcade users, saved scores, Users → Arcade users) and shared/player.js
+# on every pull request that changes them: a throwaway WordPress on SQLite, with the arcade's files beside it.
+# Uploads nothing anywhere: "Deploy to DreamHost" uploads once a pull request is merged.
+name: Arcade accounts checks
+
+on:
+  pull_request:
+    paths:
+      - 'wp/**'
+      - 'arcade/shared/**'
+      - 'arcade/pets/**'
+      - 'arcade/index.html'
+      - 'tests/accounts/**'
+      - '.github/workflows/accounts-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  accounts:
+    name: Sign-up, log-in, saved scores and the user page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, sqlite3, mbstring
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: PHP files parse
+        run: for f in $(find wp -name '*.php'); do php -l "$f"; done
+      - name: Run the tests
+        run: tests/accounts/run.sh

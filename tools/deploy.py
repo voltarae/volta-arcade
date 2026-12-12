@@ -13,11 +13,17 @@ Env: DH_HOST, DH_USER, DH_PASSWORD or DH_SSH_KEY, DH_PORT,
      DH_PATH (the site's folder in the DreamHost user's home),
      DRY_RUN (true = preview only, false = upload).
 
+Also uploads the arcade's accounts code (wp/mu-plugins/, the Arcade users and saved scores) to
+wp-content/mu-plugins/ in the same folder, but only when WordPress is installed there (wp-config.php
+is there). Without WordPress it skips that part with a note and the games keep their on-device scores.
+
 Run with --list to print the files that would be uploaded, without connecting.
 """
 import io, os, posixpath, sys, time
 
 SRC = "arcade"
+WP_SRC = "wp/mu-plugins"           # → <site folder>/wp-content/mu-plugins/
+WP_DEST = "wp-content/mu-plugins"
 SITE = "arcade.voltarae.com"
 HOST = os.environ.get("DH_HOST") or SITE
 USER = os.environ.get("DH_USER") or "dh_x4iudw"
@@ -43,6 +49,14 @@ def local_files(root=SRC):
             rel = os.path.normpath(os.path.join(rel_dir, f)).replace(os.sep, "/")
             out.append(rel)
     return sorted(out)
+
+
+def all_files(with_wp=True):
+    """(local path, path on the server under the site folder) for everything to upload."""
+    out = [(os.path.join(SRC, rel), rel) for rel in local_files(SRC)]
+    if with_wp and os.path.isdir(WP_SRC):
+        out += [(os.path.join(WP_SRC, rel), WP_DEST + "/" + rel) for rel in local_files(WP_SRC)]
+    return out
 
 
 def connect():
@@ -97,11 +111,10 @@ def write(summary, head):
 
 
 def main():
-    files = local_files()
-    if not files:
+    if not local_files():
         sys.exit("::error::No files to upload: is the %s folder in the repo?" % SRC)
     if "--list" in sys.argv:
-        print("\n".join(files))
+        print("\n".join(dest for _, dest in all_files()))
         return
 
     sftp = connect().open_sftp()
@@ -116,11 +129,18 @@ def main():
                  "DH_USER secret; if its folder has another name, set the DH_PATH "
                  "variable. Folders in this user's home: %s" % (PATH, USER, ", ".join(folders) or "none"))
 
+    # the accounts code goes up only where WordPress is installed
+    has_wp = remote_bytes(sftp, posixpath.join(PATH, "wp-config.php")) is not None
+    files = all_files(with_wp=has_wp)
+    wp_note = "" if has_wp else (
+        "\n\nWordPress isn't installed in ~/%s yet, so the arcade accounts code (wp/mu-plugins) "
+        "was skipped. Install WordPress there (DreamHost one-click install), then run this again." % PATH)
+
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     backup_root = posixpath.join("site-backups", "%s-%s" % (SITE, stamp))
     changed, same, lines = [], 0, []
-    for rel in files:
-        new = open(os.path.join(SRC, rel), "rb").read()
+    for src, rel in files:
+        new = open(src, "rb").read()
         dest = posixpath.join(PATH, rel)
         old = remote_bytes(sftp, dest)
         if old == new:
@@ -159,6 +179,7 @@ def main():
             "would change" if DRY else "changed", same)
     if changed and not DRY and any(l.endswith("bytes)") for l in lines):
         head += "\n\nThe previous copies are on the server in `~/%s/`." % backup_root
+    head += wp_note
     write(head + ("\n\n" + "\n".join(lines) if lines else ""), head)
 
 

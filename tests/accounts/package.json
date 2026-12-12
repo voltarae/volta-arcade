@@ -1,0 +1,8 @@
+{
+  "name": "volta-arcade-accounts-tests",
+  "private": true,
+  "description": "Tests for the arcade accounts (run.sh). jsdom runs shared/player.js as a browser would.",
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
