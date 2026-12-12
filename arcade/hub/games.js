@@ -13,7 +13,7 @@
 
   // Where the Pet Game (the Rescue Arcade) lives on this site (the site's front page, one folder up), and the rescues it can show.
   // A rescue's id is its folder name in the Rescue Arcade (arcade/rescues/<id>/).
-  const PET_ARCADE = '../';
+  const PET_ARCADE = 'pets/';
   const RESCUES = [
     { id: 'sandy-and-the-crew', name: 'Sandy & the Crew Animal Rescue', place: 'Pomona, CA' }
   ];

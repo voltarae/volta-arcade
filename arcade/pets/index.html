@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f6fb3">
+  <title>Rescue Arcade</title>
+  <meta name="description" content="Free, accessible 16-bit games from your local animal rescue: meet adoptable pets, play Rescue Run, and test what you know about cats and dogs.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%90%BE</text></svg>">
+  <link rel="stylesheet" href="shared/arcade.css">
+</head>
+<!-- ============================================================= -->
+<!--  Rescue Arcade, made by Volta Rae (VoltaRae.com).             -->
+<!--  Each rescue's name, logo, colors and animals come from       -->
+<!--  rescues/<rescue-id>/. See README.md to add a rescue.          -->
+<!-- ============================================================= -->
+<body>
+<header id="ra-head"></header>
+
+<main id="main" tabindex="-1">
+  <section class="ra-screen" aria-labelledby="hub-h">
+    <h2 id="hub-h">Choose a game</h2>
+    <p id="hub-tag" class="ra-muted"></p>
+    <ul class="ra-tiles" id="hub-tiles"></ul>
+  </section>
+
+  <section class="ra-screen" aria-labelledby="meet-h">
+    <h2 id="meet-h">Looking for a home</h2>
+    <p class="ra-muted" id="meet-sub"></p>
+    <ul class="ra-pets" id="meet-list"></ul>
+  </section>
+
+  <section class="ra-screen" aria-labelledby="play-h">
+    <h2 id="play-h">Play your way</h2>
+    <p>Every game works with a keyboard, a screen reader, touch, or a mouse. Nothing is timed unless you want it to be. Open <strong>⚙ Settings</strong> at the top for reduced motion, high contrast colors, easy-read text, bigger text, sound, game speed, and a turn-by-turn maze.</p>
+  </section>
+</main>
+
+<footer id="ra-foot"></footer>
+
+<noscript><p class="ra-screen">The arcade needs JavaScript turned on to play.</p></noscript>
+<script src="shared/arcade.js"></script>
+<script src="shared/sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  const el = RA.el;
+  RA.start(function (data) {
+    const cfg = data.rescue;
+    RA.$('hub-tag').textContent = cfg.tagline || '';
+    const adoptable = RA.adoptable(), adopted = RA.adopted();
+    const species = (cfg.species && cfg.species.length ? cfg.species : ['cat', 'dog']);
+    const mascot = species.includes('cat') ? 'cat' : 'dog';
+
+    const tile = (o) => {
+      const art = el('span', { class: 'ra-tile-art', 'aria-hidden': 'true' });
+      (o.art || []).forEach(a => { const c = SP.canvas(a.name, 3, a.opts); c.style.width = '48px'; c.style.height = '48px'; art.append(c); });
+      return el('li', { class: o.wide ? 'ra-tile-wide' : '' }, [
+        el('a', { class: 'ra-tile', href: o.href }, [
+          o.chip ? el('span', { class: 'ra-chip', text: o.chip }) : null,
+          art,
+          el('h3', { text: o.title }),
+          el('span', { text: o.text })
+        ])
+      ]);
+    };
+    const tiles = RA.$('hub-tiles');
+    tiles.append(
+      tile({ wide: true, chip: '★ Featured', title: 'Rescue Run', href: RA.link('maze.html'),
+        art: [{ name: mascot, opts: { coat: RA.petCoat(adoptable[0] || {}) } }, { name: 'treat' }, { name: 'officer' }, { name: 'thief' }],
+        text: 'Play as one of our adoptable animals. Gather every treat in the maze. Animal control takes a life, and the thief swipes your points and drops you somewhere new. Grab a golden collar to send them packing.' }),
+      tile({ title: 'Rescues', href: RA.link('rescues.html', { deck: 'adoptable' }), art: [{ name: 'heart' }],
+        text: 'Flash cards for every animal waiting for a home (' + adoptable.length + ' right now). Flip to learn their story, then guess who’s who.' }),
+      tile({ title: 'Happy Tails', href: RA.link('rescues.html', { deck: 'adopted' }), art: [{ name: 'home' }],
+        text: 'Flash cards for the animals who already found their families (' + adopted.length + ' so far).' }),
+      tile({ title: 'Paws & Facts Quiz', href: RA.link('quiz.html'), art: [{ name: 'cat', opts: { coat: '#e08a3c' } }, { name: 'dog', opts: { coat: '#a86b3c' } }],
+        text: 'Cat, dog and rescue questions, each with the trusted source it comes from: the ASPCA, the AVMA, Cornell and more.' }),
+      tile({ title: 'Pet Pixel Builder', href: RA.link('builder.html'), art: [{ name: mascot, opts: { coat: '#6b4a33' } }],
+        text: 'Upload a photo of a pet, erase the background, pick the colors, and get a 16-bit portrait. Save it to an animal to play as them in Rescue Run.' })
+    );
+
+    const list = RA.$('meet-list');
+    RA.$('meet-sub').textContent = adoptable.length
+      ? 'Tap an animal to meet them on ' + (cfg.shortName || cfg.name) + '’s site.'
+      : 'Everyone has found a home right now. Check back soon!';
+    adoptable.forEach(p => {
+      const pix = RA.petPixel(p);
+      const pic = pix ? el('img', { src: pix.src, alt: '', width: 96, height: 96, style: 'image-rendering:pixelated;width:96px;height:96px' })
+        : SP.canvas(p.species === 'cat' ? 'cat' : 'dog', 6, { coat: RA.petCoat(p) });
+      pic.setAttribute('aria-hidden', 'true');
+      const body = [pic, el('strong', { text: p.name }), el('span', { class: 'ra-tag ra-tag-' + p.status, text: RA.statusLabel(p.status) }), el('span', { text: [p.sex, p.age, p.size].filter(Boolean).join(' · ') })];
+      list.append(el('li', {}, [p.profileUrl
+        ? el('a', { class: 'ra-btn ra-pet-pick', href: p.profileUrl }, body)
+        : el('div', { class: 'ra-screen ra-pet-pick' }, body)]));
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,11 @@
-# Checks Volta's Arcade (arcade/hub/) on every pull request that changes it. Uploads nothing:
-# "Deploy to DreamHost" uploads the whole arcade/ folder, hub/ included, once a pull request is merged.
+# Checks Volta's Arcade (the front page, arcade/index.html, and arcade/hub/) on every pull request that changes it. Uploads nothing:
+# "Deploy to DreamHost" uploads the whole arcade/ folder once a pull request is merged.
 name: Volta's Arcade checks
 
 on:
   pull_request:
     paths:
+      - 'arcade/index.html'
       - 'arcade/hub/**'
       - 'tests/hub/**'
       - '.github/workflows/hub-tests.yml'

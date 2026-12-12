@@ -1,11 +1,12 @@
-// Tests for Volta's Arcade (arcade/hub/). Run: node --test tests/hub/*.test.js
+// Tests for Volta's Arcade (the front page, arcade/index.html, and arcade/hub/). Run: node --test tests/hub/*.test.js
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HUB = path.join(__dirname, '..', '..', 'arcade', 'hub');
+const SITE = path.join(__dirname, '..', '..', 'arcade');
+const HUB = path.join(SITE, 'hub');
 const D = require(path.join(HUB, 'games.js'));
 const S = require(path.join(HUB, 'sprites.js'));
 
@@ -39,7 +40,7 @@ test('every game has what its cabinet needs', () => {
     for (const k of ['title', 'blurb', 'href', 'where', 'tag', 'sprite']) assert.ok(g[k], g.id + ' needs ' + k);
     assert.ok(sections.has(g.section), g.id + ' is in an unknown section');
     assert.ok(S[g.sprite] && S[g.sprite].rows, g.id + ' uses an unknown sprite ' + g.sprite);
-    assert.ok(/^https:\/\//.test(g.href) || /^\.\.?\//.test(g.href), g.id + ' link must be https or relative: ' + g.href);
+    assert.ok(/^https:\/\//.test(g.href) || /^(\.\.?\/|[a-z0-9-]+\/)/.test(g.href), g.id + ' link must be https or relative: ' + g.href);
   }
   for (const s of D.SECTIONS) assert.ok(D.GAMES.some(g => g.section === s.id), 'section ' + s.id + ' has games');
 });
@@ -75,7 +76,7 @@ test('the rescue picker has rescues and builds Pet Game links', () => {
   assert.ok(D.RESCUES.some(r => r.id === 'sandy-and-the-crew'), 'Sandy & the Crew is the sample rescue');
   // Every rescue in the picker must exist in the Rescue Arcade.
   for (const r of D.RESCUES) {
-    assert.ok(fs.existsSync(path.join(HUB, '..', 'rescues', r.id, 'rescue.json')), r.id + ' has no rescue folder');
+    assert.ok(fs.existsSync(path.join(SITE, D.PET_ARCADE, 'rescues', r.id, 'rescue.json')), r.id + ' has no rescue folder');
   }
 });
 
@@ -96,7 +97,7 @@ test('every sprite is a clean grid', () => {
 });
 
 test('the page is built for keyboards, screen readers and still motion', () => {
-  const html = fs.readFileSync(path.join(HUB, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
   assert.match(html, /<html lang="en">/);
   assert.match(html, /class="skip"[^>]*href="#games"|href="#games"[^>]*class="skip"/, 'skip link to the games');
@@ -108,7 +109,20 @@ test('the page is built for keyboards, screen readers and still motion', () => {
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /:focus-visible/);
   // Every script the page loads exists.
-  for (const m of html.matchAll(/<script src="([^"?]+)/g)) assert.ok(fs.existsSync(path.join(HUB, m[1])), m[1]);
-  for (const m of html.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)) assert.ok(fs.existsSync(path.join(HUB, m[1])), m[1]);
+  for (const m of html.matchAll(/<script src="([^"?]+)/g)) assert.ok(fs.existsSync(path.join(SITE, m[1])), m[1]);
+  for (const m of html.matchAll(/<link rel="(?:stylesheet|preload)" href="([^"?]+)/g)) assert.ok(fs.existsSync(path.join(SITE, m[1])), m[1]);
   for (const m of css.matchAll(/url\("?([^")]+)"?\)/g)) assert.ok(fs.existsSync(path.join(HUB, m[1])), m[1]);
+});
+
+test('old Pet Game addresses lead to pets/', () => {
+  const home = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  assert.match(home, /\[\?&\]\(rescue\|deck\)=/, 'the front page sends ?rescue= links on to the Pet Game');
+  assert.ok(fs.existsSync(path.join(SITE, 'pets', 'index.html')), 'the Pet Game is in pets/');
+  for (const page of ['rescues', 'maze', 'quiz', 'builder', 'setup']) {
+    assert.ok(fs.existsSync(path.join(SITE, 'pets', page + '.html')), page + ' is in pets/');
+    const stub = fs.readFileSync(path.join(SITE, page + '.html'), 'utf8');
+    assert.ok(stub.includes("location.replace('pets/" + page + ".html' + location.search + location.hash)"), page + '.html forwards to pets/');
+  }
+  const old = fs.readFileSync(path.join(HUB, 'index.html'), 'utf8');
+  assert.ok(old.includes("location.replace('../'"), 'hub/ forwards to the front page');
 });

@@ -2,7 +2,7 @@
 
 A 16-bit, fully accessible arcade for animal rescues, built from the same ideas as the Flannel Bush Gardens arcade. Flash cards of the rescue's adoptable and adopted animals, a maze game, a pet-care quiz and a photo-to-pixel-art builder, all in the rescue's own name, logo and colors.
 
-The first rescue is **Sandy & the Crew Animal Rescue** (Pomona, CA). It lives at **arcade.voltarae.com**.
+The first rescue is **Sandy & the Crew Animal Rescue** (Pomona, CA). It lives at **arcade.voltarae.com/pets/**, as the Pet Game in [Volta's Arcade](arcade/hub/README.md), the front page of **arcade.voltarae.com** where all of Volta Rae's games stand in their own 16-bit cabinets.
 
 There are two ways to use it, and both are free under the GNU AGPL (see [License](#license)):
 
@@ -36,13 +36,15 @@ How it works: the plugin carries the arcade's pages in its `app/` folder and sho
 ## Use it as a standalone website
 
 1. Clone or download this repository (**Code → Download ZIP** on GitHub).
-2. Add your rescue: open `arcade/setup.html` in a browser (from a web address, see step 4), fill it in, press **Preview** to try the whole arcade on that device, then download `rescue.json`, `pets.json` and the logo. Put them in a new folder `arcade/rescues/<your-rescue-id>/` (or copy `arcade/rescues/_template/` and edit it by hand).
-3. Pick your rescue: open any page with `?rescue=<your-rescue-id>`, or make it the default by changing `DEFAULT_RESCUE` in `arcade/shared/arcade.js`.
-4. Put the `arcade/` folder on any web host. There is no build step. The pages have to be opened from a web address, not straight from a folder on your computer; to try them on your computer, run `python3 -m http.server` in `arcade/` and open http://localhost:8000.
-   - **GitHub Pages**: in your copy of the repository, **Settings → Pages → Deploy from a branch → main / (root)**. The address ends in `/arcade/`, and the root page sends visitors there.
+2. Add your rescue: open `arcade/pets/setup.html` in a browser (from a web address, see step 4), fill it in, press **Preview** to try the whole arcade on that device, then download `rescue.json`, `pets.json` and the logo. Put them in a new folder `arcade/pets/rescues/<your-rescue-id>/` (or copy `arcade/pets/rescues/_template/` and edit it by hand).
+3. Pick your rescue: open any page with `?rescue=<your-rescue-id>`, or make it the default by changing `DEFAULT_RESCUE` in `arcade/pets/shared/arcade.js`.
+4. Put the `arcade/pets/` folder on any web host; it has everything the Rescue Arcade needs. (The whole `arcade/` folder is Volta's Arcade, with the Rescue Arcade inside it as the Pet Game.) There is no build step. The pages have to be opened from a web address, not straight from a folder on your computer; to try them on your computer, run `python3 -m http.server` in `arcade/pets/` and open http://localhost:8000.
+   - **GitHub Pages**: in your copy of the repository, **Settings → Pages → Deploy from a branch → main / (root)**. The address ends in `/arcade/`, and the root page sends visitors there; the Rescue Arcade is at `/arcade/pets/`.
    - **DreamHost or any host with SFTP**: see [Hosting](#hosting) for the workflow that keeps arcade.voltarae.com in step with GitHub.
 
 ## The games
+
+These pages are in `arcade/pets/`.
 
 | Page | What it is |
 |---|---|
@@ -57,10 +59,10 @@ Pick the rescue with `?rescue=` and its folder name, for example `index.html?res
 
 ## Adding a rescue (standalone)
 
-1. Open `setup.html`, fill it in and press **Preview** to try the whole arcade (`?rescue=local`, kept only on that device).
+1. Open `pets/setup.html`, fill it in and press **Preview** to try the whole arcade (`?rescue=local`, kept only on that device).
 2. Download `rescue.json`, `pets.json` and the logo.
-3. Make a folder `rescues/<id>/` with those files (copy `rescues/_template/` to start by hand).
-4. Open `index.html?rescue=<id>`.
+3. Make a folder `pets/rescues/<id>/` with those files (copy `pets/rescues/_template/` to start by hand).
+4. Open `pets/index.html?rescue=<id>`.
 
 ### rescue.json
 
@@ -117,24 +119,31 @@ Pick the rescue with `?rescue=` and its folder name, for example `index.html?res
 ## Files
 
 ```
-arcade/                 the arcade (everything here but tests/ is uploaded to arcade.voltarae.com)
-  index.html  rescues.html  maze.html  quiz.html  builder.html  setup.html
-  shared/arcade.js      rescue loading, branding, settings, sounds, scores, saved portraits
-  shared/arcade.css     the 16-bit look
-  shared/pixel.js       photo → pixel art
-  shared/sprites.js     pixel drawings: cat, dog, animal control, thief, home, treat, toy, collar
-  shared/maze-core.js   maze making and how the chasers move
-  shared/facts.js       quiz questions and their sources
+arcade/                 arcade.voltarae.com (everything here but tests/ folders is uploaded)
+  index.html            Volta's Arcade, the front page: a cabinet for every game
+  hub/                  its sprites, games list, script and look (see hub/README.md)
   fonts/                Press Start 2P (SIL Open Font License)
-  rescues/<id>/         one folder per rescue
-  tests/                node --test arcade/tests/*.test.js
+  rescues.html  maze.html  quiz.html  builder.html  setup.html
+                        forward old links to the same page in pets/
+  pets/                 the Rescue Arcade (the Pet Game), at arcade.voltarae.com/pets/
+    index.html  rescues.html  maze.html  quiz.html  builder.html  setup.html
+    shared/arcade.js    rescue loading, branding, settings, sounds, scores, saved portraits
+    shared/arcade.css   the 16-bit look
+    shared/pixel.js     photo → pixel art
+    shared/sprites.js   pixel drawings: cat, dog, animal control, thief, home, treat, toy, collar
+    shared/maze-core.js maze making and how the chasers move
+    shared/facts.js     quiz questions and their sources
+    fonts/              its own copy of Press Start 2P
+    rescues/<id>/       one folder per rescue
+    tests/              node --test arcade/pets/tests/*.test.js
+tests/hub/              node --test tests/hub/*.test.js (Volta's Arcade)
 wordpress-plugin/rescue-arcade/
   rescue-arcade.php     the plugin
   includes/             settings, the settings page, animals, the two read-only addresses, the shortcode
   assets/               the settings page's script, and the frame that grows to fit the arcade
-tools/build_plugin.py   builds dist/rescue-arcade.zip (the plugin plus the arcade's pages in app/)
+tools/build_plugin.py   builds dist/rescue-arcade.zip (the plugin plus the pages in arcade/pets/, as app/)
 tools/deploy.py         the DreamHost upload
-.github/workflows/      Deploy to DreamHost; Build the WordPress plugin
+.github/workflows/      Deploy to DreamHost; Build the WordPress plugin; Volta's Arcade checks
 index.html              sends visitors to arcade/ (for GitHub Pages)
 LICENSE  NOTICE.md      GNU AGPL v3 or later, and what it doesn't cover
 ```
@@ -148,13 +157,13 @@ It lives at **arcade.voltarae.com** on DreamHost and stays in step with GitHub t
 - Every merge to `main` that changes the site runs the tests, then uploads only the files that changed.
 - Every pull request that changes the site gets a preview of what a merge would upload.
 - By hand: **Actions → Deploy to DreamHost → Run workflow** (keep “Preview only” ticked to look first).
-- The server’s copy of a file is saved to `~/site-backups/arcade.voltarae.com-<date>/` before it’s replaced. Nothing on the server is deleted, and `tests/` stays in GitHub.
+- The server’s copy of a file is saved to `~/site-backups/arcade.voltarae.com-<date>/` before it’s replaced. Nothing on the server is deleted, and test folders stay in GitHub.
 
 It uses repository secrets (Settings → Secrets and variables → Actions): **DH_PASSWORD**, the DreamHost SFTP password for the user that owns arcade.voltarae.com, and **DH_USER**, that user's name (without it, `dh_x4iudw`, the voltarae.com user, is used). The folder is `~/arcade.voltarae.com` unless a **DH_PATH** variable says otherwise. Until the password is there, the workflow skips the upload with a note. A copy of this repository has none of these secrets, so its workflow skips the upload too.
 
 ## Updating quiz facts
 
-Shelter Animals Count publishes new national numbers every year. When it does, update the rescue questions in `shared/facts.js` and the `CHECKED` date. The tests make sure every question has four different choices, a valid answer, an explanation and a source link.
+Shelter Animals Count publishes new national numbers every year. When it does, update the rescue questions in `arcade/pets/shared/facts.js` and the `CHECKED` date. The tests make sure every question has four different choices, a valid answer, an explanation and a source link.
 
 ## License
 
