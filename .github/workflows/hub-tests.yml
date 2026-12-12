@@ -1,0 +1,26 @@
+# Checks Volta's Arcade (arcade/hub/) on every pull request that changes it. Uploads nothing:
+# "Deploy to DreamHost" uploads the whole arcade/ folder, hub/ included, once a pull request is merged.
+name: Volta's Arcade checks
+
+on:
+  pull_request:
+    paths:
+      - 'arcade/hub/**'
+      - 'tests/hub/**'
+      - '.github/workflows/hub-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  hub:
+    name: Cabinets, colors and sprites
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scripts parse and tests pass
+        run: |
+          for f in arcade/hub/*.js; do node --check "$f"; done
+          node --test tests/hub/*.test.js
