@@ -1,0 +1,31 @@
+{
+  "id": "sandy-and-the-crew",
+  "name": "Sandy & the Crew Animal Rescue",
+  "shortName": "Sandy & the Crew",
+  "arcadeTitle": "Sandy & the Crew Arcade",
+  "tagline": "Every dog here came to us from a shelter. Play, learn, and meet the crew.",
+  "location": "Pomona, CA",
+  "logo": "",
+  "logoAlt": "Sandy & the Crew Animal Rescue logo",
+  "colors": {
+    "primary": "#1d5f7a",
+    "accent": "#f2b134",
+    "background": "#1a1630",
+    "surface": "#fff8ec",
+    "text": "#1b1b1b"
+  },
+  "links": {
+    "website": "https://www.sandyandthecrewrescue.com/",
+    "adopt": "https://www.sandyandthecrewrescue.com/adopt/",
+    "apply": "https://petstablished.com/adoption_form/54462/generic",
+    "foster": "https://www.sandyandthecrewrescue.com/foster/",
+    "donate": "https://www.sandyandthecrewrescue.com/donate/",
+    "happyTails": "https://www.sandyandthecrewrescue.com/happy-tails/",
+    "petfinder": "https://www.petfinder.com/member/us/ca/pomona/sandy-and-the-crew-animal-rescue-ca3118/",
+    "wagtopia": ""
+  },
+  "species": ["dog"],
+  "pets": { "source": "json", "url": "pets.json" },
+  "photoCredit": "Photos: Sandy & the Crew Animal Rescue",
+  "credit": true
+}

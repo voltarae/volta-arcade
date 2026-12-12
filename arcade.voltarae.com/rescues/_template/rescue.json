@@ -1,0 +1,31 @@
+{
+  "id": "your-rescue-id",
+  "name": "Your Rescue's Full Name",
+  "shortName": "Short Name",
+  "arcadeTitle": "Short Name Arcade",
+  "tagline": "One friendly line about the rescue.",
+  "location": "City, ST",
+  "logo": "logo.png",
+  "logoAlt": "Your Rescue logo",
+  "colors": {
+    "primary": "#2f6fb3",
+    "accent": "#f2b134",
+    "background": "#14122b",
+    "surface": "#fbf7ee",
+    "text": "#1b1b1b"
+  },
+  "links": {
+    "website": "",
+    "adopt": "",
+    "apply": "",
+    "foster": "",
+    "donate": "",
+    "happyTails": "",
+    "petfinder": "",
+    "wagtopia": ""
+  },
+  "species": ["cat", "dog"],
+  "pets": { "source": "csv", "url": "pets.csv" },
+  "photoCredit": "",
+  "credit": true
+}

@@ -1,0 +1,120 @@
+# Deploy the Rescue Arcade (the arcade.voltarae.com/ folder) to arcade.voltarae.com on DreamHost (SFTP).
+#
+#   • Every merge to main that changes the site deploys by itself. The arcade's tests run
+#     first, and nothing is uploaded unless they pass.
+#   • Every pull request that changes the site gets a preview of what a merge would upload.
+#     It uploads nothing.
+#   • By hand: Actions tab → "Deploy to DreamHost" → Run workflow. "Preview only" is ticked by
+#     default: it lists what would change and uploads nothing.
+#
+# Safe by design:
+#   • A file is uploaded only if it differs from the server's copy, and the server's copy is saved
+#     to ~/site-backups/arcade.voltarae.com-<date>/ first.
+#   • Nothing on the server is ever deleted. tests/ stays in GitHub.
+#
+# Needs ONE repository secret (Settings → Secrets and variables → Actions → New repository secret):
+#   DH_PASSWORD  the DreamHost SFTP password for the user that owns arcade.voltarae.com
+#               (or DH_SSH_KEY, a private deploy key: it wins if both are set)
+# Defaults: user dh_x4iudw (the voltarae.com user), server arcade.voltarae.com, folder
+# ~/arcade.voltarae.com. Override with DH_USER / DH_HOST (secret or variable),
+# DH_PATH and DH_PORT (variables).
+# Until the secret is added, previews and merges skip the upload with a note instead of failing.
+
+name: Deploy to DreamHost
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arcade.voltarae.com/**'
+      - 'tools/deploy.py'
+      - '.github/workflows/deploy.yml'
+  pull_request:            # preview only: shows what a merge would upload, uploads nothing
+    branches: [main]
+    paths:
+      - 'arcade.voltarae.com/**'
+      - 'tools/deploy.py'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only: list what would change, upload nothing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-rescue-arcade-${{ github.event_name == 'pull_request' && github.head_ref || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Test the arcade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scripts parse and tests pass
+        run: |
+          shopt -s nullglob
+          for f in arcade.voltarae.com/*.html; do
+            python3 - "$f" <<'PY'
+          import re, sys
+          s = open(sys.argv[1], encoding="utf-8").read()
+          for i, js in enumerate(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S)):
+              open('/tmp/rchk%d.js' % i, 'w', encoding="utf-8").write(js)
+          PY
+            for j in /tmp/rchk*.js; do node --check "$j" || { echo "::error::Script error in $f"; exit 1; }; done
+            rm -f /tmp/rchk*.js
+          done
+          for f in arcade.voltarae.com/shared/*.js; do node --check "$f" || { echo "::error::Script error in $f"; exit 1; }; done
+          node --test arcade.voltarae.com/tests/*.test.js
+          python3 -m py_compile tools/deploy.py
+          python3 tools/deploy.py --list
+
+  deploy:
+    name: Upload to arcade.voltarae.com
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_LOGIN: ${{ (secrets.DH_PASSWORD != '' || secrets.DH_SSH_KEY != '') && 'yes' || 'no' }}
+      # a merge uploads for real; a pull request only previews; by hand it follows "Preview only"
+      DRY_RUN: ${{ github.event_name == 'push' && 'false' || github.event_name == 'pull_request' && 'true' || inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Is the DreamHost login set up?
+        if: env.HAS_LOGIN != 'yes'
+        run: |
+          msg="Add the DH_PASSWORD repository secret (Settings → Secrets and variables → Actions) to turn on uploads to arcade.voltarae.com. Nothing was uploaded."
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "false" ]; then echo "::error::$msg"; exit 1; fi
+          echo "::notice title=Upload skipped::$msg"
+          echo "### Upload skipped: $msg" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Version CSS/JS links (so browsers load the new files)
+        if: env.HAS_LOGIN == 'yes'
+        run: |
+          v=${GITHUB_SHA::8}
+          sed -i -E "s#((src|href)=\"shared/[^\"?]+\.(js|css))\"#\1?v=$v\"#g" arcade.voltarae.com/*.html
+          grep -ho 'shared/[a-z0-9._-]*?v=[0-9a-f]*' arcade.voltarae.com/*.html | sort -u
+
+      - name: Upload (or preview)
+        if: env.HAS_LOGIN == 'yes'
+        env:
+          DH_HOST: ${{ secrets.DH_HOST || vars.DH_HOST || 'arcade.voltarae.com' }}
+          DH_USER: ${{ secrets.DH_USER || vars.DH_USER || 'dh_x4iudw' }}
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+          DH_PASSWORD: ${{ secrets.DH_PASSWORD }}
+          DH_PORT: ${{ vars.DH_PORT || '22' }}
+          DH_PATH: ${{ vars.DH_PATH || 'arcade.voltarae.com' }}
+        run: |
+          pip install -q paramiko
+          python3 tools/deploy.py
+
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_LOGIN == 'yes' && always()
+        with:
+          name: rescue-arcade-deploy-result
+          path: deploy-result.txt
+          if-no-files-found: ignore
