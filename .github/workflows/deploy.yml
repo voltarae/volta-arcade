@@ -99,7 +99,7 @@ jobs:
         run: |
           v=${GITHUB_SHA::8}
           sed -i -E "s#((src|href)=\"shared/[^\"?]+\.(js|css))\"#\1?v=$v\"#g" arcade/pets/*.html
-          sed -i -E "s#(src=\"(\.\./)?shared/player\.js)\"#\1?v=$v\"#g" arcade/*.html arcade/pets/*.html
+          sed -i -E "s#(src=\"(\.\./)*shared/player\.js)\"#\1?v=$v\"#g" arcade/*.html arcade/pets/*.html arcade/plants/*.html arcade/plants/pollinator-maze/*.html
           grep -ho 'shared/[a-z0-9._-]*?v=[0-9a-f]*' arcade/pets/*.html | sort -u
 
       - name: Upload (or preview)

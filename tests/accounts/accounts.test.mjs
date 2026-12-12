@@ -121,9 +121,9 @@ test('a saved score keeps the player\'s best and their place on the board', asyn
   const board = 'sandy-and-the-crew:mixed';
   let r = await sam.json('POST', 'scores', { game: 'pets-quiz', board, score: 420, extra: { right: 7 } }, nonce);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual(r.body, { best: 420, newBest: true, rank: 1 });
+  assert.deepEqual(r.body, { best: 420, bestDisp: '420', newBest: true, rank: 1 });
   r = await sam.json('POST', 'scores', { game: 'pets-quiz', board, score: 200 }, nonce);
-  assert.deepEqual(r.body, { best: 420, newBest: false, rank: 1 });
+  assert.deepEqual(r.body, { best: 420, bestDisp: '420', newBest: false, rank: 1 });
   r = await visitor.json('GET', 'scores&game=pets-quiz&board=' + encodeURIComponent(board));
   assert.equal(r.status, 200);
   assert.equal(r.body.scores.length, 1);
@@ -131,6 +131,21 @@ test('a saved score keeps the player\'s best and their place on the board', asyn
   assert.equal(r.body.scores[0].email, undefined);
   const mine = await sam.json('GET', 'me', null, nonce);
   assert.equal(mine.body.scores[0].plays, 2);
+});
+
+test('a plant game\'s score reads the way the game shows it, on the board and the account page', async () => {
+  const { nonce } = await sam.session();
+  const board = 'favorite-plants';
+  let r = await sam.json('POST', 'scores', { game: 'plants-name-that-plant', board, score: 900009, extra: { disp: '9/10 (90%)', deck: 'Favorite Plants' } }, nonce);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.bestDisp, '9/10 (90%)'); assert.equal(r.body.newBest, true);
+  r = await sam.json('POST', 'scores', { game: 'plants-name-that-plant', board, score: 500005, extra: { disp: '5/10 (50%)' } }, nonce);
+  assert.equal(r.body.bestDisp, '9/10 (90%)'); assert.equal(r.body.newBest, false);   // the best keeps its own wording
+  r = await visitor.json('GET', 'scores&game=plants-name-that-plant&board=' + board);
+  assert.equal(r.body.scores[0].disp, '9/10 (90%)'); assert.equal(r.body.scores[0].score, 900009);
+  r = await sam.json('POST', 'scores', { game: 'plants-pollinator-maze', board: '', score: 4200 }, nonce);
+  assert.equal(r.body.bestDisp, '4,200');   // no wording sent: the number
+  assert.match(await html(await sam.go('/account/')), /Name That Plant[\s\S]*9\/10 \(90%\)/);
 });
 
 test('a player can take themselves off the boards and come back', async () => {

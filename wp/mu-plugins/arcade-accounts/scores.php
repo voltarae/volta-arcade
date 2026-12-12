@@ -44,8 +44,25 @@ function arc_games() {
         'pets-rescue-run' => array( 'name' => 'Rescue Run (Pet Game maze)', 'max' => 5000000 ),
         'pets-quiz'       => array( 'name' => 'Pet facts quiz', 'max' => 100000 ),
         'pets-whoswho'    => array( 'name' => 'Who\'s who (rescue flash cards)', 'max' => 1000000 ),
+        // The plant games (arcade/plants/). Their boards are split by plant deck.
+        'plants-pollinator-maze'      => array( 'name' => 'Pollinator Maze', 'max' => 10000000 ),
+        'plants-right-plant'          => array( 'name' => 'Right Plant, Right Place', 'max' => 10000000 ),
+        'plants-guess-the-guests'     => array( 'name' => 'Guess the Guests', 'max' => 10000000 ),
+        'plants-study-flip'           => array( 'name' => 'Study Flip', 'max' => 10000000 ),
+        'plants-name-that-plant'      => array( 'name' => 'Name That Plant', 'max' => 10000000 ),
+        'plants-sci-name-match'       => array( 'name' => 'Sci-Name Match', 'max' => 10000000 ),
+        'plants-feature-quiz'         => array( 'name' => 'Feature Quiz', 'max' => 10000000 ),
+        'plants-what-blooms-next'     => array( 'name' => 'What Blooms Next', 'max' => 10000000 ),
+        'plants-odd-one-out'          => array( 'name' => 'Odd One Out', 'max' => 10000000 ),
+        'plants-pollinator-cards'     => array( 'name' => 'Pollinator Flash Cards', 'max' => 10000000 ),
+        'plants-name-that-pollinator' => array( 'name' => 'Name That Pollinator', 'max' => 10000000 ),
     );
     return apply_filters( 'arcade_games', $games );
+}
+/** How a score reads, where the game sent one (like "9/10 (90%)"); otherwise the number. */
+function arc_disp( $extra_json, $score ) {
+    $x = $extra_json ? json_decode( $extra_json, true ) : null;
+    return ( is_array( $x ) && isset( $x['disp'] ) && is_string( $x['disp'] ) && $x['disp'] !== '' ) ? $x['disp'] : number_format_i18n( (int) $score );
 }
 function arc_clean_board( $b ) { return substr( preg_replace( '/[^a-z0-9:_-]/', '', strtolower( (string) $b ) ), 0, 80 ); }
 function arc_low( $game ) { $g = arc_games(); return ! empty( $g[ $game ]['low'] ); }
@@ -66,8 +83,9 @@ function arc_save_score( $uid, $game, $board, $score, $extra = array() ) {
         if ( $isBest ) { $set += array( 'best' => $score, 'best_at' => $now, 'best_extra' => $extra ); }
         $wpdb->update( $t, $set, array( 'id' => $row->id ) );
         $best = $isBest ? $score : (int) $row->best;
+        if ( ! $isBest ) { $extra = $row->best_extra; }
     }
-    return array( 'best' => $best, 'newBest' => $isBest, 'rank' => arc_rank( $uid, $game, $board, $best ) );
+    return array( 'best' => $best, 'bestDisp' => arc_disp( $extra, $best ), 'newBest' => $isBest, 'rank' => arc_rank( $uid, $game, $board, $best ) );
 }
 
 /** The player's place on the board (1 is the top), counting only players shown on the boards. */
@@ -94,11 +112,11 @@ function arc_board( $game, $board, $limit = 10 ) {
     $hidden = arc_hidden_ids();
     $not = $hidden ? ' AND s.user_id NOT IN (' . implode( ',', array_map( 'intval', $hidden ) ) . ')' : '';
     $rows = $wpdb->get_results( $wpdb->prepare(
-        "SELECT s.user_id, s.best, s.best_at, u.display_name FROM $t s JOIN {$wpdb->users} u ON u.ID = s.user_id
+        "SELECT s.user_id, s.best, s.best_at, s.best_extra, u.display_name FROM $t s JOIN {$wpdb->users} u ON u.ID = s.user_id
          WHERE s.game=%s AND s.board=%s$not ORDER BY s.best $order, s.best_at ASC LIMIT %d", $game, $board, $limit ) );
     $me = get_current_user_id(); $out = array(); $i = 0;
     foreach ( $rows as $r ) {
-        $out[] = array( 'rank' => ++$i, 'name' => $r->display_name, 'score' => (int) $r->best, 'when' => mysql2date( 'Y-m-d', $r->best_at ), 'me' => (int) $r->user_id === $me );
+        $out[] = array( 'rank' => ++$i, 'name' => $r->display_name, 'score' => (int) $r->best, 'disp' => arc_disp( $r->best_extra, $r->best ), 'when' => mysql2date( 'Y-m-d', $r->best_at ), 'me' => (int) $r->user_id === $me );
     }
     return $out;
 }
@@ -106,10 +124,10 @@ function arc_board( $game, $board, $limit = 10 ) {
 /** Every score this player has saved. */
 function arc_my_scores( $uid ) {
     global $wpdb; $t = arc_table(); $games = arc_games();
-    $rows = $wpdb->get_results( $wpdb->prepare( "SELECT game, board, best, best_at, plays, last_score, last_at FROM $t WHERE user_id=%d ORDER BY last_at DESC", $uid ) );
+    $rows = $wpdb->get_results( $wpdb->prepare( "SELECT game, board, best, best_at, best_extra, plays, last_score, last_at FROM $t WHERE user_id=%d ORDER BY last_at DESC", $uid ) );
     return array_map( function ( $r ) use ( $games ) {
         return array( 'game' => $r->game, 'gameName' => isset( $games[ $r->game ] ) ? $games[ $r->game ]['name'] : $r->game, 'board' => $r->board,
-            'best' => (int) $r->best, 'bestAt' => mysql2date( 'c', $r->best_at, false ), 'plays' => (int) $r->plays,
+            'best' => (int) $r->best, 'bestDisp' => arc_disp( $r->best_extra, $r->best ), 'bestAt' => mysql2date( 'c', $r->best_at, false ), 'plays' => (int) $r->plays,
             'last' => (int) $r->last_score, 'lastAt' => mysql2date( 'c', $r->last_at, false ) );
     }, $rows );
 }

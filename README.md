@@ -159,6 +159,17 @@ Settings and saved portraits stay in the browser on each device. Scores do too, 
 with a free arcade account also gets their scores saved to their account and their best ones on the arcade
 high-score boards.
 
+## The plant games (arcade/plants/)
+
+`plants/index.html` is the FlannelBush Native Plant Arcade (Study Flip, the quizzes, Sci-Name Match, What Blooms Next and the
+pollinator games), and `plants/pollinator-maze/` is Pollinator Maze, copied from the flannelbush-arcade repo. The hub's
+plant cabinets open them here (`plants/#play=<game>`). arcade.flannelbushgardens.com keeps its own copy, which can change
+on its own.
+
+What's different here: each game's end screen also saves to the player's arcade account and shows the arcade-wide board
+(by plant deck), beside the game's own on-device board. The hooks are the short "VOLTA'S ARCADE" scripts at the end of each
+page, plus one line in `fbqShowScore`. The pages have no Google Analytics, and their images are local.
+
 ## Arcade accounts (arcade.voltarae.com)
 
 arcade.voltarae.com runs WordPress beside the games, the same way the Starmatic accounts work on voltarae.com:

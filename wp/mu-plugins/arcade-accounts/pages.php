@@ -223,7 +223,7 @@ function arc_page_account() {
     $rows = '';
     foreach ( $scores as $s ) {
         $rows .= '<tr><td>' . esc_html( $s['gameName'] ) . ( $s['board'] ? '<br><span class="hint">' . esc_html( str_replace( array( ':', '-' ), array( ' · ', ' ' ), $s['board'] ) ) . '</span>' : '' ) . '</td>'
-              . '<td class="n">' . esc_html( number_format_i18n( $s['best'] ) ) . '</td><td class="n">' . intval( $s['plays'] ) . '</td></tr>';
+              . '<td class="n">' . esc_html( $s['bestDisp'] ) . '</td><td class="n">' . intval( $s['plays'] ) . '</td></tr>';
     }
     $scoreHtml = $rows ? '<table><caption class="hint" style="text-align:left">Your best score in each game</caption><thead><tr><th scope="col">Game</th><th scope="col" class="n">Best</th><th scope="col" class="n">Games played</th></tr></thead><tbody>' . $rows . '</tbody></table>'
         : '<p>No saved scores yet. <a href="' . esc_url( arc_home() ) . '">Pick a game</a> and play while you\'re logged in.</p>';
