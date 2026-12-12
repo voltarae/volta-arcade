@@ -1,6 +1,7 @@
 /* Volta's Arcade: arcade accounts in every game.
  *
- * Shows a small account bar (log in / sign up, or "Playing as …"), saves finished games to the player's account
+ * Shows a small account bar (log in / sign up, or "Playing as …"; on a page with data-arcade-player="compact",
+ * two small buttons where Sign up opens a note on what an account is for), saves finished games to the player's account
  * and shows the arcade high-score boards. It talks to the arcade's WordPress (wp/mu-plugins/arcade-accounts).
  * Where there's no WordPress (GitHub Pages, a copy on your own computer, the rescue plugin) it does nothing at all,
  * and the games keep their scores on the device as before.
@@ -74,8 +75,40 @@
     return j;
   }
 
+  /* The quiet version, for a page that asks for it with data-arcade-player="compact" (the arcade's front page):
+     small Log in and Sign up buttons, and Sign up opens a short note on what an account is for. */
+  function mini(s, slot) {
+    let kids;
+    if (s.in) {
+      kids = [el('span', { class: 'ap-who ap-note' }, ['Playing as ', el('strong', { text: s.name })]),
+        el('a', { class: 'ap-btn', href: s.links.account, text: 'Your account' }),
+        el('a', { class: 'ap-btn', href: s.links.logout, text: 'Log out' })];
+    } else {
+      kids = [el('a', { class: 'ap-btn', href: s.links.login, text: 'Log in' })];
+      if (s.links.join) {
+        const id = 'ap-join-' + Math.random().toString(36).slice(2, 8);
+        const btn = el('button', { type: 'button', class: 'ap-btn', 'aria-expanded': 'false', 'aria-controls': id, text: 'Sign up' });
+        const pop = el('div', { class: 'ap-pop', id, hidden: '' }, [
+          el('p', { text: 'A free arcade account saves your scores in every game and puts your best ones on the high-score boards.' }),
+          el('p', { text: 'All it takes is a name, an email and a password. You can play every game without one.' }),
+          el('p', null, [el('a', { href: s.links.join, text: 'Make my free account' })])]);
+        const open = on => { pop.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        btn.addEventListener('click', () => open(pop.hidden));
+        pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); open(false); btn.focus(); } });
+        btn.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); open(false); } });
+        document.addEventListener('click', e => { if (!pop.hidden && !slot.contains(e.target)) open(false); });
+        kids.push(btn, pop);
+      }
+    }
+    const nav = el('nav', { class: 'ap-mini', 'aria-label': 'Arcade account' }, kids);
+    slot.replaceChildren(nav);
+    return nav;
+  }
+
   function bar(s) {
     css();
+    const slot = document.querySelector('[data-arcade-player]');
+    if (slot && slot.getAttribute('data-arcade-player') === 'compact') return mini(s, slot);
     const kids = s.in
       ? [el('span', { class: 'ap-note' }, ['Playing as ', el('strong', { text: s.name })]),
          el('a', { href: s.links.account, text: 'Your account' }),
@@ -84,7 +117,6 @@
          el('a', { href: s.links.login, text: 'Log in' }),
          s.links.join ? el('a', { href: s.links.join, text: 'Sign up' }) : null];
     const nav = el('nav', { class: 'ap-bar', 'aria-label': 'Arcade account' }, kids);
-    const slot = document.querySelector('[data-arcade-player]');
     if (slot) { slot.replaceChildren(nav); return nav; }
     const first = document.body.firstElementChild;
     if (first && first.matches('a[href^="#"]')) first.after(nav); else document.body.prepend(nav);
@@ -98,8 +130,9 @@
     if (!p || !s.in || Date.now() - p.t > 30 * 60 * 1000) return;
     try {
       const r = await api('POST', 'scores', { game: p.game, board: p.board, score: p.score, extra: p.extra });
-      const note = el('p', { role: 'status', class: 'ap-note', text: 'Saved your score of ' + ((p.extra && p.extra.disp) || fmt(p.score)) + ' to your account' + (r.newBest ? ', a new best!' : '.') });
-      nav.querySelector('.ap-note').replaceWith(note);
+      const old = nav.querySelector('.ap-note');
+      const note = el('p', { role: 'status', class: old ? old.className : 'ap-note', text: 'Saved your score of ' + ((p.extra && p.extra.disp) || fmt(p.score)) + ' to your account' + (r.newBest ? ', a new best!' : '.') });
+      if (old) old.replaceWith(note); else nav.prepend(note);
     } catch (e) { /* nothing to undo */ }
   }
 

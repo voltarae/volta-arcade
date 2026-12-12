@@ -39,6 +39,32 @@ test('a visitor sees log-in and sign-up links right after the skip link', async 
   assert.match(nav.querySelector('a').href, /\/login\/\?next=.*quiz\.html/);
 });
 
+test('on the front page a visitor gets two small buttons, and Sign up opens a note on what an account is for', async () => {
+  const dom = new JSDOM('<!doctype html><html><head></head><body><a class="skip" href="#games">Skip</a><header><div class="account" data-arcade-player="compact"></div></header><main id="games"></main></body></html>',
+    { url: SITE + '/', runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window;
+  w.fetch = (u, o = {}) => guest.go(String(u), { method: o.method, headers: o.headers, body: o.body });
+  w.eval(PLAYER);
+  const nav = await until(() => w.document.querySelector('[data-arcade-player] nav.ap-mini'), 'the small account buttons');
+  assert.equal(nav.getAttribute('aria-label'), 'Arcade account');
+  assert.equal(w.document.querySelector('nav.ap-bar'), null, 'no full-width bar');
+  const login = nav.querySelector('a.ap-btn');
+  assert.equal(login.textContent, 'Log in');
+  const btn = nav.querySelector('button.ap-btn');
+  assert.equal(btn.textContent, 'Sign up');
+  assert.equal(btn.getAttribute('aria-expanded'), 'false');
+  const pop = w.document.getElementById(btn.getAttribute('aria-controls'));
+  assert.ok(pop.hidden, 'the note starts closed');
+  btn.click();
+  assert.equal(btn.getAttribute('aria-expanded'), 'true');
+  assert.ok(!pop.hidden);
+  assert.match(pop.textContent, /saves your scores/);
+  assert.match(pop.querySelector('a').href, /join/);
+  pop.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.ok(pop.hidden, 'Escape closes it');
+  assert.equal(w.document.activeElement, btn, 'and puts focus back on Sign up');
+});
+
 test('a visitor\'s end screen offers to save the score once they log in', async () => {
   const w = page(guest);
   await w.ArcadePlayer.ready;

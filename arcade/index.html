@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%AD%90</text></svg>">
 <link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hub/hub.css?v=5">
+<link rel="stylesheet" href="hub/hub.css?v=6">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -21,6 +21,14 @@
 
 <header class="top">
   <div class="top-inner">
+    <!-- A quiet strip in the corner: keyboard tips, animation, and the arcade account (filled by shared/player.js) -->
+    <div class="utility">
+      <button type="button" id="keys-toggle" class="u-btn" aria-expanded="true" aria-controls="keys-help" hidden>Keyboard tips</button>
+      <button type="button" id="motion" class="u-btn motion-btn" aria-label="Animation" aria-pressed="true">
+        <span class="motion-dot" aria-hidden="true"></span>Animation: <span id="motion-state">on</span>
+      </button>
+      <div class="account" data-arcade-player="compact"></div>
+    </div>
     <h1 class="logo"><span class="sr-only">Volta's Arcade</span>
       <svg class="wordmark" viewBox="8 0 936 210" aria-hidden="true" focusable="false">
         <g class="wm-letters">
@@ -42,13 +50,11 @@
       </svg>
     </h1>
     <p class="tagline">Every game Volta makes, under one big sky. Pick a cabinet and press Play.</p>
-    <div class="top-bar">
-      <p class="help">Move between games with <kbd>Tab</kbd> or the arrow keys, and press <kbd>Enter</kbd> to play.</p>
-      <button type="button" id="motion" class="motion-btn" aria-label="Animation" aria-pressed="true">
-        <span class="motion-dot" aria-hidden="true"></span>Animation: <span id="motion-state">on</span>
-      </button>
+    <div class="keys-help" id="keys-help" role="region" aria-labelledby="keys-title">
+      <p><strong id="keys-title">Keyboard tips:</strong> move between games with <kbd>Tab</kbd> or the arrow keys, and press <kbd>Enter</kbd> to play.</p>
+      <button type="button" id="keys-close" class="keys-close" hidden>
+        <span aria-hidden="true">✕</span><span class="sr-only">Close keyboard tips</span></button>
     </div>
-    <div class="account" data-arcade-player></div>
   </div>
 </header>
 
@@ -72,11 +78,11 @@
 </footer>
 
 <div id="live" class="sr-only" aria-live="polite"></div>
-<script src="shared/player.js"></script>
-<script src="hub/sprites.js?v=2"></script>
-<script src="hub/art.js?v=2"></script>
+<script src="shared/player.js?v=2"></script>
+<script src="hub/sprites.js?v=3"></script>
+<script src="hub/art.js?v=3"></script>
 <script src="hub/town.js?v=1"></script>
 <script src="hub/games.js?v=2"></script>
-<script src="hub/hub.js?v=5"></script>
+<script src="hub/hub.js?v=6"></script>
 </body>
 </html>

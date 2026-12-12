@@ -485,6 +485,22 @@
       if (store(MOTION_KEY) === null) { motion = !reduce.matches; applyMotion(false); }
     });
   }
+  // Keyboard tips: closable, remembered on this device, and brought back with the corner button.
+  const KEYS_KEY = 'volta-arcade-keys';
+  const tips = $('keys-help'), tipsBtn = $('keys-toggle'), tipsClose = $('keys-close');
+  function showTips(open, focus) {
+    tips.hidden = !open;
+    tipsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    store(KEYS_KEY, open ? 'open' : 'closed');
+    if (focus) (open ? tipsClose : tipsBtn).focus();
+  }
+  tipsBtn.hidden = false;
+  tipsClose.hidden = false;
+  if (store(KEYS_KEY) === 'closed') { tips.hidden = true; tipsBtn.setAttribute('aria-expanded', 'false'); }
+  tipsBtn.addEventListener('click', () => showTips(tips.hidden, true));
+  tipsClose.addEventListener('click', () => showTips(false, true));
+  tips.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); showTips(false, true); } });
+
   document.addEventListener('keydown', joystick);
   document.addEventListener('visibilitychange', loop.wake);
   let rt = 0;
