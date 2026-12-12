@@ -3,7 +3,7 @@
    Animation button (remembered on this device). With animation off, everything is drawn once and stays still. */
 (function () {
   'use strict';
-  const D = window.VA_DATA, SP = window.VA_SPRITES;
+  const D = window.VA_DATA, SP = window.VA_SPRITES, ART = window.VA_ART;
   const $ = id => document.getElementById(id);
 
   function store(key, val) {
@@ -34,7 +34,7 @@
     const t = g.theme;
     const style = '--c-body:' + t.body + ';--c-trim:' + t.trim + ';--c-ink:' + t.ink + ';--c-marquee:' + t.marquee +
       ';--c-marquee-ink:' + t.marqueeInk + ';--c-screen1:' + t.screen1 + ';--c-screen2:' + t.screen2 +
-      ';--c-btn:' + t.btn + ';--c-btn-ink:' + t.btnInk;
+      ';--c-btn:' + t.btn + ';--c-btn-ink:' + t.btnInk + (ART ? ';' + ART.fontStyle(g.id) : '');
     const tid = 'cab-' + g.id;
     let picker = '';
     let href = g.href;
@@ -65,10 +65,10 @@
       '</div>' +
       '<div class="cab-bezel" aria-hidden="true">' +
         '<div class="cab-screen">' +
+          '<canvas class="poster" width="96" height="72" data-poster="' + esc(g.id) + '"></canvas>' +
           '<span class="scr-title">' + esc(g.title) + '</span>' +
-          SP.svg(g.sprite) +
-          '<span class="scr-tag">' + esc(g.tag) + '</span>' +
-          '<span class="start">Press start</span>' +
+          '<span class="scr-foot"><span class="scr-tag">' + esc(g.tag) + '</span>' +
+          '<span class="start">Press start</span></span>' +
         '</div>' +
       '</div>' +
       '<div class="cab-deck" aria-hidden="true"><div class="cab-board">' +
@@ -109,8 +109,11 @@
         store(RESCUE_KEY, r.id);
       });
     }
-    const star = document.querySelector('.logo-star');
-    if (star) star.innerHTML = SP.svg('star');
+    // Each screen shows its game's poster, painted in pixels by art.js.
+    if (ART) document.querySelectorAll('canvas.poster').forEach(c => {
+      const g = D.GAMES.find(x => x.id === c.dataset.poster);
+      if (g) ART.paint(c, g.id, g.theme);
+    });
   }
 
   /* Arrow keys move between the Play buttons like a joystick:
@@ -170,7 +173,7 @@
   const sky = (function () {
     const cv = $('sky'), ctx = cv.getContext('2d');
     const S = 3;
-    let W = 0, H = 0, stars = [], clouds = [], bolt = null, nextBolt = 0;
+    let W = 0, H = 0, stars = [], clouds = [], flashes = [], nextBolt = 0, band = null;
 
     function cloudArt(w, rnd) {
       // a flat-bottomed body with round puffs on top, shaded from the top down
@@ -211,12 +214,36 @@
       return {
         w, h,
         plain: paint('#7a6cc4', '#4f418f', '#352a6b'),
+        glow: paint('#b4a8ec', '#7c6cc4', '#5a4ca0'),
         lit: paint('#e8e2ff', '#a99be6', '#7c6cc4')
       };
     }
 
+    // The sky painted in bands like a console game, dithered where one band meets the next.
+    const BANDS = ['#0c0826', '#140e3a', '#191248', '#22175a', '#2d1d66', '#3c2372', '#4d2a7c', '#632f82', '#7a3a86', '#984782', '#b8557e', '#d06c76', '#e7836f'];
+    const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    function paintBands() {
+      band = document.createElement('canvas');
+      band.width = W; band.height = H;
+      const g = band.getContext('2d');
+      const img = g.createImageData(W, H), d = img.data;
+      const rgb = BANDS.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+      const n = BANDS.length - 1;
+      for (let y = 0; y < H; y++) {
+        const f = (y / Math.max(1, H - 1)) * n, i = Math.min(n - 1, Math.floor(f)), part = f - i;
+        // only the last third of each band is dithered into the next, so the bands stay clear
+        const mix = Math.max(0, (part - .66) * 3);
+        for (let x = 0; x < W; x++) {
+          const c = rgb[mix * 16 > BAYER[y & 3][x & 3] + .5 ? i + 1 : i], o = (y * W + x) * 4;
+          d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }
+
     function build() {
       const rnd = rng(1989);
+      paintBands();
       stars = [];
       const n = Math.round(W * H / 140);
       for (let i = 0; i < n; i++) {
@@ -238,21 +265,31 @@
       }
     }
 
+    // A jagged bolt from the bottom of a cloud, with one or two forks.
     function makeBolt(c, rnd) {
       const pts = [];
-      let x = Math.round(c.x + c.art.w * (0.3 + rnd() * 0.4)), y = Math.round(c.y + c.art.h - 2);
+      let x = Math.round(c.x + c.art.w * (0.25 + rnd() * 0.5)), y = Math.round(c.y + c.art.h - 2);
       pts.push([x, y]);
-      const len = 22 + rnd() * 30;
+      const len = 30 + rnd() * 40;
+      let lean = rnd() < 0.5 ? -1 : 1;
       while (y < c.y + c.art.h + len) {
-        x += Math.round(rnd() * 6 - 3);
-        y += 3 + Math.round(rnd() * 3);
+        if (rnd() < 0.3) lean = -lean;
+        x += lean * (1 + Math.round(rnd() * 4));
+        y += 3 + Math.round(rnd() * 4);
         pts.push([x, y]);
       }
-      const k = 1 + Math.floor(rnd() * (pts.length - 2));
-      const branch = [pts[k]];
-      let bx = pts[k][0], by = pts[k][1];
-      for (let i = 0; i < 3; i++) { bx += rnd() < 0.5 ? -3 : 3; by += 3; branch.push([bx, by]); }
-      return { cloud: c, pts, branch };
+      const forks = [];
+      const nf = 1 + (rnd() < 0.55 ? 1 : 0);
+      for (let f = 0; f < nf; f++) {
+        const k = 1 + Math.floor(rnd() * (pts.length - 2));
+        const fork = [pts[k]];
+        let bx = pts[k][0], by = pts[k][1];
+        const dir = rnd() < 0.5 ? -1 : 1;
+        const steps = 2 + Math.floor(rnd() * 4);
+        for (let i = 0; i < steps; i++) { bx += dir * (2 + Math.round(rnd() * 3)); by += 2 + Math.round(rnd() * 3); fork.push([bx, by]); }
+        forks.push(fork);
+      }
+      return { cloud: c, pts, forks };
     }
 
     function line(a, b, col) {
@@ -269,14 +306,15 @@
       }
     }
     function drawBolt(b) {
-      const glow = (pts) => { for (let i = 1; i < pts.length; i++) { line([pts[i - 1][0] - 1, pts[i - 1][1]], [pts[i][0] - 1, pts[i][1]], 'rgba(245,200,66,.55)'); line([pts[i - 1][0] + 1, pts[i - 1][1]], [pts[i][0] + 1, pts[i][1]], 'rgba(245,200,66,.55)'); } };
-      glow(b.pts); glow(b.branch);
-      for (let i = 1; i < b.pts.length; i++) line(b.pts[i - 1], b.pts[i], '#fff6b0');
-      for (let i = 1; i < b.branch.length; i++) line(b.branch[i - 1], b.branch[i], '#fff6b0');
+      const glow = (pts) => { for (let i = 1; i < pts.length; i++) { line([pts[i - 1][0] - 1, pts[i - 1][1]], [pts[i][0] - 1, pts[i][1]], 'rgba(242,194,48,.55)'); line([pts[i - 1][0] + 1, pts[i - 1][1]], [pts[i][0] + 1, pts[i][1]], 'rgba(242,194,48,.55)'); } };
+      glow(b.pts); b.forks.forEach(glow);
+      for (let i = 1; i < b.pts.length; i++) line(b.pts[i - 1], b.pts[i], '#fffbe0');
+      for (const f of b.forks) for (let i = 1; i < f.length; i++) line(f[i - 1], f[i], '#fff1a0');
     }
 
     function draw(now, still) {
       ctx.clearRect(0, 0, W, H);
+      if (band) ctx.drawImage(band, 0, 0);
       const ts = now / 1000;
       for (const s of stars) {
         const a = still ? 0.55 + 0.4 * Math.sin(s.ph) : 0.55 + 0.45 * Math.sin(ts * s.sp + s.ph);
@@ -288,18 +326,43 @@
         } else ctx.fillRect(s.x, s.y, 1, 1);
       }
       ctx.globalAlpha = 1;
-      let on = false;
-      if (bolt) {
-        const dt = now - bolt.t;
-        // Two short flickers inside half a second, then dark: a small bolt, never a full-screen flash.
-        on = still || dt < 110 || (dt > 210 && dt < 330);
-        if (!still && dt > 420) bolt = null;
+      // Lightning is kept small and calm: each flash lights one cloud and its bolt, never the screen,
+      // and no more than three flashes fall inside any second.
+      const litCloud = new Map();
+      const showing = [];
+      for (const f of flashes) {
+        const dt = now - f.t;
+        const on = still || f.flicks.some(([a, b]) => dt >= a && dt < b);
+        if (!on) continue;
+        litCloud.set(f.cloud, f.bolt ? 'lit' : 'glow');
+        if (f.bolt) showing.push(f.bolt);
       }
+      if (!still) flashes = flashes.filter(f => now - f.t < f.flicks[f.flicks.length - 1][1]);
       for (const c of clouds) {
-        const lit = on && bolt && bolt.cloud === c;
-        ctx.drawImage(lit ? c.art.lit : c.art.plain, Math.round(c.x), c.y);
+        const how = litCloud.get(c);
+        ctx.drawImage(how === 'lit' ? c.art.lit : how === 'glow' ? c.art.glow : c.art.plain, Math.round(c.x), c.y);
       }
-      if (on && bolt) drawBolt(bolt);
+      showing.forEach(drawBolt);
+    }
+
+    // What the sky does next: a bolt with two flickers, a pair of bolts from two clouds, or a cloud
+    // glowing softly from inside. A new one starts every 2.5 to 5 seconds.
+    function storm(now) {
+      const seen = clouds.filter(c => c.x > 0 && c.x + c.art.w < W);
+      if (!seen.length) return;
+      const pick = () => seen[Math.floor(rnd() * seen.length)];
+      const r = rnd();
+      if (r < 0.25) {
+        flashes.push({ cloud: pick(), t: now, flicks: [[0, 160]] });
+      } else {
+        const c = pick();
+        flashes.push({ cloud: c, bolt: makeBolt(c, rnd), t: now, flicks: [[0, 110], [210, 330]] });
+        const others = seen.filter(o => o !== c);
+        if (r > 0.75 && others.length) {
+          const o = others[Math.floor(rnd() * others.length)];
+          flashes.push({ cloud: o, bolt: makeBolt(o, rnd), t: now + 520, flicks: [[0, 120]] });
+        }
+      }
     }
 
     let rnd = rng(42);
@@ -309,18 +372,17 @@
         H = Math.ceil(window.innerHeight / S);
         cv.width = W; cv.height = H;
         build();
-        bolt = null;
+        flashes = [];
       },
       tick(now) {
         for (const c of clouds) {
           c.x += c.sp;
           if (c.x > W + 4) c.x = -c.art.w - 4;
         }
-        if (!nextBolt) nextBolt = now + 3000;
-        if (!bolt && now > nextBolt) {
-          const upper = clouds.filter(c => c.x > 0 && c.x + c.art.w < W);
-          if (upper.length) bolt = Object.assign(makeBolt(upper[Math.floor(rnd() * upper.length)], rnd), { t: now });
-          nextBolt = now + 7000 + rnd() * 8000;
+        if (!nextBolt) nextBolt = now + 1500;
+        if (now > nextBolt) {
+          storm(now);
+          nextBolt = now + 2500 + rnd() * 2500;
         }
         draw(now, false);
       },
@@ -328,212 +390,48 @@
         // One calm frame: twinkle frozen, and a single lightning bolt held still under a cloud.
         rnd = rng(42);
         const c = clouds[Math.min(1, clouds.length - 1)];
-        bolt = c ? Object.assign(makeBolt(c, rnd), { t: 0 }) : null;
+        flashes = c ? [{ cloud: c, bolt: makeBolt(c, rnd), t: 0, flicks: [[0, 1]] }] : [];
         draw(0, true);
-        bolt = null;
+        flashes = [];
       }
     };
   })();
 
-  /* ---------------- The little mountain town ---------------- */
+  /* ---------------- The little mountain town (drawn by town.js) ---------------- */
   const town = (function () {
     const cv = $('town'), ctx = cv.getContext('2d');
-    const H = 124;
-    let W = 0, bg = null, walkers = [];
-    const PATH_TOP = 98, PATH_BOT = 114;
-
-    function px(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
-
-    function ridge(rnd, base, amp, slope) {
-      // a row of peaks: each column is as high as the tallest peak that reaches it, plus a little roughness
-      const peaks = [];
-      for (let x = -40; x < W + 40; x += 22 + Math.floor(rnd() * 40)) peaks.push({ x, h: amp * (0.45 + rnd() * 0.55), s: slope * (0.7 + rnd() * 0.6) });
-      const out = [];
-      let wob = 0;
-      for (let x = 0; x <= W; x++) {
-        let top = 0;
-        for (const p of peaks) top = Math.max(top, p.h - Math.abs(x - p.x) * p.s);
-        wob = Math.max(-2, Math.min(2, wob + (rnd() < 0.5 ? -1 : 1) * (rnd() < 0.35 ? 1 : 0)));
-        out.push(Math.round(base - top + wob));
-      }
-      return out;
-    }
-
-    function pine(g, x, base, h, dark, light) {
-      px(g, x, base - 2, 1, 3, '#3a2414');
-      for (let r = 0; r < h; r++) {
-        const tier = r % 4;
-        const half = Math.floor(r * 0.42) - (tier === 0 && r > 3 ? 1 : 0);
-        const y = base - 2 - h + r;
-        px(g, x - half, y, half * 2 + 1, 1, dark);
-        if (half > 0) px(g, x - half, y, 1, 1, light);
-      }
-    }
-
-    function cabin(g, x, base, w, h, rnd) {
-      // chimney
-      px(g, x + w - 5, base - h - 7, 3, 6, '#5d566e');
-      // walls with log lines
-      px(g, x, base - h, w, h, '#7a4a2a');
-      for (let y = base - h + 1; y < base; y += 2) px(g, x, y, w, 1, '#5e3620');
-      // roof: stepped, red with snow on top
-      const ov = 2;
-      for (let r = 0; r < 6; r++) {
-        const inset = 5 - r;
-        px(g, x - ov + inset, base - h - 6 + r, w + ov * 2 - inset * 2, 1, r < 2 ? '#e4e6f7' : '#8a3a3a');
-      }
-      // lit window with a glow, and a door
-      const wx = x + 3, wy = base - h + 3;
-      g.fillStyle = 'rgba(255,211,90,.22)'; g.fillRect(wx - 2, wy - 2, 7, 7);
-      px(g, wx, wy, 3, 3, '#ffd35a'); px(g, wx + 1, wy, 1, 3, '#c98a2a');
-      px(g, x + w - 6, base - 6, 3, 6, '#3a2214');
-      if (w > 17) {
-        const w2 = x + w - 11;
-        g.fillStyle = 'rgba(255,211,90,.22)'; g.fillRect(w2 - 2, wy - 2, 7, 7);
-        px(g, w2, wy, 3, 3, rnd() < 0.7 ? '#ffd35a' : '#2b2440');
-      }
-    }
-
-    function lamp(g, x, base) {
-      g.fillStyle = 'rgba(255,233,160,.18)'; g.fillRect(x - 4, base - 16, 9, 9);
-      g.fillStyle = 'rgba(255,233,160,.3)'; g.fillRect(x - 2, base - 14, 5, 5);
-      px(g, x, base - 11, 1, 11, '#2b2440');
-      px(g, x - 1, base - 13, 3, 2, '#ffe9a0');
-    }
-
-    function buildStatic() {
-      bg = document.createElement('canvas');
-      bg.width = W; bg.height = H;
-      const g = bg.getContext('2d');
-      const rnd = rng(1989);
-      // far mountains with snow
-      const far = ridge(rnd, 66, 56, 0.9);
-      for (let x = 0; x < W; x++) {
-        px(g, x, far[x], 1, H - far[x], '#3b2f74');
-        px(g, x, far[x], 1, 1, '#5a4c9a');
-        if (far[x] < 30) px(g, x, far[x], 1, Math.min(5, 31 - far[x]), '#d9dcf5');
-      }
-      // middle ridge with pines along it
-      const mid = ridge(rnd, 78, 28, 0.7);
-      for (let x = 0; x < W; x++) px(g, x, mid[x], 1, H - mid[x], '#2a2358');
-      for (let x = 2; x < W; x += 3 + Math.floor(rnd() * 4)) pine(g, x, mid[x] + 3, 6 + Math.floor(rnd() * 5), '#1f3a4a', '#2c5468');
-      // near hills: the forest the town sits in
-      const near = ridge(rnd, 88, 10, 0.35);
-      for (let x = 0; x < W; x++) px(g, x, near[x], 1, H - near[x], '#173528');
-      for (let x = 1; x < W; x += 4 + Math.floor(rnd() * 5)) pine(g, x, near[x] + 4, 9 + Math.floor(rnd() * 8), '#14402e', '#2a6b4c');
-      // ground under the town
-      px(g, 0, 90, W, H - 90, '#1d3b2a');
-      // cabins and lamps
-      let x = 4 + Math.floor(rnd() * 12);
-      while (x < W - 20) {
-        if (rnd() < 0.62) {
-          const w = 15 + Math.floor(rnd() * 8);
-          cabin(g, x, 92, w, 9 + Math.floor(rnd() * 4), rnd);
-          x += w + 8 + Math.floor(rnd() * 20);
-        } else {
-          pine(g, x + 4, 94, 14 + Math.floor(rnd() * 8), '#14402e', '#2a6b4c');
-          x += 10 + Math.floor(rnd() * 8);
-        }
-        if (rnd() < 0.35) { lamp(g, x - 4, 96); }
-      }
-      // the path
-      px(g, 0, PATH_TOP, W, PATH_BOT - PATH_TOP, '#c9a46a');
-      px(g, 0, PATH_TOP, W, 1, '#9c7844');
-      px(g, 0, PATH_BOT - 1, W, 1, '#9c7844');
-      for (let i = 0; i < W / 3; i++) px(g, Math.floor(rnd() * W), PATH_TOP + 2 + Math.floor(rnd() * (PATH_BOT - PATH_TOP - 4)), 1, 1, rnd() < 0.5 ? '#e0c28e' : '#a98552');
-      // grass below
-      px(g, 0, PATH_BOT, W, H - PATH_BOT, '#173222');
-      for (let i = 0; i < W / 2; i++) px(g, Math.floor(rnd() * W), PATH_BOT + 1 + Math.floor(rnd() * (H - PATH_BOT - 1)), 1, 1, '#24593a');
-      // native plants along both edges of the path
-      const kinds = Object.keys(SP.plants);
-      for (let px0 = 2 + Math.floor(rnd() * 6); px0 < W - 9; px0 += 8 + Math.floor(rnd() * 16)) {
-        const p = SP.plants[kinds[Math.floor(rnd() * kinds.length)]];
-        SP.draw(g, p.rows, p.pal, px0, PATH_TOP - p.rows.length + 1, rnd() < 0.5);
-      }
-      for (let px0 = 5 + Math.floor(rnd() * 10); px0 < W - 9; px0 += 14 + Math.floor(rnd() * 22)) {
-        const p = SP.plants[kinds[Math.floor(rnd() * kinds.length)]];
-        SP.draw(g, p.rows, p.pal, px0, H - p.rows.length, rnd() < 0.5);
-      }
-    }
-
-    const SKIN = ['#f1c7a0', '#d9a273', '#a8693f', '#6b4026'];
-    const HAIR = ['#2b1b10', '#7a4a2a', '#d8b04a', '#1a1a1a', '#b8b8c8', '#c2412d', '#9a6ad6'];
-    const TOPS = ['#d8402e', '#4a7fd4', '#9a6ad6', '#3f8f4a', '#f08a24', '#139a93', '#f08cae'];
-    const PANTS = ['#2b3f7a', '#3a3a48', '#5a3420', '#24593a'];
-    const DOGS = ['#f2b134', '#a86b3c', '#e9e2d2', '#55505e'];
-    const CATS = ['#e08a3c', '#8a8a99', '#f6efd9', '#55505e'];
-
-    function makeWalkers() {
-      const rnd = rng(2026);
-      const n = Math.max(2, Math.min(7, Math.round(W / 105)));
-      walkers = [];
-      for (let i = 0; i < n; i++) {
-        const dir = i % 2 === 0 ? 1 : -1;
-        const pet = rnd() < 0.62 ? 'dog' : 'cat';
-        walkers.push({
-          x: (i + 0.3 + rnd() * 0.4) * (W / n),
-          dir,
-          feet: dir === 1 ? PATH_TOP + 8 : PATH_BOT - 2,
-          speed: 0.22 + rnd() * 0.16,
-          step: Math.floor(rnd() * 2),
-          tick: Math.floor(rnd() * 10),
-          pal: Object.assign({}, SP.PAL, {
-            s: SKIN[Math.floor(rnd() * SKIN.length)], h: HAIR[Math.floor(rnd() * HAIR.length)],
-            a: TOPS[Math.floor(rnd() * TOPS.length)], j: PANTS[Math.floor(rnd() * PANTS.length)]
-          }),
-          pet,
-          petPal: { k: '#14101c', e: '#14101c', c: (pet === 'dog' ? DOGS : CATS)[Math.floor(rnd() * 4)] }
-        });
-      }
-    }
-
-    function drawWalker(w) {
-      const person = SP.walker[w.step];
-      const petRows = (w.pet === 'dog' ? SP.dogSide : SP.catSide)[w.step];
-      const flip = w.dir === -1;
-      const px0 = Math.round(w.x), py = w.feet - person.length + 1;
-      const pw = petRows[0].length;
-      const petX = flip ? px0 - 6 - pw : px0 + 7 + 6;
-      const petY = w.feet - petRows.length + 1;
-      // leash from the hand to the pet's collar
-      const hand = flip ? [px0 + 1, py + 6] : [px0 + 5, py + 6];
-      const collar = flip ? [petX + 3, petY + 3] : [petX + pw - 4, petY + 3];
-      ctx.fillStyle = '#3a2214';
-      const steps = Math.abs(collar[0] - hand[0]);
-      for (let i = 0; i <= steps; i++) {
-        const tt = steps ? i / steps : 0;
-        const sag = Math.round(Math.sin(tt * Math.PI) * 2);
-        ctx.fillRect(Math.round(hand[0] + (collar[0] - hand[0]) * tt), Math.round(hand[1] + (collar[1] - hand[1]) * tt) + sag, 1, 1);
-      }
-      SP.draw(ctx, person, w.pal, px0, py, flip);
-      SP.draw(ctx, petRows, w.petPal, petX, petY, flip);
-    }
+    const T = window.VA_TOWN, H = T.H;
+    let W = 0, bg = null, walkers = [], cats = [], t = 0, isStill = false;
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(bg, 0, 0);
+      T.drawCats(ctx, cats, t, isStill);
       // the walkers further up the path first, so nearer ones stand in front
-      walkers.slice().sort((a, b) => a.feet - b.feet).forEach(drawWalker);
+      walkers.slice().sort((a, b) => a.feet - b.feet).forEach(w => T.drawWalker(ctx, w));
     }
 
     return {
       resize() {
         const S = window.innerWidth < 640 ? 2 : 3;
-        W = Math.max(120, Math.ceil(cv.parentElement.clientWidth / S));
+        W = Math.max(160, Math.ceil(cv.parentElement.clientWidth / S));
         cv.width = W; cv.height = H;
-        buildStatic();
-        makeWalkers();
+        const built = T.build(W, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, SP.plants);
+        bg = built.bg; cats = built.cats;
+        walkers = T.makeWalkers(W);
       },
       tick() {
+        isStill = false; t++;
         for (const w of walkers) {
           w.x += w.speed * w.dir;
-          if (++w.tick >= 10) { w.tick = 0; w.step = 1 - w.step; }
-          if (w.dir === 1 && w.x > W + 24) w.x = -34;
-          if (w.dir === -1 && w.x < -34) w.x = W + 24;
+          if (++w.tick >= 8) { w.tick = 0; w.step = 1 - w.step; }
+          if (w.dir === 1 && w.x > W + 30) w.x = -40;
+          if (w.dir === -1 && w.x < -40) w.x = W + 30;
         }
         draw();
       },
       still() {
+        isStill = true;
         walkers.forEach(w => { w.step = 0; });
         draw();
       }

@@ -122,7 +122,7 @@ Pick the rescue with `?rescue=` and its folder name, for example `index.html?res
 arcade/                 arcade.voltarae.com (everything here but tests/ folders is uploaded)
   index.html            Volta's Arcade, the front page: a cabinet for every game
   hub/                  its sprites, games list, script and look (see hub/README.md)
-  fonts/                Press Start 2P (SIL Open Font License)
+  fonts/                the title, heading and cabinet fonts, each with its SIL Open Font License
   shared/player.js      arcade accounts in every game: the account bar, saved scores, the high-score boards
   rescues.html  maze.html  quiz.html  builder.html  setup.html
                         forward old links to the same page in pets/
@@ -212,4 +212,4 @@ Copyright © 2026 Volta Rae.
 
 Rescue Arcade is free and open source under the **GNU Affero General Public License, version 3 or later** ([LICENSE](LICENSE)), the same license as Starmatic. Any rescue may use it, study it, change it and share it. If you share a changed version, or run one for other people (on a website included), you must give them its full source code under the same license, so nobody can turn it into a closed, paid copy.
 
-Each rescue's name, logo, photos and animal stories belong to that rescue and are not part of the license, and a changed version shouldn't be presented as Volta Rae's ([NOTICE.md](NOTICE.md)). The Press Start 2P font keeps its own license, the SIL Open Font License 1.1.
+Each rescue's name, logo, photos and animal stories belong to that rescue and are not part of the license, and a changed version shouldn't be presented as Volta Rae's ([NOTICE.md](NOTICE.md)). The fonts in `arcade/fonts/` keep their own license, the SIL Open Font License 1.1 (see NOTICE.md).

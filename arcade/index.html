@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#120d33">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%AD%90</text></svg>">
 <link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hub/hub.css?v=3">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hub/hub.css?v=4">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -20,7 +21,26 @@
 
 <header class="top">
   <div class="top-inner">
-    <h1 class="logo"><span class="logo-star" aria-hidden="true"></span><span class="logo-words">Volta's Arcade</span></h1>
+    <h1 class="logo"><span class="sr-only">Volta's Arcade</span>
+      <svg class="wordmark" viewBox="8 0 936 210" aria-hidden="true" focusable="false">
+        <g class="wm-letters">
+          <path pathLength="1" d="M17.5 41 L27.5 41 L56 136 L47 136 Z"/><path pathLength="1" d="M76 41 L47 136"/>
+          <rect pathLength="1" x="84" y="40.5" width="62" height="95.5" rx="31"/>
+          <path pathLength="1" d="M161 41 L161 136 L221.5 136"/>
+          <path pathLength="1" d="M216 41 L274 41 M245 41 L245 136"/>
+          <path pathLength="1" d="M270 136 L299 41 L328.5 136 M281 98.5 L317 98.5"/>
+          <path pathLength="1" d="M341 41 L336 60"/>
+          <path pathLength="1" d="M392 55 C390 45 380 41 368 41 C354 41 346 49 346 63 C346 78 360 84 370 88 C384 93 393 101 393 114 C393 128 383 136 368 136 C354 136 346 129 345 118"/>
+          <path pathLength="1" d="M505 136 L534 41 L563.5 136 M516 98.5 L552 98.5"/>
+          <path pathLength="1" d="M578.5 41 L590 41 L590 136 L578.5 136 Z"/><path pathLength="1" d="M578.5 41 L608 41 A28.5 28.5 0 0 1 608 98 L590 98"/><path pathLength="1" d="M580 42 L637 136"/>
+          <path pathLength="1" d="M709.85 56 A31 31 0 0 0 652 71.5 L652 105 A31 31 0 0 0 709.85 120.5"/>
+          <path pathLength="1" d="M729 136 L758 41 L787.5 136 M740 98.5 L776 98.5"/>
+          <path pathLength="1" d="M802 41 L826 41 A32 32 0 0 1 858 73 L858 104 A32 32 0 0 1 826 136 L802 136 Z"/>
+          <path pathLength="1" d="M932 41 L873 41 L873 136 L932 136 M873 79 L902 79"/>
+        </g>
+        <path class="wm-bolt" pathLength="1" d="M490 7.5 L427 99 L457 96 L412 202.5 L482 78.5 L453.5 80 Z"/>
+      </svg>
+    </h1>
     <p class="tagline">Every game Volta makes, under one big sky. Pick a cabinet and press Play.</p>
     <div class="top-bar">
       <p class="help">Move between games with <kbd>Tab</kbd> or the arrow keys, and press <kbd>Enter</kbd> to play.</p>
@@ -41,7 +61,7 @@
 </main>
 
 <footer class="bottom">
-  <div class="town" role="img" aria-label="A little mountain town under the night sky: cabins with lit windows among pine trees, and neighbors walking their dogs and cats along a path lined with lupine, penstemon, buckwheat, paintbrush and manzanita.">
+  <div class="town" role="img" aria-label="A little mountain town under the night sky: snowy peaks over a pine forest, log cabins with warm lit windows and cats sitting in some of them, oaks and lamp posts, and neighbors walking their dogs and cats along a path lined with lupine, penstemon, buckwheat, paintbrush and manzanita.">
     <canvas id="town"></canvas>
   </div>
   <div class="credits">
@@ -54,7 +74,9 @@
 <div id="live" class="sr-only" aria-live="polite"></div>
 <script src="shared/player.js"></script>
 <script src="hub/sprites.js?v=2"></script>
+<script src="hub/art.js?v=1"></script>
+<script src="hub/town.js?v=1"></script>
 <script src="hub/games.js?v=2"></script>
-<script src="hub/hub.js?v=3"></script>
+<script src="hub/hub.js?v=4"></script>
 </body>
 </html>

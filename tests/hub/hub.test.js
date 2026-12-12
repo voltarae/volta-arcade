@@ -141,3 +141,92 @@ test('each cabinet is built like a real one, and only its words are read out', (
   assert.match(css, /perspective:/, 'the control deck has depth');
   assert.match(css, /rotateX\(/, 'the control deck tilts toward the player');
 });
+
+/* ---------- The art pass: title, posters, fonts, town, lightning ---------- */
+const A = require(path.join(HUB, 'art.js'));
+const T = require(path.join(HUB, 'town.js'));
+
+// A stand-in canvas that records where paint lands, so the art can be checked without a browser.
+function fakeCanvas(w, h) {
+  const c = { width: w, height: h, fills: 0, outside: 0 };
+  const ctx = {
+    fillStyle: '#000',
+    fillRect(x, y, fw, fh) {
+      c.fills++;
+      if (x + fw <= 0 || y + fh <= 0 || x >= c.width || y >= c.height) c.outside++;
+    },
+    createRadialGradient() { return { addColorStop() {} }; }
+  };
+  c.getContext = () => ctx;
+  return c;
+}
+
+test('every game has its own poster and its own font, and every font is here with its licence', () => {
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  for (const g of D.GAMES) {
+    assert.ok(A.FONTS[g.id], g.id + ' has a font');
+    assert.ok(A.POSTERS[g.id], g.id + ' has a poster');
+    const c = fakeCanvas(1, 1);
+    A.paint(c, g.id, g.theme);
+    assert.strictEqual(c.width, A.W); assert.strictEqual(c.height, A.H);
+    assert.ok(c.fills > 500, g.id + "'s poster is painted (" + c.fills + ' fills)');
+    const style = A.fontStyle(g.id);
+    assert.ok(!style.includes('"'), g.id + "'s font style fits inside a style attribute");
+    const fam = A.FONTS[g.id].family;
+    assert.ok(css.includes('font-family: "' + fam + '"'), fam + ' has an @font-face rule');
+  }
+  const fonts = fs.readdirSync(path.join(SITE, 'fonts'));
+  for (const f of fonts.filter(f => f.endsWith('.woff2') && !f.startsWith('press-start'))) {
+    const name = f.replace(/-latin-.*$/, '');
+    assert.ok(fonts.includes('OFL-' + name + '.txt'), f + ' has its licence beside it');
+  }
+  const families = new Set(Object.values(A.FONTS).map(f => f.family));
+  assert.ok(families.size >= 10, 'the cabinets mix their fonts (' + families.size + ' faces)');
+});
+
+test('the title is drawn like voltarae.com and still reads as text', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  assert.match(html, /<h1 class="logo"><span class="sr-only">Volta's Arcade<\/span>/, 'the h1 still says Volta\'s Arcade');
+  assert.match(html, /<svg class="wordmark"[^>]*aria-hidden="true"/, 'the drawn title is art');
+  assert.match(html, /class="wm-bolt"/, 'the title has its lightning bolt');
+  assert.match(css, /body\.moving \.wm-letters/, 'the title only draws itself in when animation is on');
+  assert.match(css, /forced-colors[\s\S]*\.wm-bolt/, 'the title shows in high contrast mode');
+  for (const s of ['hub/art.js', 'hub/town.js']) assert.ok(html.includes('<script src="' + s), s + ' is loaded');
+  assert.ok(html.indexOf('hub/art.js') < html.indexOf('hub/hub.js') && html.indexOf('hub/town.js') < html.indexOf('hub/hub.js'), 'art and town load before hub.js');
+});
+
+test('posters are art on the screen, and cabinets have a side panel', () => {
+  const js = fs.readFileSync(path.join(HUB, 'hub.js'), 'utf8');
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  assert.match(js, /class="cab-bezel" aria-hidden="true">[\s\S]{0,80}<canvas class="poster"/, 'the poster sits inside the hidden bezel');
+  assert.match(css, /\.cab::after\s*\{[\s\S]*?skewY\(/, 'the side panel is drawn at an angle');
+});
+
+test('the town has mountains, cats in windows and neighbors with pets', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const built = T.build(400, fakeCanvas, S.plants);
+  assert.ok(built.bg.fills > 5000, 'the town is painted');
+  assert.ok(built.cats.length >= 2, 'cats sit in some windows (' + built.cats.length + ')');
+  const again = T.build(400, fakeCanvas, S.plants);
+  assert.deepStrictEqual(again.cats, built.cats, 'the town looks the same every visit');
+  const walkers = T.makeWalkers(400);
+  assert.ok(walkers.length >= 2 && walkers.every(w => ['dog', 'small', 'cat'].includes(w.pet)), 'neighbors walk dogs and cats');
+  for (const [name, rows] of [['dog', T.sprites.DOG], ['small dog', T.sprites.SMALL_DOG], ['cat', T.sprites.CAT]]) {
+    rows.forEach((r, i) => checkGrid(name + ' ' + i, r, { k: 1, c: 1, C: 1, w: 1, e: 1, n: 1, p: 1 }));
+  }
+  for (const f of [0, 1]) for (const hat of [false, true]) for (const skirt of [false, true]) {
+    checkGrid('person', T.sprites.person(f, hat, skirt), { k: 1, h: 1, H: 1, s: 1, S: 1, e: 1, a: 1, A: 1, j: 1, J: 1, b: 1, t: 1 });
+  }
+  checkGrid('window cat', T.sprites.WINDOW_CAT, { k: 1, e: 1 });
+  assert.match(html, /aria-label="[^"]*cats sitting in some of them/, 'the description mentions the cats in the windows');
+});
+
+test('lightning stays small and calm', () => {
+  const js = fs.readFileSync(path.join(HUB, 'hub.js'), 'utf8');
+  // the busiest storm: a bolt with two flickers and a second bolt with one, then at least 2.5 seconds of calm
+  assert.match(js, /flicks: \[\[0, 110\], \[210, 330\]\]/);
+  assert.match(js, /t: now \+ 520, flicks: \[\[0, 120\]\]/);
+  assert.match(js, /nextBolt = now \+ 2500 \+ rnd\(\) \* 2500/);
+  assert.ok(!/fillRect\(0, 0, W, H\)/.test(js.slice(js.indexOf('const sky'), js.indexOf('const town'))), 'no full-sky flash');
+});
