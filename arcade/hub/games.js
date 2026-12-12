@@ -39,7 +39,7 @@
       tag: 'Learning RPG',
       blurb: 'Set a goal and every skill on the way becomes a galaxy. Your classes and study hours light up its stars.',
       href: 'starmatic/', where: 'this site',
-      theme: { body: '#0b2725', trim: '#139a93', ink: '#f4f4f2', marquee: '#f5c842', marqueeInk: '#0b2725',
+      theme: { body: '#0b2725', trim: '#139a93', ink: '#f4f4f2', marquee: '#8f7bff', marqueeInk: '#0b0814',
         screen1: '#050f24', screen2: '#0b5d59', btn: '#f5c842', btnInk: '#14101c' }
     },
     {
@@ -47,7 +47,7 @@
       tag: 'Rescue Arcade',
       blurb: "Flash cards of a rescue's adoptable dogs, the Rescue Run maze, a pet facts quiz and a pixel pet portrait maker.",
       href: PET_ARCADE, where: 'this site', rescuePicker: true,
-      theme: { body: '#1d5f7a', trim: '#f2b134', ink: '#ffffff', marquee: '#f2b134', marqueeInk: '#1a1630',
+      theme: { body: '#1d5f7a', trim: '#f2b134', ink: '#ffffff', marquee: '#ff8a72', marqueeInk: '#1a1630',
         screen1: '#1a1630', screen2: '#3a2e6a', btn: '#f2b134', btnInk: '#1a1630' }
     },
     {
