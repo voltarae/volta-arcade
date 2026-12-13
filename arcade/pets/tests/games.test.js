@@ -130,7 +130,7 @@ test('Virtual Foster Pet: care actions, limits and bedtime', () => {
   st.clock += VP.MONTH; assert.equal(VP.blocked(st, 'treat', dog, 12), null, 'a new month, new treats');
   const b = st.bond; VP.act(st, 'cuddle', dog, 12); assert.ok(st.bond > b);
   const b2 = st.bond; VP.act(st, 'cuddle', dog, 12); assert.equal(st.bond, b2, 'one trusting cuddle every 2 hours');
-  st.lights = false; assert.match(VP.blocked(st, 'groom', dog, 23), /asleep/);
+  st.lights = false; assert.match(VP.blocked(st, 'groom', dog, 23), /sleeping/);
   assert.equal(VP.blocked(st, 'lights', dog, 23), null);
   assert.ok(VP.canPlay(st, dog, 23));
   st.messes = 2; VP.act(st, 'clean', dog, 12); assert.equal(st.messes, 0);
@@ -234,6 +234,7 @@ test('Virtual Foster Pet: one game on the street, at a bookmarkable page, with F
   for (const [n, t] of [['foster.html', page], ['vpet.js', js], ['vpet-core.js', fs.readFileSync(path.join(ROOT, 'shared', 'vpet-core.js'), 'utf8')]]) assert.doesNotMatch(t, emoji, n);
   // every icon the page asks for exists
   for (const m of js.matchAll(/(?:ic|lbl)\('([a-z-]+)'/g)) assert.ok(FA.has(m[1]), m[1]);
+  for (const m of js.matchAll(/icon: (?:dog \? )?'([a-z-]+)'(?: : '([a-z-]+)')?/g)) { assert.ok(FA.has(m[1]), m[1]); if (m[2]) assert.ok(FA.has(m[2]), m[2]); }
   for (const a of VP.actions(dog).concat(VP.actions(cat))) assert.ok(FA.has(a.icon), a.icon);
   for (const n of VP.NEEDS) assert.ok(FA.has(n.icon), n.icon);
   for (const id of VP.VET_ORDER) assert.ok(FA.has(VP.VET[id].icon), id);
@@ -270,12 +271,72 @@ test('the Paws & Facts stage draws for every mood', () => {
 test('there are plenty of facts, each sourced from a trusted page', () => {
   const Q = FACTS.QUESTIONS;
   assert.ok(Q.length >= 90, 'at least 90 facts');
-  const trusted = /^https:\/\/(www\.)?(aspca\.org|avma\.org|atwork\.avma\.org|vet\.cornell\.edu|cdc\.gov|fda\.gov|pbs\.org)\//;
+  const trusted = /^https:\/\/(www\.)?(aspca\.org|aspcapro\.org|avma\.org|atwork\.avma\.org|vet\.cornell\.edu|cdc\.gov|fda\.gov|pbs\.org)\//;
   const qs = new Set();
   for (const q of Q) {
     assert.match(q.source.url, trusted, q.q);
     assert.ok(!qs.has(q.q), 'no repeated question: ' + q.q); qs.add(q.q);
     assert.equal(new Set(q.choices).size, q.choices.length, q.q);
   }
-  for (const t of ['cat', 'dog', 'rescue']) assert.ok(Q.filter(q => q.topic === t).length >= 10, t);
+  for (const t of ['cat', 'dog', 'rescue']) assert.ok(Q.filter(q => q.topic === t).length >= 10, t);});
+
+
+test('Virtual Foster Pet: a keychain device with an icon menu and Select, OK and Back buttons', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'foster.html'), 'utf8');
+  const js = fs.readFileSync(path.join(ROOT, 'shared', 'vpet.js'), 'utf8');
+  assert.match(page, /class="vp-ring"/, 'a keychain ring');
+  assert.match(page, /#7438d6/, '90s purple');
+  assert.match(page, /role="toolbar" aria-label="Pet menu"/);
+  for (const id of ['vp-ka', 'vp-kb', 'vp-kc']) assert.match(page, new RegExp('id="' + id + '" aria-label="'), id + ' has a name');
+  assert.doesNotMatch(page, /id="vp-acts"|id="vp-games"|id="vp-screen"/, 'the old button rows are gone');
+  // eight menu icons, each a real button, arrow keys move between them
+  const menus = [...js.matchAll(/\{ id: '([a-z]+)', icon: '[a-z-]+', label: '[^']+', needs:/g)].map(m => m[1]);
+  assert.deepEqual(menus, ['food', 'play', 'learn', 'clean', 'sleep', 'vet', 'status', 'more']);
+  assert.match(js, /ArrowRight/); assert.match(js, /Escape/);
+  assert.match(js, /needed now/, 'needs are spoken, not only shown');
+  // every game is on a menu
+  for (const g of ['facts', 'fetch', 'toys', 'tricks', 'groom', 'puzzle', 'agility']) assert.match(js, new RegExp(g + ': \\(\\) =>'), g);
+  for (const g of ['fetch', 'toys', 'tricks', 'groom', 'puzzle', 'agility']) assert.match(js, new RegExp("game: '" + g + "'"), g + ' is in a menu');
+});
+
+test('Virtual Foster Pet: grooming, puzzle feeder and agility for dogs and cats', () => {
+  const dog = { name: 'Rex', species: 'dog' }, cat = { name: 'Mo', species: 'cat' };
+  for (const p of [dog, cat]) {
+    const tools = VP.groomTools(p).map(t => t.id);
+    const spots = VP.groomRound(p, () => 0.3);
+    assert.equal(spots.length, 5);
+    assert.ok(spots.some(s => s.zone === 'Mouth' && s.need === 'teeth'));
+    for (const s of spots) assert.ok(tools.includes(VP.GROOM_NEEDS[s.need].tool), p.species + ' has the tool for ' + s.need);
+    const course = VP.agilityCourse(p, 6, Math.random);
+    assert.equal(course.length, 6);
+    for (let i = 1; i < course.length; i++) assert.notEqual(course[i].id, course[i - 1].id, 'no obstacle twice in a row');
+    for (const o of VP.agilityFor(p)) assert.ok(FA.has(o.icon), o.icon);
+    for (const t of VP.groomTools(p)) assert.ok(FA.has(t.icon), t.icon);
+  }
+  assert.deepEqual(VP.groomStep({ need: 'mud' }, 'soap'), { ok: true, next: 'suds' }, 'mud needs shampoo, then a rinse');
+  assert.deepEqual(VP.groomStep({ need: 'suds' }, 'rinse'), { ok: true, next: null });
+  assert.equal(VP.groomStep({ need: 'tangle' }, 'tooth').want, 'brush');
+  const hid = [0, 15];
+  assert.equal(VP.sniff(4, 0, hid), 'found');
+  assert.equal(VP.sniff(4, 1, hid), 'hot');
+  assert.equal(VP.sniff(4, 5, hid), 'warm');
+  assert.equal(VP.sniff(4, 6, hid), 'cold');
+  const cells = VP.feederRound(4, 3);
+  assert.equal(new Set(cells).size, 3);
+  const st = VP.newState(dog, 0);
+  st.m.clean = 10; st.messes = 2; VP.played(st, { game: 'groom', score: 4 });
+  assert.ok(st.m.clean > 10); assert.equal(st.messes, 0);
+  const f = st.m.food; st.m.food = 20; VP.played(st, { game: 'puzzle', score: 3 }); assert.ok(st.m.food > 20); st.m.food = f;
+  const r = st.m.rest; VP.played(st, { game: 'agility', score: 5, rounds: 6 }); assert.ok(st.m.rest < r, 'agility is tiring');
+});
+
+test('the quizzes share questions: fostering in Paws & Facts, every quiz topic in Virtual Foster Pet', () => {
+  const quiz = fs.readFileSync(path.join(ROOT, 'quiz.html'), 'utf8');
+  assert.match(quiz, /\['foster',/);
+  assert.doesNotMatch(quiz, /school\.html/, 'no link to the old Foster School');
+  const foster = FACTS.QUESTIONS.filter(q => q.topic === 'foster');
+  assert.ok(foster.length >= 10);
+  const dogPool = VP.factPool(FACTS.QUESTIONS, { species: 'dog' }, null), all = dogPool.first.concat(dogPool.rest);
+  for (const t of ['rescue', 'foster', 'pets', 'dog']) assert.ok(all.some(q => q.topic === t), 'dogs get ' + t + ' facts');
+  assert.ok(!all.some(q => q.topic === 'cat'), 'but not cat facts');
 });

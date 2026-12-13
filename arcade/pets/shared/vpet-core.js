@@ -51,7 +51,7 @@
       bond: kind.shy ? 0 : 1, kind, lights: true, messes: 0, nextMess: 5,
       vet: { checkup: null, heartworm: null, fleas: null }, vetVisits: 0,
       lastCuddle: -99, treats: { month: 0, n: 0 },
-      played: { facts: 0, fetch: 0, toys: 0, tricks: 0 },
+      played: { facts: 0, fetch: 0, toys: 0, tricks: 0, groom: 0, puzzle: 0, agility: 0 },
       facts: [], toyWords: {}, tricks: {}, best: {}, log: []
     };
   };
@@ -109,14 +109,14 @@
   /* ── Vet care ── */
   VP.VET = {
     checkup: { title: 'Yearly check-up and shots', every: VP.YEAR, icon: 'stethoscope', source: 'avmaVaccines',
-      what: (p, young) => 'A full exam, a teeth check, and core vaccines like rabies and distemper' + (isDog(p) ? ', plus a heartworm test' : '') + '.' + (young ? ' Young ' + (isDog(p) ? 'puppies' : 'kittens') + ' get a series of shots that starts at 6 to 8 weeks old, with the last dose at 16 weeks or older.' : ''),
-      why: 'Vaccines guard against life-threatening diseases found in wildlife, like rabies and distemper. A vet should also check a pet’s teeth at least once a year.' },
+      what: (p, young) => 'An exam, a teeth check and core shots like rabies and distemper' + (isDog(p) ? ', plus a heartworm test' : '') + '.' + (young ? ' ' + (isDog(p) ? 'Puppies' : 'Kittens') + ' start their shots at 6 to 8 weeks old.' : ''),
+      why: 'Shots protect pets from serious diseases like rabies and distemper.' },
     heartworm: { title: 'Monthly heartworm prevention', every: VP.MONTH, icon: 'mosquito', source: 'fdaHeartworm',
-      what: p => 'A prescription medicine from the vet' + (isDog(p) ? ', given once a month (some dogs get a shot that lasts 6 or 12 months instead).' : ', given once a month.'),
-      why: 'Heartworms spread only through mosquito bites. Year-round prevention is best: the American Heartworm Society says “Think 12.”' },
+      what: () => 'One dose of medicine from the vet, every month.',
+      why: 'Mosquito bites spread heartworms. Vets say give it all 12 months of the year!' },
     fleas: { title: 'Flea and tick prevention', every: VP.MONTH, icon: 'bug', source: (p) => isDog(p) ? 'cdcDogs' : 'cdcCats',
-      what: p => 'A monthly flea and tick preventive your vet recommends' + (isDog(p) ? ', and a daily check for fleas and ticks in warm weather.' : '. Cats are very sensitive to some chemicals, so only use one made for cats.'),
-      why: 'The CDC says to ask your vet about medicine that keeps fleas, ticks and heartworms away.' }
+      what: p => 'A monthly flea and tick medicine your vet picks' + (isDog(p) ? '.' : ', made just for cats.'),
+      why: 'The CDC says to ask your vet how to keep fleas, ticks and heartworms away.' }
   };
   VP.VET_ORDER = ['checkup', 'heartworm', 'fleas'];
 
@@ -136,14 +136,14 @@
   VP.vetCurrent = st => VP.vetDue(st).length === 0;
   VP.vetVisit = function (st, pet) {
     const due = VP.vetDue(st);
-    if (!due.length) return { done: [], text: nm(pet) + ' is all caught up. Nothing is due at the vet yet.' };
+    if (!due.length) return { done: [], text: 'All caught up! Nothing is due yet.' };
     due.forEach(id => { st.vet[id] = st.clock; });
     st.vetVisits++;
     const brave = due.includes('checkup') ? 0.6 : 0.3;
     st.bond = Math.min(VP.MAX_BOND, st.bond + brave);
     st.m.fun = clamp(st.m.fun - 8);
     const names = due.map(id => VP.VET[id].title.toLowerCase());
-    const text = nm(pet) + ' got ' + list(names) + '. Brave pet! Trust went up.';
+    const text = nm(pet) + ' got ' + list(names) + '. So brave! Trust went up.';
     addLog(st, text);
     return { done: due, text };
   };
@@ -175,13 +175,13 @@
 
   VP.blocked = function (st, id, pet, hour) {
     const n = nm(pet), m = st.m, night = VP.isNight(hour);
-    if (night && !st.lights && !['lights', 'cuddle', 'feed', 'water', 'clean'].includes(id)) return n + ' is asleep. Let them rest until morning.';
-    if (id === 'feed' && m.food >= 90) return n + ' is full.';
-    if (id === 'water' && m.water >= 95) return 'The water bowl is already full.';
-    if (id === 'treat' && st.treats.month === VP.month(st) && st.treats.n >= 3) return 'That’s 3 treats this month. Treats should stay a small part of the diet.';
-    if (id === 'clean' && !st.messes && m.clean >= 90) return 'Nothing to clean up right now.';
-    if (id === 'groom' && m.clean >= 95) return n + ' is already clean and shiny.';
-    if (id === 'nap' && night) return 'It’s bedtime. Turn the lights off for a good night’s sleep.';
+    if (night && !st.lights && !['lights', 'cuddle', 'feed', 'water', 'clean'].includes(id)) return 'Shh! ' + n + ' is sleeping.';
+    if (id === 'feed' && m.food >= 90) return n + ' is full!';
+    if (id === 'water' && m.water >= 95) return 'The bowl is full!';
+    if (id === 'treat' && st.treats.month === VP.month(st) && st.treats.n >= 3) return '3 treats a month is plenty. Treats are extras!';
+    if (id === 'clean' && !st.messes && m.clean >= 90) return 'All clean already!';
+    if (id === 'groom' && m.clean >= 95) return n + ' is already shiny!';
+    if (id === 'nap' && night) return 'It’s bedtime! Turn off the lights instead.';
     if (id === 'nap' && m.rest >= 80) return n + ' isn’t sleepy.';
     return null;
   };
@@ -189,29 +189,29 @@
   VP.act = function (st, id, pet, hour) {
     const n = nm(pet), m = st.m, dog = isDog(pet);
     let text = '', sound = 'treat', icon = 'star';
-    if (id === 'feed') { m.food = clamp(m.food + 45); m.water = clamp(m.water - 4); text = n + ' ate a healthy meal of ' + (dog ? 'dog' : 'cat') + ' food.'; icon = 'bowl-food'; }
-    else if (id === 'water') { m.water = clamp(m.water + 60); text = n + ' had a long drink of fresh water.'; icon = 'droplet'; }
+    if (id === 'feed') { m.food = clamp(m.food + 45); m.water = clamp(m.water - 4); text = 'Yum! ' + n + ' ate a healthy meal.'; icon = 'bowl-food'; }
+    else if (id === 'water') { m.water = clamp(m.water + 60); text = 'Slurp! Fresh water.'; icon = 'droplet'; }
     else if (id === 'treat') {
       const mo = VP.month(st); if (st.treats.month !== mo) st.treats = { month: mo, n: 0 };
       st.treats.n++; m.fun = clamp(m.fun + 10); m.food = clamp(m.food + 5); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.15);
-      text = n + ' crunched a small treat.'; icon = 'cookie-bite'; sound = 'right';
+      text = 'Crunch! A tasty treat.'; icon = 'cookie-bite'; sound = 'right';
     } else if (id === 'clean') {
       const had = st.messes; st.messes = 0;
-      if (dog) { m.clean = clamp(m.clean + 20); m.fun = clamp(m.fun + 8); m.rest = clamp(m.rest - 4); text = had ? n + ' went potty outside, and you cleaned up.' : n + ' enjoyed a short walk.'; icon = 'person-walking'; }
-      else { m.clean = clamp(m.clean + 25); text = had ? 'You scooped the litter box. ' + n + ' likes it clean.' : 'The litter box is fresh and clean.'; icon = 'broom'; }
+      if (dog) { m.clean = clamp(m.clean + 20); m.fun = clamp(m.fun + 8); m.rest = clamp(m.rest - 4); text = had ? 'Potty walk done. Good ' + (dog ? 'dog' : 'pet') + '!' : 'A happy little walk!'; icon = 'person-walking'; }
+      else { m.clean = clamp(m.clean + 25); text = had ? 'Litter box scooped. So fresh!' : 'The litter box is sparkling!'; icon = 'broom'; }
       sound = 'power';
-    } else if (id === 'groom') { m.clean = clamp(m.clean + 45); m.fun = clamp(m.fun - 3); text = dog ? n + ' had a bath and a good brushing.' : n + ' purred through a gentle brushing.'; icon = dog ? 'shower' : 'brush'; sound = 'power'; }
+    } else if (id === 'groom') { m.clean = clamp(m.clean + 45); m.fun = clamp(m.fun - 3); text = dog ? 'Squeaky clean!' : 'Purr… a gentle brushing.'; icon = dog ? 'shower' : 'brush'; sound = 'power'; }
     else if (id === 'cuddle') {
       const warm = st.clock - st.lastCuddle >= 2;
       m.fun = clamp(m.fun + (st.kind && st.kind.cuddly ? 20 : 8));
-      if (warm) { st.bond = Math.min(VP.MAX_BOND, st.bond + (st.kind && st.kind.shy && st.bond < 3 ? 0.3 : 0.5)); st.lastCuddle = st.clock; text = n + ' leaned in for a cuddle. Trust went up.'; }
-      else text = n + ' enjoyed another cuddle.';
+      if (warm) { st.bond = Math.min(VP.MAX_BOND, st.bond + (st.kind && st.kind.shy && st.bond < 3 ? 0.3 : 0.5)); st.lastCuddle = st.clock; text = n + ' snuggled in. Trust went up!'; }
+      else text = 'More snuggles!';
       icon = 'heart'; sound = 'right';
-    } else if (id === 'nap') { m.rest = clamp(m.rest + 30); text = n + ' curled up for a nap.'; icon = 'bed'; sound = 'flip'; }
+    } else if (id === 'nap') { m.rest = clamp(m.rest + 30); text = 'Zzz… a cozy nap.'; icon = 'bed'; sound = 'flip'; }
     else if (id === 'lights') {
       st.lights = !st.lights;
       const night = VP.isNight(hour);
-      text = st.lights ? 'Lights on.' + (night ? ' ' + n + ' sleeps better in the dark.' : '') : 'Lights off.' + (night ? ' Good night, ' + n + '.' : ' ' + n + ' can rest.');
+      text = st.lights ? 'Lights on!' + (night ? ' Pets sleep best in the dark.' : '') : (night ? 'Good night, ' + n + '!' : 'Lights off. Rest time.');
       icon = st.lights ? 'sun' : 'moon'; sound = 'flip';
     }
     if (id !== 'lights') addLog(st, text);
@@ -223,20 +223,20 @@
     const n = nm(pet), out = [];
     const night = VP.isNight(hour);
     VP.NEEDS.forEach(x => { if (st.m[x.id] < 25) out.push({ id: x.id, icon: x.icon, text: ({ food: n + ' is hungry', water: n + ' is thirsty', fun: n + ' is bored', rest: n + ' is sleepy', clean: n + ' needs cleaning up' })[x.id] }); });
-    if (st.messes) out.push({ id: 'mess', icon: 'poop', text: st.messes === 1 ? 'There’s a mess to clean up' : 'There are ' + st.messes + ' messes to clean up' });
-    if (VP.vetDue(st).length) out.push({ id: 'vet', icon: 'stethoscope', text: 'Vet care is due' });
-    if (night && st.lights) out.push({ id: 'lights', icon: 'lightbulb', text: 'It’s bedtime. Turn the lights off' });
+    if (st.messes) out.push({ id: 'mess', icon: 'poop', text: st.messes === 1 ? 'Oops, a mess to clean' : st.messes + ' messes to clean' });
+    if (VP.vetDue(st).length) out.push({ id: 'vet', icon: 'stethoscope', text: 'Time for the vet' });
+    if (night && st.lights) out.push({ id: 'lights', icon: 'lightbulb', text: 'Bedtime! Lights off' });
     return out;
   };
 
   VP.mood = function (st, pet, hour) {
     const n = nm(pet);
-    if (VP.isNight(hour)) return st.lights ? n + ' is yawning. It’s bedtime.' : n + ' is fast asleep.';
+    if (VP.isNight(hour)) return st.lights ? n + ' is yawning. Bedtime!' : 'Zzz… ' + n + ' is asleep.';
     const lo = Math.min(...VP.NEEDS.map(x => st.m[x.id]));
     const avg = VP.NEEDS.reduce((a, x) => a + st.m[x.id], 0) / VP.NEEDS.length;
-    if (lo < 25) return n + ' needs you.';
-    if (VP.health(st) < 70) return n + ' is due for vet care.';
-    return avg >= 75 ? n + ' is happy and relaxed.' : avg >= 50 ? n + ' is doing OK.' : n + ' is a little grumpy.';
+    if (lo < 25) return n + ' needs you!';
+    if (VP.health(st) < 70) return 'Time for the vet!';
+    return avg >= 75 ? n + ' is super happy!' : avg >= 50 ? n + ' is doing OK.' : n + ' is a bit grumpy.';
   };
   VP.face = function (st) {
     const avg = VP.NEEDS.reduce((a, x) => a + st.m[x.id], 0) / VP.NEEDS.length;
@@ -244,19 +244,19 @@
   };
 
   VP.STAGES = [
-    { min: 0, label: 'New arrival', text: 'Still getting used to your home.' },
-    { min: 3, label: 'Settling in', text: 'Starting to trust you.' },
-    { min: 6, label: 'Comfy', text: 'Feels safe and loved here.' },
-    { min: VP.ADOPT_BOND, label: 'Ready for a family', text: 'Confident, healthy and ready for a forever home.' }
+    { min: 0, label: 'New arrival', text: 'Still a little shy.' },
+    { min: 3, label: 'Settling in', text: 'Starting to trust you!' },
+    { min: 6, label: 'Comfy', text: 'Feels safe and loved.' },
+    { min: VP.ADOPT_BOND, label: 'Ready for a family', text: 'Happy, healthy and ready to go home!' }
   ];
   VP.stage = st => VP.STAGES.filter(s => st.bond >= s.min).pop();
 
   /* What's still needed before adoption day can happen in the game */
   VP.readiness = function (st) {
     const left = [];
-    if (st.bond < VP.ADOPT_BOND) left.push({ id: 'bond', text: 'Earn ' + VP.ADOPT_BOND + ' hearts of trust (now ' + Math.floor(st.bond) + ')' });
-    if (!VP.vetCurrent(st)) left.push({ id: 'vet', text: 'Get vet care up to date' });
-    if (VP.month(st) < VP.ADOPT_MONTHS) left.push({ id: 'months', text: 'Foster for ' + VP.ADOPT_MONTHS + ' months (' + VP.when(VP.ADOPT_MONTHS * VP.MONTH - st.clock).replace('in ', '') + ' to go)' });
+    if (st.bond < VP.ADOPT_BOND) left.push({ id: 'bond', text: 'Earn ' + VP.ADOPT_BOND + ' hearts (you have ' + Math.floor(st.bond) + ')' });
+    if (!VP.vetCurrent(st)) left.push({ id: 'vet', text: 'Catch up on vet care' });
+    if (VP.month(st) < VP.ADOPT_MONTHS) left.push({ id: 'months', text: 'Foster ' + VP.ADOPT_MONTHS + ' months (' + VP.when(VP.ADOPT_MONTHS * VP.MONTH - st.clock).replace('in ', '') + ' to go)' });
     return left;
   };
   VP.ready = st => VP.readiness(st).length === 0;
@@ -332,11 +332,67 @@
     else if (g === 'fetch') { m.fun = clamp(m.fun + 9 * s); m.rest = clamp(m.rest - 3 * (res.rounds || 5)); m.water = clamp(m.water - 2 * (res.rounds || 5)); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.08 * s); }
     else if (g === 'toys') { m.fun = clamp(m.fun + 7 * s); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.08 * s); }
     else if (g === 'tricks') { m.fun = clamp(m.fun + 5 * s); m.rest = clamp(m.rest - 2 * (res.rounds || 3)); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.1 * s); }
+    else if (g === 'groom') { m.clean = clamp(m.clean + 14 * s); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.06 * s); if (s) st.messes = 0; }
+    else if (g === 'puzzle') { m.food = clamp(m.food + 6 * s); m.fun = clamp(m.fun + 9 * s); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.06 * s); }
+    else if (g === 'agility') { m.fun = clamp(m.fun + 8 * s); m.rest = clamp(m.rest - 2 * (res.rounds || 6)); m.water = clamp(m.water - 2 * (res.rounds || 6)); st.bond = Math.min(VP.MAX_BOND, st.bond + 0.07 * s); }
   };
   VP.canPlay = function (st, pet, hour) {
-    if (VP.isNight(hour) && !st.lights) return nm(pet) + ' is asleep. Games can wait until morning.';
-    if (st.m.rest < 15) return nm(pet) + ' is too tired to play. Try a nap first.';
+    if (VP.isNight(hour) && !st.lights) return 'Shh! ' + nm(pet) + ' is sleeping. Play in the morning!';
+    if (st.m.rest < 15) return nm(pet) + ' is too tired. Try a nap first!';
     return null;
+  };
+
+
+  /* Grooming: each spot needs the right tool. Mud needs shampoo, then a rinse. */
+  VP.GROOM_TOOLS = {
+    dog: [{ id: 'brush', label: 'Brush', icon: 'brush' }, { id: 'soap', label: 'Shampoo', icon: 'soap' }, { id: 'rinse', label: 'Rinse', icon: 'shower' }, { id: 'tooth', label: 'Toothbrush', icon: 'tooth' }],
+    cat: [{ id: 'brush', label: 'Brush', icon: 'brush' }, { id: 'pet', label: 'Gentle pets', icon: 'hand-sparkles' }, { id: 'tooth', label: 'Toothbrush', icon: 'tooth' }]
+  };
+  VP.GROOM_NEEDS = {
+    tangle: { label: 'tangled fur', icon: 'scissors', tool: 'brush' },
+    mud: { label: 'mud', icon: 'droplet', tool: 'soap', then: 'suds' },
+    suds: { label: 'soap suds', icon: 'soap', tool: 'rinse' },
+    teeth: { label: 'teeth to brush', icon: 'tooth', tool: 'tooth' },
+    fuss: { label: 'wiggly and fussy', icon: 'bolt', tool: 'pet' }
+  };
+  VP.groomTools = pet => VP.GROOM_TOOLS[isDog(pet) ? 'dog' : 'cat'];
+  VP.groomRound = function (pet, rnd) {
+    const r = rnd || Math.random, dog = isDog(pet);
+    const zones = ['Head', 'Back', 'Belly', 'Tail', 'Legs'];
+    const kinds = dog ? ['tangle', 'mud', 'mud', 'tangle'] : ['tangle', 'fuss', 'tangle', 'fuss'];
+    const z = zones.slice().sort(() => r() - 0.5).slice(0, 4);
+    return z.map((zone, i) => ({ zone, need: kinds[i] })).concat([{ zone: 'Mouth', need: 'teeth' }]).sort(() => r() - 0.5);
+  };
+  /* Use a tool on a spot. Returns ok, and the spot's next need (null when it's done). */
+  VP.groomStep = function (spot, tool) {
+    const n = VP.GROOM_NEEDS[spot.need];
+    if (!n || n.tool !== tool) return { ok: false, next: spot.need, want: n && n.tool };
+    return { ok: true, next: n.then || null };
+  };
+
+  /* Puzzle Feeder: kibble hides under lids on a grid. The pet's nose says hot, warm or cold. */
+  VP.feederRound = function (size, pieces, rnd) {
+    const r = rnd || Math.random, cells = [];
+    while (cells.length < pieces) { const c = Math.floor(r() * size * size); if (!cells.includes(c)) cells.push(c); }
+    return cells;
+  };
+  VP.sniff = function (size, cell, hidden) {
+    if (hidden.includes(cell)) return 'found';
+    const x = cell % size, y = Math.floor(cell / size);
+    const d = Math.min(...hidden.map(h => Math.abs(h % size - x) + Math.abs(Math.floor(h / size) - y)));
+    return d <= 1 ? 'hot' : d === 2 ? 'warm' : 'cold';
+  };
+
+  /* Agility: give the right cue at each obstacle */
+  VP.AGILITY = {
+    dog: [{ id: 'jump', label: 'Jump', icon: 'arrow-up' }, { id: 'tunnel', label: 'Tunnel', icon: 'circle' }, { id: 'weave', label: 'Weave', icon: 'arrows-left-right' }, { id: 'climb', label: 'A-frame', icon: 'mountain' }, { id: 'tire', label: 'Tire jump', icon: 'ring' }],
+    cat: [{ id: 'jump', label: 'Jump', icon: 'arrow-up' }, { id: 'tunnel', label: 'Tunnel', icon: 'circle' }, { id: 'hop', label: 'Hop up', icon: 'box-open' }, { id: 'beam', label: 'Balance', icon: 'arrows-left-right' }, { id: 'hoop', label: 'Hoop', icon: 'ring' }]
+  };
+  VP.agilityFor = pet => VP.AGILITY[isDog(pet) ? 'dog' : 'cat'];
+  VP.agilityCourse = function (pet, n, rnd) {
+    const r = rnd || Math.random, all = VP.agilityFor(pet), out = [];
+    while (out.length < n) { const o = all[Math.floor(r() * all.length)]; if (!out.length || out[out.length - 1].id !== o.id) out.push(o); }
+    return out;
   };
 
   /* Facts the pet learns with you. id is a short hash of the question. */
@@ -346,7 +402,7 @@
   VP.careFor = needId => ({ food: 'food', water: 'food', fun: 'play', rest: 'home', clean: 'home', vet: 'vet', mess: 'home', lights: 'home' })[needId] || 'home';
   VP.factPool = function (questions, pet, care) {
     const sp = isDog(pet) ? 'dog' : 'cat';
-    const fits = (questions || []).filter(q => q.topic === sp || q.topic === 'pets' || q.topic === 'rescue');
+    const fits = (questions || []).filter(q => q.topic !== (sp === 'dog' ? 'cat' : 'dog'));
     const first = care ? fits.filter(q => q.care === care) : [];
     return { first, rest: fits.filter(q => !first.includes(q)) };
   };

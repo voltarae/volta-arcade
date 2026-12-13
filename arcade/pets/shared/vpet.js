@@ -1,4 +1,7 @@
-/* Virtual Foster Pet: the page. The rules are in vpet-core.js (VP), icons in icons.js (FA). */
+/* Virtual Foster Pet: the page. The rules are in vpet-core.js (VP), icons in icons.js (FA).
+   The pet lives on a keychain device: an LCD with 8 menu icons and 3 buttons (Select, OK, Back),
+   like a classic pocket pet. Every icon is also a real button, so a tap, a click, a keyboard
+   or a screen reader all work. */
 (function () {
   'use strict';
   const $ = RA.$, el = RA.el;
@@ -9,6 +12,7 @@
   const SPEED = Math.max(1, Math.min(1440, Number(RA.params.get('speed')) || 1));
   const SCREENS = ['vp-start', 'vp-play', 'vp-game', 'vp-vet', 'vp-adopt', 'vp-book'];
   let pet = null, st = null, pick = null, portrait = null, anim = 0, timer = 0, lastAlerts = null, adoptKey = '', bookBack = 'vp-start';
+  let sel = -1, sub = null, subSel = 0, msgT = 0;
   const motionOff = () => RA.settings.motionOff;
   const wait = ms => new Promise(r => setTimeout(r, motionOff() ? Math.min(ms, 150) : ms));
   const hour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -53,18 +57,18 @@
     $('vp-mine').replaceChildren(...ids.map(id => {
       const s = saved[id], p = petFor(id, s), real = (RA.pets || []).find(x => x.id === id);
       const pic = petPic(p, 4);
-      const note = real && real.status === 'adopted' ? 'Adopted in real life! Open to celebrate.' : VP.stage(s).label + ' · month ' + (VP.month(s) + 1) + (s.paused ? ' · paused' : '');
+      const note = real && real.status === 'adopted' ? 'Adopted for real! Tap to celebrate.' : VP.stage(s).label + ' · month ' + (VP.month(s) + 1) + (s.paused ? ' · paused' : '');
       return el('li', {}, [el('button', { class: 'ra-btn', type: 'button', onclick: () => begin(p) }, [pic, el('span', {}, [el('b', { text: p.name }), el('br'), el('small', { text: note })])])]);
     }));
     const list = choices().filter(p => !saved[p.id]);
     const want = RA.params.get('pet');
     pick = list.find(p => p.id === want) || list.find(p => p.id === (pick && pick.id)) || list[0] || null;
     const ul = $('vp-pets'); ul.replaceChildren();
-    $('vp-pick-h').textContent = list.length ? 'Choose a new foster pet' : 'Every pet here is already in your care';
+    $('vp-pick-h').textContent = list.length ? 'Pick a pet to foster' : 'You’re fostering every pet here!';
     list.forEach(p => {
       const c = petPic(p, 6); c.style.width = '96px'; c.style.height = '96px'; c.style.imageRendering = 'pixelated'; c.style.objectFit = 'contain';
       const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pick ? 'true' : 'false' }, [c, el('span', { text: p.name })]);
-      b.addEventListener('click', () => { pick = p; ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); goLabel(); RA.say('You picked ' + p.name + '.'); });
+      b.addEventListener('click', () => { pick = p; ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); goLabel(); RA.say('You picked ' + p.name + '!'); });
       ul.append(el('li', {}, [b]));
     });
     goLabel();
@@ -73,7 +77,7 @@
   }
   function goLabel() {
     $('vp-go').hidden = !pick;
-    if (pick) $('vp-go').replaceChildren(...lbl('play', 'Start fostering ' + pick.name));
+    if (pick) $('vp-go').replaceChildren(...lbl('play', 'Foster ' + pick.name + '!'));
   }
 
   /* ── Time ── */
@@ -83,9 +87,9 @@
     st.last = now;
     if (first && r.hours >= 1) {
       const lo = VP.alerts(st, pet, hour()).map(a => a.text.toLowerCase());
-      const text = 'While you were away (' + VP.when(r.hours).replace('in ', '') + '), ' + (lo.length ? VP.list(lo) + '.' : N() + ' did fine.') + (st.bond < wasBond - 0.05 ? ' ' + N() + ' missed you, and trust dropped a little.' : '');
-      VP.addLog(st, text.charAt(0).toUpperCase() + text.slice(1));
-    } else if (st.messes > had) VP.addLog(st, N() + ' made a mess.');
+      const text = 'While you were away (' + VP.when(r.hours).replace('in ', '') + '): ' + (lo.length ? VP.list(lo) + '.' : N() + ' did great!') + (st.bond < wasBond - 0.05 ? ' ' + N() + ' missed you.' : '');
+      VP.addLog(st, text);
+    } else if (st.messes > had) VP.addLog(st, 'Oops! ' + N() + ' made a mess.');
     save();
     return r;
   }
@@ -104,7 +108,7 @@
     const s = mine()[p.id];
     const fresh = !VP.valid(s);
     st = fresh ? VP.newState(p, Date.now()) : s;
-    if (fresh) VP.addLog(st, p.name + ' came home with you. Welcome! New foster pets should see a vet within a few days to a week.');
+    if (fresh) VP.addLog(st, p.name + ' came home with you. Welcome! First stop: a vet checkup.');
     catchUp(!fresh);
     portrait = null;
     const pix = RA.petPixel(p);
@@ -118,68 +122,244 @@
     refresh();
     loop(); startTimer();
     $('vp-name-h').focus();
-    if (fresh) RA.say(p.name + ' is home with you. Their first vet visit is due.');
+    if (fresh) { RA.say(p.name + ' is home! A vet checkup is due.'); msg('Hi! I’m ' + p.name + '!'); }
   }
+
+  /* ── The device menu ── */
+  function menus() {
+    const dog = VP.isDog(pet);
+    return [
+      { id: 'food', icon: 'bowl-food', label: 'Food', needs: ['food', 'water'], items: [
+        { act: 'feed', icon: 'bowl-food', label: 'Meal' },
+        { act: 'water', icon: 'droplet', label: 'Water' },
+        { act: 'treat', icon: 'cookie-bite', label: 'Treat' },
+        { game: 'puzzle', icon: 'puzzle-piece', label: 'Puzzle feeder' }] },
+      { id: 'play', icon: 'gamepad', label: 'Play', needs: ['fun'], items: [
+        { act: 'cuddle', icon: 'hand-holding-heart', label: 'Cuddle' },
+        { game: 'fetch', icon: dog ? 'baseball' : 'feather', label: dog ? 'Fetch' : 'Wand chase' },
+        { game: 'toys', icon: 'magnifying-glass', label: 'Toy search' },
+        { game: 'tricks', icon: 'wand-magic-sparkles', label: 'Tricks' },
+        { game: 'agility', icon: 'flag-checkered', label: 'Agility' }] },
+      { id: 'learn', icon: 'graduation-cap', label: 'Fact Time', needs: [], run: () => playGame('facts') },
+      { id: 'clean', icon: 'broom', label: 'Clean', needs: ['clean', 'mess'], items: [
+        { act: 'clean', icon: dog ? 'person-walking' : 'broom', label: dog ? 'Potty walk' : 'Scoop litter' },
+        { game: 'groom', icon: dog ? 'shower' : 'brush', label: dog ? 'Bath time' : 'Brushing' }] },
+      { id: 'sleep', icon: 'moon', label: 'Sleep', needs: ['rest', 'lights'], items: [
+        { act: 'lights', icon: 'lightbulb', label: 'Lights' },
+        { act: 'nap', icon: 'bed', label: 'Nap' }] },
+      { id: 'vet', icon: 'stethoscope', label: 'Vet', needs: ['vet'], run: vetClinic },
+      { id: 'status', icon: 'heart-pulse', label: 'Status', needs: [], run: openStatus },
+      { id: 'more', icon: 'gear', label: 'Settings', needs: [], items: [
+        { fn: 'copy', icon: 'copy', label: 'Copy pet link' },
+        { fn: 'move', icon: 'share-nodes', label: 'Moving link' },
+        { fn: 'pace', icon: 'sliders', label: 'Pace' },
+        { fn: 'sitter', icon: 'clock', label: 'Pet sitter' },
+        { fn: 'book', icon: 'book-open', label: 'Memory Book' },
+        { fn: 'all', icon: 'list', label: 'All my pets' }] }
+    ];
+  }
+  const GAMES = { facts: () => factTime(), fetch: () => fetchGame(), toys: () => toySearch(), tricks: () => trickTraining(), groom: () => groomGame(), puzzle: () => puzzleGame(), agility: () => agilityGame() };
+  function menuBtns() { return Array.from(document.querySelectorAll('#vp-menu .vp-mi')); }
+  function needsFor(m) { const ids = VP.alerts(st, pet, hour()).map(a => a.id); return m.needs.some(n => ids.includes(n)); }
 
   function buildPlay() {
     const dog = VP.isDog(pet);
     $('vp-device').classList.toggle('cat', !dog);
-    $('vp-acts').replaceChildren(...VP.actions(pet).map(a => {
-      const b = el('button', { class: 'ra-btn vp-btn', type: 'button', 'data-act': a.id, 'aria-describedby': 'vp-d-' + a.id }, [ic(a.icon), el('span', { text: a.label }), el('small', { id: 'vp-d-' + a.id, text: a.hint })]);
-      b.addEventListener('click', () => act(a.id));
-      return el('li', {}, [b]);
-    }));
-    const games = [
-      { id: 'facts', icon: 'graduation-cap', label: 'Fact Time', run: factTime },
-      { id: 'fetch', icon: dog ? 'baseball' : 'feather', label: dog ? 'Fetch' : 'Wand Chase', run: fetchGame },
-      { id: 'toys', icon: 'magnifying-glass', label: 'Toy Search', run: toySearch },
-      { id: 'tricks', icon: 'wand-magic-sparkles', label: 'Tricks', run: trickTraining }
-    ];
-    const gl = games.map(g => {
-      const b = el('button', { class: 'ra-btn vp-btn', type: 'button', 'data-game': g.id }, [ic(g.icon), el('span', { text: g.label })]);
-      b.addEventListener('click', () => { catchUp(); const why = VP.canPlay(st, pet, hour()); if (why) { RA.say(why); RA.beep('wrong'); return; } g.run(); });
-      return el('li', {}, [b]);
+    sel = -1; sub = null;
+    const ms = menus();
+    const btns = ms.map((m, i) => {
+      const b = el('button', { class: 'vp-mi ' + (i < 4 ? 'top' : 'bot'), type: 'button', 'data-menu': m.id, tabindex: i ? '-1' : '0', 'aria-haspopup': m.items ? 'dialog' : null }, [ic(m.icon)]);
+      b.addEventListener('click', () => { select(i, true); activate(); });
+      b.addEventListener('keydown', e => menuKey(e, i));
+      return b;
     });
-    const vb = el('button', { class: 'ra-btn vp-btn vet', type: 'button', id: 'vp-vetbtn', style: 'grid-template-columns:auto auto;justify-content:center;align-items:center;min-height:52px' }, [ic('stethoscope'), el('span', { text: 'Visit the vet' })]);
-    vb.addEventListener('click', vetClinic);
-    $('vp-games').replaceChildren(...gl, el('li', { style: 'grid-column:1/-1' }, [vb]));
+    const view = el('div', { class: 'vp-view', id: 'vp-view', 'aria-hidden': 'true' }, [
+      el('canvas', { id: 'vp-scene', width: '160', height: '96' }),
+      el('span', { class: 'vp-alert', id: 'vp-alert' }),
+      el('p', { class: 'vp-msg', id: 'vp-msg' })]);
+    $('vp-menu').replaceChildren(...btns, view);
+    $('vp-sub').hidden = true;
+    $('vp-ka').replaceChildren(ic('chevron-right'));
+    $('vp-kb').replaceChildren(ic('circle'));
+    $('vp-kc').replaceChildren(ic('arrow-left'));
     $('vp-link-h').replaceChildren(...lbl('link', N() + '’s link'));
-    $('vp-copy').replaceChildren(...lbl('copy', 'Copy link'));
-    $('vp-move').replaceChildren(...lbl('share-nodes', 'Copy a moving link'));
-    $('vp-set-h').replaceChildren(...lbl('clock', 'Time and pace'));
+    $('vp-copy').replaceChildren(...lbl('copy', 'Copy'));
+    $('vp-move').replaceChildren(...lbl('share-nodes', 'Copy moving link'));
+    $('vp-set-h').replaceChildren(...lbl('sliders', 'Settings'));
+    $('vp-log-h').replaceChildren(...lbl('book-open', 'Diary'));
     $('vp-back').replaceChildren(...lbl('arrow-left', 'All my foster pets'));
     $('vp-vet-h').replaceChildren(...lbl('stethoscope', 'Vet care'));
     $('vp-adopt-h').replaceChildren(...lbl('house', 'Adoption day'));
+    syncSettings();
+    $('vp-url').value = petUrl();
+  }
+  function syncSettings() {
     document.querySelectorAll('input[name="vp-pace"]').forEach(r => { r.checked = r.value === st.pace; });
     $('vp-pause').checked = !!st.paused;
-    $('vp-url').value = petUrl();
+  }
+  function menuLabel(i) {
+    const m = menus()[i];
+    return m.label + (needsFor(m) ? ', needed now' : '');
+  }
+  function select(i, quiet) {
+    const btns = menuBtns();
+    sel = i;
+    btns.forEach((b, k) => { b.classList.toggle('sel', k === i); b.tabIndex = k === Math.max(0, i) ? 0 : -1; if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    if (!quiet && i >= 0) RA.say(menuLabel(i));
+  }
+  function menuKey(e, i) {
+    const k = e.key, n = 8;
+    let to = null;
+    if (k === 'ArrowRight') to = (i + 1) % n;
+    else if (k === 'ArrowLeft') to = (i + n - 1) % n;
+    else if (k === 'ArrowDown' || k === 'ArrowUp') to = (i + 4) % n;
+    else if (k === 'Home') to = 0;
+    else if (k === 'End') to = n - 1;
+    if (to === null) return;
+    e.preventDefault();
+    select(to, true);
+    menuBtns()[to].focus();
+  }
+  function activate() {
+    if (sel < 0) { select(0); return; }
+    const m = menus()[sel];
+    if (m.items) openSub(m); else { closeSub(); m.run(); }
+  }
+
+  /* Sub menus show on the LCD itself */
+  function itemState(it) {
+    const h = hour();
+    if (it.act) {
+      const why = VP.blocked(st, it.act, pet, h);
+      let hint = '';
+      if (it.act === 'lights') hint = st.lights ? 'On' : 'Off';
+      if (it.act === 'clean' && st.messes) hint = String(st.messes);
+      if (it.act === 'treat') { const n = st.treats.month === VP.month(st) ? st.treats.n : 0; hint = (3 - n) + ' left'; }
+      return { why, hint };
+    }
+    if (it.game) return { why: VP.canPlay(st, pet, h), hint: '' };
+    if (it.fn === 'pace') return { why: null, hint: st.pace === 'relaxed' ? 'Relaxed' : 'Normal' };
+    if (it.fn === 'sitter') return { why: null, hint: st.paused ? 'On' : 'Off' };
+    return { why: null, hint: '' };
+  }
+  function openSub(m) {
+    sub = m; subSel = 0;
+    const box = $('vp-sub');
+    box.replaceChildren(el('h3', { id: 'vp-sub-h' }, lbl(m.icon, m.label)),
+      el('ul', {}, m.items.map((it, k) => {
+        const b = el('button', { class: 'vp-si', type: 'button', 'data-k': String(k), 'data-act': it.act || null, 'data-game': it.game || null, 'data-fn': it.fn || null }, [ic(it.icon), el('span', { text: it.label }), el('small')]);
+        b.addEventListener('click', () => { subSel = k; markSub(); runItem(k); });
+        b.addEventListener('keydown', e => subKey(e, k));
+        return el('li', {}, [b]);
+      })));
+    box.hidden = false;
+    paintSub(); markSub();
+    const first = box.querySelector('.vp-si');
+    if (first) first.focus();
+  }
+  function paintSub() {
+    if (!sub || !sub.items) return;
+    $('vp-sub').querySelectorAll('.vp-si').forEach((b, k) => {
+      const it = sub.items[k], s = itemState(it);
+      b.setAttribute('aria-disabled', s.why ? 'true' : 'false');
+      b.querySelector('small').textContent = s.why ? 'Not now' : s.hint;
+      b.setAttribute('aria-label', it.label + (s.hint && !s.why ? ': ' + s.hint : '') + (s.why ? ', not now' : ''));
+    });
+  }
+  function markSub() { $('vp-sub').querySelectorAll('.vp-si').forEach((b, k) => { b.classList.toggle('sel', k === subSel); b.tabIndex = k === subSel ? 0 : -1; }); }
+  function subKey(e, k) {
+    const all = $('vp-sub').querySelectorAll('.vp-si'), n = all.length;
+    let to = null;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') to = (k + 1) % n;
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') to = (k + n - 1) % n;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    else if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+    if (to === null) return;
+    e.preventDefault(); subSel = to; markSub(); all[to].focus();
+  }
+  function closeSub(focusMenu) {
+    if (!sub) return;
+    const inside = $('vp-sub').contains(document.activeElement);
+    sub = null; $('vp-sub').hidden = true; $('vp-sub').replaceChildren();
+    if ((inside || focusMenu) && sel >= 0) menuBtns()[sel].focus();
+  }
+  function runItem(k) {
+    const it = sub.items[k], s = itemState(it);
+    if (s.why) { RA.beep('wrong'); msg(s.why); RA.say(s.why); return; }
+    if (it.act) { closeSub(true); act(it.act); return; }
+    if (it.game) { closeSub(); playGame(it.game); return; }
+    const f = it.fn;
+    if (f === 'copy') copy(petUrl(), 'Link copied! Bookmark it to visit ' + N() + '.');
+    else if (f === 'move') { catchUp(); copy(petUrl() + '#vp=' + VP.pack(st), 'Moving link copied! Open it on your other device.'); }
+    else if (f === 'pace') { catchUp(); st.pace = st.pace === 'relaxed' ? 'normal' : 'relaxed'; save(); syncSettings(); paintSub(); RA.say(st.pace === 'relaxed' ? 'Relaxed pace: half as needy.' : 'Normal pace.'); }
+    else if (f === 'sitter') { setPaused(!st.paused); paintSub(); }
+    else if (f === 'book') { closeSub(); openBook('vp-play'); }
+    else if (f === 'all') { closeSub(); goAll(); }
+  }
+  function openStatus() {
+    sub = { id: 'status' };
+    const h = hour(), full = Math.floor(st.bond);
+    const row = (icon, name, v) => [el('span', {}, [ic(icon)]), el('span', { class: 'bar', role: 'img', 'aria-label': name + ' ' + v + '%' }, [el('span', { style: 'width:' + v + '%' })])];
+    const box = $('vp-sub');
+    box.replaceChildren(el('h3', { id: 'vp-sub-h' }, lbl('heart-pulse', N())),
+      el('p', { style: 'margin:0;font:400 8px/1.4 "Press Start 2P",monospace', text: VP.mood(st, pet, h) }),
+      el('div', { class: 'vp-stat' }, [
+        el('span', {}, [ic('heart')]), el('span', { role: 'img', 'aria-label': 'Trust ' + full + ' of ' + VP.MAX_BOND + ' hearts', style: 'display:flex;gap:1px' }, Array.from({ length: VP.MAX_BOND }, (_, i) => ic(i < full ? 'heart' : 'heart-o'))),
+        ...VP.NEEDS.flatMap(n => row(n.icon, n.label, Math.round(st.m[n.id]))),
+        ...row('stethoscope', 'Health', VP.health(st))]),
+      el('ul', {}, [el('li', {}, [el('button', { class: 'vp-si sel', type: 'button', id: 'vp-stat-x', onclick: () => back() }, lbl('arrow-left', 'Back'))])]));
+    box.hidden = false;
+    $('vp-stat-x').focus();
+    RA.say(VP.mood(st, pet, h) + ' ' + full + (full === 1 ? ' heart. ' : ' hearts. ') + VP.NEEDS.map(n => n.label + ' ' + Math.round(st.m[n.id]) + '%').join(', ') + '. Health ' + VP.health(st) + '%.');
+  }
+
+  /* The three buttons */
+  function keyA() {
+    if (sub && sub.items) {
+      const n = sub.items.length; subSel = (subSel + 1) % n; markSub();
+      const it = sub.items[subSel], s = itemState(it);
+      RA.beep('flip'); RA.say(it.label + (s.why ? ', not now' : s.hint ? ': ' + s.hint : ''));
+      return;
+    }
+    if (sub) return;
+    RA.beep('flip');
+    select((sel + 1) % 8);
+  }
+  function keyB() {
+    if (sub && sub.items) { runItem(subSel); return; }
+    if (sub) { back(); return; }
+    activate();
+  }
+  function back() {
+    if (sub) { closeSub(true); RA.say('Back.'); return; }
+    if (sel >= 0) { select(-1, true); menuBtns()[0].tabIndex = 0; RA.say('Back to ' + N() + '.'); }
+  }
+
+  function msg(t) {
+    const m = $('vp-msg'); if (!m) return;
+    m.textContent = t; clearTimeout(msgT);
+    msgT = setTimeout(() => { if ($('vp-msg')) $('vp-msg').textContent = ''; }, 3500);
   }
 
   function refresh(fromTimer) {
     const h = hour(), night = VP.isNight(h);
-    $('vp-name-h').textContent = N() + ' · ' + (VP.isDog(pet) ? 'dog' : 'cat') + ' · month ' + (VP.month(st) + 1) + ' of foster care';
+    $('vp-name-h').textContent = N() + ' · ' + (VP.isDog(pet) ? 'dog' : 'cat') + ' · month ' + (VP.month(st) + 1);
     const stage = VP.stage(st);
     $('vp-stage').replaceChildren(ic(VP.face(st)), stage.label + ': ' + stage.text);
-    $('vp-mood').textContent = VP.mood(st, pet, h) + (st.paused ? ' Time is paused.' : '');
+    $('vp-mood').textContent = VP.mood(st, pet, h) + (st.paused ? ' (Time is paused.)' : '');
     const full = Math.floor(st.bond);
     $('vp-hearts').replaceChildren(el('span', { role: 'img', 'aria-label': 'Trust: ' + full + ' of ' + VP.MAX_BOND + ' hearts', style: 'display:flex;gap:.15rem;flex-wrap:wrap' },
       Array.from({ length: VP.MAX_BOND }, (_, i) => ic(i < full ? 'heart' : 'heart-o'))));
-    $('vp-meters').replaceChildren(...VP.NEEDS.map(n => {
-      const v = Math.round(st.m[n.id]);
-      return el('li', { class: v < 25 ? 'low' : '' }, [
-        el('span', {}, lbl(n.icon, n.label)),
-        el('span', { class: 'vp-meter', role: 'progressbar', 'aria-label': n.label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v), 'aria-valuetext': v + '%' + (v < 25 ? ', low' : '') }, [el('span', { style: '--c:' + n.color + ';width:' + v + '%' })]),
-        el('span', { class: 'pct', text: v + '%' })]);
-    }), (() => {
-      const v = VP.health(st);
-      return el('li', { class: v < 70 ? 'low' : '' }, [el('span', {}, lbl('heart-pulse' in FA.ICONS ? 'heart-pulse' : 'stethoscope', 'Health')),
-        el('span', { class: 'vp-meter', role: 'progressbar', 'aria-label': 'Health', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v), 'aria-valuetext': v + '%' + (v < 70 ? ', vet care is due' : '') }, [el('span', { style: '--c:#e0453a;width:' + v + '%' })]),
-        el('span', { class: 'pct', text: v + '%' })]);
-    })());
-    // vet care list
+    const meter = (icon, name, v, low, lowText, color) => el('li', { class: v < low ? 'low' : '' }, [
+      el('span', {}, lbl(icon, name)),
+      el('span', { class: 'vp-meter', role: 'progressbar', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v), 'aria-valuetext': v + '%' + (v < low ? ', ' + lowText : '') }, [el('span', { style: '--c:' + color + ';width:' + v + '%' })]),
+      el('span', { class: 'pct', text: v + '%' })]);
+    $('vp-meters').replaceChildren(...VP.NEEDS.map(n => meter(n.icon, n.label, Math.round(st.m[n.id]), 25, 'low', n.color)),
+      meter('heart-pulse', 'Health', VP.health(st), 70, 'time for the vet', '#e0453a'));
     $('vp-vetlist').replaceChildren(...VP.VET_ORDER.map(id => {
       const left = VP.vetLeft(st, id), late = VP.vetLate(st, id);
-      return el('li', {}, [ic(VP.VET[id].icon), el('span', {}, [VP.VET[id].title + ': ', el('span', { class: left <= 0 ? 'due' : '', text: left <= 0 ? (late ? 'overdue by ' + (late === 1 ? '1 month' : late + ' months') : 'due now') : 'next ' + VP.when(left) })])]);
+      return el('li', {}, [ic(VP.VET[id].icon), el('span', {}, [VP.VET[id].title + ': ', el('span', { class: left <= 0 ? 'due' : '', text: left <= 0 ? (late ? 'late by ' + (late === 1 ? '1 month' : late + ' months') : 'due now') : 'next ' + VP.when(left) })])]);
     }));
     // adoption
     const ready = VP.readiness(st), key = ready.map(r => r.id).join(',') + '|' + Math.floor(st.bond) + '|' + VP.month(st);
@@ -190,38 +370,38 @@
       if (!ready.length) {
         const b = el('button', { class: 'ra-btn ra-btn-primary', type: 'button' }, lbl('gift', 'Hold adoption day'));
         b.addEventListener('click', () => { if (confirm('Hold adoption day for ' + N() + '? ' + N() + ' goes home with a family and gets a page in your Memory Book.')) adoption('game'); });
-        body.append(el('p', { style: 'margin:0 0 .6rem', text: N() + ' is ready for a forever home! Hold adoption day whenever you’re ready to say goodbye. You can keep caring for them as long as you like.' }), b);
+        body.append(el('p', { style: 'margin:0 0 .6rem', text: N() + ' is ready for a forever home! Hold adoption day when you’re ready.' }), b);
       } else {
-        body.append(el('p', { style: 'margin:0 0 .4rem', text: 'Before ' + N() + ' is ready for adoption day:' }),
+        body.append(el('p', { style: 'margin:0 0 .4rem', text: 'To get ' + N() + ' ready:' }),
           el('ul', { style: 'margin:0;padding-left:1.2rem' }, ready.map(r => el('li', { text: r.text }))));
       }
-      if (RA.pets && RA.pets.find(x => x.id === pet.id)) body.append(el('p', { class: 'ra-muted', style: 'margin:.6rem 0 0', text: 'If ' + N() + ' is adopted in real life, they’ll get a page in your Memory Book the next time you visit.' }));
+      if (RA.pets && RA.pets.find(x => x.id === pet.id)) body.append(el('p', { class: 'ra-muted', style: 'margin:.6rem 0 0', text: 'If ' + N() + ' gets adopted for real, you’ll see it here!' }));
     }
-    // buttons
-    document.querySelectorAll('#vp-acts [data-act]').forEach(b => {
-      const id = b.getAttribute('data-act'), why = VP.blocked(st, id, pet, h);
-      b.setAttribute('aria-disabled', why ? 'true' : 'false');
-      const a = VP.actions(pet).find(x => x.id === id);
-      let hint = a.hint;
-      if (id === 'lights') hint = st.lights ? (night ? 'Bedtime: turn off' : 'On') : 'Off';
-      if (id === 'clean' && st.messes) hint = st.messes === 1 ? '1 mess' : st.messes + ' messes';
-      b.querySelector('small').textContent = why ? 'Not now' : hint;
-      b.setAttribute('title', why || a.hint);
-    });
-    // the handheld screen
+    // the device
     const alerts = VP.alerts(st, pet, h);
-    $('vp-icons').replaceChildren(...alerts.slice(0, 5).map(a => el('span', {}, [ic(a.icon)])));
-    $('vp-screen').classList.toggle('dark', !st.lights);
-    $('vp-screen').querySelectorAll('.vp-bubble,.vp-mess').forEach(n => n.remove());
-    if (alerts.length && !(night && !st.lights)) $('vp-screen').append(el('span', { class: 'vp-bubble', 'aria-hidden': 'true' }, [ic(alerts[0].icon)]));
-    for (let i = 0; i < st.messes; i++) $('vp-screen').append(el('span', { class: 'vp-mess', 'aria-hidden': 'true', style: 'left:' + (14 + i * 9) + '%' }, [ic('poop')]));
+    const ms = menus();
+    menuBtns().forEach((b, i) => {
+      const need = needsFor(ms[i]);
+      b.querySelectorAll('.vp-dot').forEach(d => d.remove());
+      if (need) b.append(el('span', { class: 'vp-dot', 'aria-hidden': 'true' }));
+      b.setAttribute('aria-label', menuLabel(i));
+    });
+    const view = $('vp-view');
+    view.classList.toggle('dark', !st.lights);
+    const badge = $('vp-alert');
+    badge.classList.toggle('on', alerts.length > 0);
+    badge.replaceChildren(...(alerts.length ? [ic(alerts[0].icon), alerts.length > 1 ? ' ' + alerts.length : ''] : []));
+    view.querySelectorAll('.vp-bubble,.vp-mess').forEach(n => n.remove());
+    if (alerts.length && !(night && !st.lights)) view.append(el('span', { class: 'vp-bubble' }, [ic(alerts[0].icon)]));
+    for (let i = 0; i < st.messes; i++) view.append(el('span', { class: 'vp-mess', style: 'left:' + (10 + i * 9) + '%' }, [ic('poop')]));
+    if (sub && sub.items) paintSub();
     $('vp-log').replaceChildren(...st.log.slice(0, 6).map(l => el('li', { text: 'Month ' + (l.m + 1) + ': ' + l.text })));
     document.title = (alerts.length ? '(' + alerts.length + ') ' : '') + N() + ' · Virtual Foster Pet';
     // say new needs out loud, once
     const ids = alerts.map(a => a.id);
     if (lastAlerts && fromTimer) {
       const fresh = alerts.filter(a => !lastAlerts.includes(a.id));
-      if (fresh.length) RA.say(VP.list(fresh.map(a => a.text)) + '.');
+      if (fresh.length) { const t = VP.list(fresh.map(a => a.text)) + '!'; RA.say(t); msg(t); RA.beep('flip'); }
     }
     lastAlerts = ids;
     draw(0);
@@ -229,11 +409,11 @@
 
   function dayPart(h) { return VP.isNight(h) ? 'night' : h < 12 ? 'morning' : 'afternoon'; }
   function draw(t) {
-    const cv = $('vp-scene'), h = hour(), sleep = VP.isNight(h) && !st.lights;
+    const cv = $('vp-scene'); if (!cv) return;
+    const h = hour(), sleep = VP.isNight(h) && !st.lights;
     ST.drawScene(cv, 'foster', { species: pet.species, coat: RA.petCoat(pet), time: dayPart(h), sleep: sleep || (VP.isNight(h)), still: motionOff() }, t);
     if (portrait) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(portrait, 50, 46, 26, 26); }
-    const where = sleep ? ' The lights are off.' : '';
-    cv.setAttribute('aria-label', N() + ' at home, ' + ({ morning: 'in the morning', afternoon: 'in the afternoon', night: 'at night' })[dayPart(h)] + '.' + where + ' ' + VP.mood(st, pet, h) + (st.messes ? ' There ' + (st.messes === 1 ? 'is a mess' : 'are ' + st.messes + ' messes') + ' on the floor.' : ''));
+    $('vp-scene-desc').textContent = N() + ' at home, ' + ({ morning: 'in the morning', afternoon: 'in the afternoon', night: 'at night' })[dayPart(h)] + '.' + (sleep ? ' Lights off.' : '') + ' ' + VP.mood(st, pet, h) + (st.messes ? ' ' + (st.messes === 1 ? 'One mess' : st.messes + ' messes') + ' on the floor.' : '');
   }
   function loop() {
     cancelAnimationFrame(anim);
@@ -243,26 +423,44 @@
   function pop(icon) {
     if (motionOff()) return;
     const p = el('span', { class: 'vp-pop', 'aria-hidden': 'true' }, [ic(icon)]);
-    $('vp-screen').append(p); setTimeout(() => p.remove(), 1300);
+    $('vp-view').append(p); setTimeout(() => p.remove(), 1300);
   }
   function act(id) {
     catchUp();
     const why = VP.blocked(st, id, pet, hour());
-    if (why) { RA.say(why); RA.beep('wrong'); return; }
+    if (why) { RA.say(why); msg(why); RA.beep('wrong'); return; }
     const r = VP.act(st, id, pet, hour());
-    RA.beep(r.sound); pop(r.icon); save(); refresh(); RA.say(r.text);
+    RA.beep(r.sound); pop(r.icon); save(); refresh(); RA.say(r.text); msg(r.text);
+  }
+  function playGame(id) {
+    catchUp();
+    const why = VP.canPlay(st, pet, hour());
+    if (why) { RA.say(why); msg(why); RA.beep('wrong'); return; }
+    GAMES[id]();
+  }
+  function setPaused(on) {
+    catchUp(); st.paused = on;
+    VP.addLog(st, on ? 'A pet sitter is watching ' + N() + '. Time is paused.' : 'You’re back! Time is running again.');
+    save(); syncSettings(); refresh();
+    RA.say(on ? 'Pet sitter on. Time is paused.' : 'Pet sitter off. Time is running.');
+  }
+  function goAll() {
+    save(); try { history.replaceState(null, '', RA.link('foster.html')); } catch (e) { /* */ }
+    const name = pet ? pet.name : 'Your pet';
+    buildStart(); $('vp-h').focus(); RA.say('Saved! ' + name + ' will be here when you come back.');
   }
   function backToPet() {
-    show('vp-play'); catchUp(); adoptKey = ''; refresh(); loop(); startTimer(); $('vp-name-h').focus();
+    show('vp-play'); catchUp(); adoptKey = ''; refresh(); loop(); startTimer();
+    if (sel >= 0) menuBtns()[sel].focus(); else $('vp-name-h').focus();
   }
 
   /* ── Links ── */
   function copy(text, ok) {
-    const done = () => RA.say(ok);
+    const done = () => { RA.say(ok); msg('Copied!'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback(text, ok));
     else fallback(text, ok);
   }
-  function fallback(text, ok) { const i = $('vp-url'); i.value = text; i.focus(); i.select(); RA.say('Select and copy the link in the box. ' + ok); }
+  function fallback(text, ok) { const d = $('vp-linkbox'); if (d) d.open = true; const i = $('vp-url'); i.value = text; i.focus(); i.select(); RA.say('Copy the link in the box. ' + ok); }
 
   /* ── Games: shared bits ── */
   function openGame(title, icon) {
@@ -273,21 +471,35 @@
     return box;
   }
   function backButton(text) { return el('button', { class: 'ra-btn', type: 'button', onclick: backToPet }, lbl('arrow-left', text || 'Back to ' + N())); }
-  function finishGame(box, res, lines, again) {
+  /* A "Did you know?" fact after each game, on what the game was about */
+  function tip(re) {
+    const pool = petFacts().filter(q => !re || re.test(q.q + ' ' + q.explain));
+    const use = pool.length ? pool : petFacts();
+    const fresh = use.filter(q => !st.facts.includes(VP.fid(q)));
+    const from = fresh.length ? fresh : use;
+    const q = from[Math.floor(Math.random() * from.length)];
+    if (!q) return null;
+    VP.learnFact(st, q);
+    return el('div', { class: 'vp-tip' }, [el('p', { style: 'margin:0 0 .2rem' }, [el('strong', {}, lbl('lightbulb', 'Did you know? ')), q.explain]), srcLink(q.source)]);
+  }
+  function finishGame(box, res, lines, again, re) {
     const before = Object.assign({}, st.m), bond = st.bond;
-    VP.played(st, res); save();
+    VP.played(st, res);
+    const t = re === false ? null : tip(re);
+    save();
     const up = VP.NEEDS.filter(n => Math.round(st.m[n.id]) > Math.round(before[n.id])).map(n => n.label);
     const gained = Math.floor(st.bond) > Math.floor(bond);
     const end = el('div', { class: 'ra-feedback ra-feedback-good' }, [
-      el('h3', { id: 'vp-done-h', tabindex: '-1', style: 'margin:0 0 .4rem' }, lbl('trophy', 'Nice playing!')),
-      ...lines.filter(Boolean).map(t => el('p', { style: 'margin:.2rem 0', text: t })),
-      up.length ? el('p', { style: 'margin:.2rem 0', text: 'It helped ' + N() + '’s ' + VP.list(up.map(x => x.toLowerCase())) + '.' }) : null,
-      gained ? el('p', { style: 'margin:.2rem 0', text: N() + ' earned a new heart of trust!' }) : null]);
-    box.append(end, el('div', { class: 'ra-row' }, [el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: again }, lbl('rotate', 'Play again')), backButton()]));
+      el('h3', { id: 'vp-done-h', tabindex: '-1', style: 'margin:0 0 .4rem' }, lbl('trophy', 'Great job!')),
+      ...lines.filter(Boolean).map(x => el('p', { style: 'margin:.2rem 0', text: x })),
+      up.length ? el('p', { style: 'margin:.2rem 0', text: VP.list(up) + ' went up!' }) : null,
+      gained ? el('p', { style: 'margin:.2rem 0' }, lbl('heart', 'New heart of trust!')) : null]);
+    box.append(end, t || '', el('div', { class: 'ra-row' }, [el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: again }, lbl('rotate', 'Play again')), backButton()]));
     RA.beep('win');
     $('vp-done-h').focus();
   }
-  function srcLink(s) { return s ? el('p', { class: 'ra-muted', style: 'margin:.4rem 0 0' }, ['Source: ', el('a', { href: s.url, text: s.name })]) : null; }
+  function petFacts() { const p = VP.factPool(FACTS.QUESTIONS, pet, null); return p.first.concat(p.rest); }
+  function srcLink(s) { return s ? el('p', { class: 'ra-muted', style: 'margin:.3rem 0 0' }, ['Source: ', el('a', { href: s.url, text: s.name })]) : null; }
 
   /* ── Fact Time: questions about this kind of pet, picked for what it needs most ── */
   function factTime() {
@@ -296,7 +508,7 @@
     const care = al.length ? VP.careFor(al[0].id) : null;
     const qs = VP.pickFacts(st, FACTS.QUESTIONS, pet, care, 5);
     let i = 0, right = 0, learned = 0;
-    box.append(el('p', { text: 'Learn with ' + N() + '. Every right answer cheers ' + N() + ' up and builds trust.' + (care ? ' Some questions are about ' + FACTS.CARE[care].text + ', because that’s what ' + N() + ' needs most right now.' : '') }));
+    box.append(el('p', { class: 'vp-lede', text: 'Answer to cheer up ' + N() + '!' }));
     const cv = el('canvas', { width: '160', height: '96', role: 'img', 'aria-label': N() + ' hosts Fact Time from behind a podium.' });
     box.append(el('div', { class: 'vp-stage-box' }, [cv]));
     const area = el('div'); box.append(area);
@@ -315,17 +527,17 @@
       if (ok) { right++; if (VP.learnFact(st, q)) learned++; save(); }
       paint(ok ? 'right' : 'wrong'); RA.beep(ok ? 'right' : 'wrong');
       const fb = el('div', { class: 'ra-feedback ' + (ok ? 'ra-feedback-good' : 'ra-feedback-bad') }, [
-        el('p', { style: 'margin:0 0 .3rem' }, [el('strong', { text: ok ? 'Right! ' : 'Not quite. ' }), ok ? '' : 'The answer is: ' + q.choices[q.answer] + '. ']),
+        el('p', { style: 'margin:0 0 .3rem' }, [el('strong', { text: ok ? 'Yes! ' : 'So close! ' }), ok ? '' : 'It’s ' + q.choices[q.answer] + '. ']),
         el('p', { style: 'margin:0', text: q.explain }), srcLink(q.source)]);
-      const nx = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { i++; if (i < qs.length) ask(); else done(); } }, i + 1 < qs.length ? ['Next question'] : ['See how you did']);
+      const nx = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { i++; if (i < qs.length) ask(); else done(); } }, i + 1 < qs.length ? ['Next'] : ['All done!']);
       area.append(fb, el('div', { class: 'ra-row' }, [nx]));
-      RA.say((ok ? 'Right! ' : 'Not quite. The answer is ' + q.choices[q.answer] + '. ') + q.explain);
+      RA.say((ok ? 'Yes! ' : 'So close! It’s ' + q.choices[q.answer] + '. ') + q.explain);
       nx.focus();
     }
     function done() {
       area.replaceChildren();
-      finishGame(box, { game: 'facts', score: right }, ['You got ' + right + ' of ' + qs.length + ' right.',
-        learned ? N() + ' learned ' + (learned === 1 ? 'a new fact' : learned + ' new facts') + ' with you. That’s ' + st.facts.length + (st.facts.length === 1 ? ' fact' : ' facts') + ' in all.' : 'You’ve learned ' + st.facts.length + (st.facts.length === 1 ? ' fact' : ' facts') + ' together so far.'], factTime);
+      finishGame(box, { game: 'facts', score: right }, [right + ' of ' + qs.length + ' right!',
+        learned ? (learned === 1 ? '1 new fact' : learned + ' new facts') + ' learned. ' + st.facts.length + ' in all!' : st.facts.length + (st.facts.length === 1 ? ' fact' : ' facts') + ' learned together so far.'], factTime, false);
     }
     ask();
   }
@@ -334,7 +546,7 @@
   function fetchGame() {
     const dog = VP.isDog(pet), toy = dog ? 'ball' : 'feather', ROUNDS = 5;
     const box = openGame(dog ? 'Fetch' : 'Wand Chase', dog ? 'baseball' : 'feather');
-    box.append(el('p', { text: dog ? 'Throw the ball to where ' + N() + ' is waiting. Stop the power meter in the green zone, and ' + N() + ' catches it and brings it back.' : 'Toss the feather wand to where ' + N() + ' is crouching. Stop the power meter in the green zone, and ' + N() + ' pounces on it.' }));
+    box.append(el('p', { class: 'vp-lede', text: 'Stop the meter in the green zone!' }));
     const cv = el('canvas', { width: '160', height: '96', role: 'img', 'aria-label': 'The backyard' });
     box.append(el('div', { class: 'vp-stage-box' }, [cv]));
     let mode = motionOff() ? 'pick' : 'move', pace = 'calm', round = 0, catches = 0, zone = [4, 6], power = 1, dir = 1, meterT = 0, busy = false;
@@ -347,11 +559,11 @@
     const range = el('input', { type: 'range', id: 'vp-range', min: '1', max: '10', step: '1', value: '5', style: 'width:min(100%,420px)' });
     const pickRow = el('div', { class: 'ra-row', style: 'justify-content:center' }, [el('label', { for: 'vp-range', text: 'Throw power' }), range]);
     const throwBtn = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', style: 'min-width:12rem;font-size:1.2rem' }, lbl(toy === 'ball' ? 'baseball' : 'feather', dog ? 'Throw!' : 'Toss!'));
-    const modes = el('fieldset', { style: 'border:0;padding:0;margin:.8rem 0' }, [el('legend', { style: 'font-weight:700', text: 'How to choose the power' }),
-      el('div', { class: 'ra-row' }, [['move', 'Moving meter'], ['pick', 'Pick the power myself']].map(([v, t]) => el('label', {}, [el('input', { type: 'radio', name: 'vp-fmode', value: v, checked: mode === v, onchange: () => { mode = v; setup(); } }), ' ' + t])))]);
-    const paces = el('fieldset', { style: 'border:0;padding:0;margin:0 0 .8rem' }, [el('legend', { style: 'font-weight:700', text: 'Meter speed' }),
+    const modes = el('fieldset', { style: 'border:0;padding:0;margin:.8rem 0' }, [el('legend', { style: 'font-weight:700', text: 'Power meter' }),
+      el('div', { class: 'ra-row' }, [['move', 'Moving'], ['pick', 'I pick']].map(([v, t]) => el('label', {}, [el('input', { type: 'radio', name: 'vp-fmode', value: v, checked: mode === v, onchange: () => { mode = v; setup(); } }), ' ' + t])))]);
+    const paces = el('fieldset', { style: 'border:0;padding:0;margin:0 0 .8rem' }, [el('legend', { style: 'font-weight:700', text: 'Speed' }),
       el('div', { class: 'ra-row' }, [['calm', 'Calm'], ['normal', 'Normal'], ['fast', 'Fast']].map(([v, t]) => el('label', {}, [el('input', { type: 'radio', name: 'vp-fpace', value: v, checked: pace === v, onchange: () => { pace = v; setup(); } }), ' ' + t])))]);
-    box.append(status, meter, ptext, pickRow, el('div', { class: 'ra-row', style: 'justify-content:center;margin:.6rem 0' }, [throwBtn]), modes, paces, el('div', { class: 'ra-row' }, [backButton('Stop and go back')]));
+    box.append(status, meter, ptext, pickRow, el('div', { class: 'ra-row', style: 'justify-content:center;margin:.6rem 0' }, [throwBtn]), modes, paces, el('div', { class: 'ra-row' }, [backButton('Stop')]));
     function showMeter(p) {
       meter.querySelectorAll('span').forEach((s, i) => { s.classList.toggle('zone', i + 1 >= zone[0] && i + 1 <= zone[1]); s.classList.toggle('on', p != null && i + 1 <= p); });
       ptext.textContent = p == null ? '' : 'Power ' + p;
@@ -367,7 +579,7 @@
     range.addEventListener('input', () => showMeter(+range.value));
     function next() {
       zone = VP.fetchZone(); petX = (px(zone[0]) + px(zone[1])) / 2; ballX = null; mood = ''; busy = false;
-      const t = 'Throw ' + (round + 1) + ' of ' + ROUNDS + '. ' + N() + ' is waiting between ' + zone[0] + ' and ' + zone[1] + '.';
+      const t = 'Throw ' + (round + 1) + ' of ' + ROUNDS + '. ' + N() + ' waits at ' + zone[0] + ' to ' + zone[1] + '.';
       status.textContent = t; RA.say(t); paint(); setup(); throwBtn.disabled = false;
     }
     async function toss() {
@@ -382,33 +594,34 @@
       }
       ballX = x1; ballY = 76;
       let msg;
-      if (res === 'catch') { catches++; mood = 'catch'; petX = x1; msg = dog ? 'Caught it! ' + N() + ' brings the ball back, tail wagging.' : 'Pounce! ' + N() + ' caught the feather.'; RA.beep('right'); }
-      else { mood = ''; msg = (res === 'short' ? 'A little short: it landed at ' + p + '.' : 'Too far: it landed at ' + p + '.') + ' ' + N() + ' was waiting between ' + zone[0] + ' and ' + zone[1] + '.'; RA.beep('wrong'); }
+      if (res === 'catch') { catches++; mood = 'catch'; petX = x1; msg = dog ? 'Caught it! Good dog!' : 'Pounce! Got it!'; RA.beep('right'); }
+      else { mood = ''; msg = (res === 'short' ? 'Too short! ' : 'Too far! ') + 'It landed at ' + p + '.'; RA.beep('wrong'); }
       paint(); status.textContent = msg; RA.say(msg);
       await wait(1300);
       round++;
       if (round < ROUNDS) { next(); throwBtn.focus(); }
       else { throwBtn.disabled = true; clearInterval(meterT); [meter, ptext, pickRow, modes, paces].forEach(n => { n.hidden = true; }); throwBtn.parentNode.hidden = true;
-        finishGame(box, { game: 'fetch', score: catches, rounds: ROUNDS }, ['You and ' + N() + ' made ' + catches + ' of ' + ROUNDS + ' catches.', (st.best.fetch || 0) <= catches && catches ? 'That’s your best yet!' : null], fetchGame); }
+        finishGame(box, { game: 'fetch', score: catches, rounds: ROUNDS }, [catches + ' of ' + ROUNDS + ' catches!', (st.best.fetch || 0) <= catches && catches ? 'Your best yet!' : null], fetchGame, /exercise|walk|play|run|energy/i); }
     }
     throwBtn.addEventListener('click', toss);
     next();
     $('vp-game-h').focus();
   }
 
+
   /* ── Toy Search: say a toy's name, the pet sniffs for it, and you help it learn the word ── */
   function toySearch() {
     const box = openGame('Toy Search', 'magnifying-glass'), ROUNDS = 4;
-    box.append(el('p', { text: 'Hide toys under the cushions, then say a toy’s name. ' + N() + ' sniffs for it. If ' + N() + ' picks the wrong cushion, help them find the right one. Every find teaches ' + N() + ' more toy words.' }));
+    box.append(el('p', { class: 'vp-lede', text: 'Name a toy and help ' + N() + ' sniff it out!' }));
     const vocab = el('p', { class: 'ra-muted' });
     const status = el('p', { id: 'vp-tstatus', tabindex: '-1', style: 'font-weight:700' });
     const ul = el('ul', { class: 'vp-cushions', 'aria-label': 'Cushions' });
     const controls = el('div', { class: 'vp-say' });
-    box.append(vocab, status, ul, controls, el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [backButton('Stop and go back')]));
+    box.append(vocab, status, ul, controls, el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [backButton('Stop')]));
     let round = 0, score = 0, spots = [], open = [], phase = 'look', want = null, sniff = -1;
     const learnedNow = [];
     const toy = id => VP.TOYS.find(t => t.id === id);
-    function words() { const k = VP.knownWords(st).map(id => toy(id).label); vocab.textContent = k.length ? N() + ' knows these toy words: ' + k.join(', ') + '.' : N() + ' doesn’t know any toy words yet.'; }
+    function words() { const k = VP.knownWords(st).map(id => toy(id).label); vocab.textContent = k.length ? 'Toy words ' + N() + ' knows: ' + k.join(', ') + '.' : 'No toy words yet. Let’s teach some!'; }
     function draw() {
       ul.replaceChildren(...spots.map((id, i) => {
         const t = toy(id), shown = open[i];
@@ -424,15 +637,15 @@
       const n = VP.knownWords(st).length >= 3 ? 4 : 3;
       spots = RA.shuffle(VP.toysFor(pet)).slice(0, n).map(t => t.id); open = spots.map(() => true); phase = 'look'; sniff = -1; want = null;
       words(); draw();
-      say('Round ' + (round + 1) + ' of ' + ROUNDS + '. Remember where each toy is: ' + spots.map((id, i) => 'cushion ' + (i + 1) + ', ' + toy(id).label).join('; ') + '.');
-      controls.replaceChildren(el('button', { class: 'ra-btn ra-btn-primary', type: 'button', id: 'vp-hide', onclick: hide }, lbl('hand', 'Hide the toys')));
+      say('Round ' + (round + 1) + ' of ' + ROUNDS + '. Remember the toys! ' + spots.map((id, i) => (i + 1) + ': ' + toy(id).label).join(', ') + '.');
+      controls.replaceChildren(el('button', { class: 'ra-btn ra-btn-primary', type: 'button', id: 'vp-hide', onclick: hide }, lbl('hand', 'Hide them!')));
       $('vp-hide').focus();
     }
     function hide() {
       open = spots.map(() => false); phase = 'say'; draw();
-      say('Say a toy’s name for ' + N() + ' to find.');
+      say('Which toy should ' + N() + ' find?');
       controls.replaceChildren(...RA.shuffle(spots).map(id => el('button', { class: 'ra-btn', type: 'button', onclick: () => ask(id) },
-        [ic(toy(id).icon), ' Find the ' + toy(id).label + '!', VP.knowsWord(st, id) ? el('span', { class: 'vp-know', text: ' (knows this word)' }) : null])));
+        [ic(toy(id).icon), ' Find the ' + toy(id).label + '!', VP.knowsWord(st, id) ? el('span', { class: 'vp-know', text: ' (knows it)' }) : null])));
       controls.querySelector('button').focus();
     }
     async function ask(id) {
@@ -440,18 +653,18 @@
       want = id; phase = 'sniff'; controls.replaceChildren();
       const g = VP.guess(st, id, spots);
       sniff = g; draw();
-      say('“Find the ' + toy(id).label + '!” ' + N() + ' sniffs at cushion ' + (g + 1) + '…');
+      say('Sniff, sniff… ' + N() + ' checks cushion ' + (g + 1) + '…');
       RA.beep('flip');
       await wait(1100);
       open[g] = true; sniff = -1;
       if (spots[g] === id) {
         score += 2; const learned = VP.learnWord(st, id, 1); if (learned) learnedNow.push(toy(id).label); save();
         phase = 'done'; draw(); RA.beep('right');
-        say(N() + ' found the ' + toy(id).label + '! Good find.' + (learned ? ' ' + N() + ' learned the word “' + toy(id).label + '”!' : ''));
+        say('Found it! Good nose!' + (learned ? ' New word: “' + toy(id).label + '”!' : ''));
         nextButton();
       } else {
         phase = 'help'; draw(); RA.beep('wrong');
-        say(N() + ' found the ' + toy(spots[g]).label + ' instead. Help ' + N() + ': which cushion has the ' + toy(id).label + '?');
+        say('Oops, that’s the ' + toy(spots[g]).label + '. Where’s the ' + toy(id).label + '?');
         ul.querySelector('[aria-disabled="false"]').focus();
       }
     }
@@ -460,10 +673,10 @@
       if (spots[i] === want) {
         score += 1; const learned = VP.learnWord(st, want, 1); if (learned) learnedNow.push(toy(want).label); save();
         draw(); RA.beep('right');
-        say('You showed ' + N() + ' the ' + toy(want).label + '. ' + (learned ? N() + ' learned the word “' + toy(want).label + '”!' : N() + ' is learning that word.'));
+        say('That’s it! ' + (learned ? 'New word: “' + toy(want).label + '”!' : N() + ' is learning “' + toy(want).label + '”.'));
       } else {
         const c = spots.indexOf(want); open[c] = true; draw(); RA.beep('wrong');
-        say('That was the ' + toy(spots[i]).label + '. The ' + toy(want).label + ' was under cushion ' + (c + 1) + '.');
+        say('That’s the ' + toy(spots[i]).label + '. The ' + toy(want).label + ' was under ' + (c + 1) + '.');
       }
       nextButton();
     }
@@ -473,18 +686,19 @@
       controls.replaceChildren(el('button', { class: 'ra-btn ra-btn-primary', type: 'button', id: 'vp-tnext', onclick: () => {
         if (!last) return next();
         controls.replaceChildren(); ul.hidden = true; status.hidden = true; words();
-        finishGame(box, { game: 'toys', score: Math.round(score / 2) }, ['You scored ' + score + ' points.', learnedNow.length ? N() + ' learned ' + VP.list(learnedNow.map(w => '“' + w + '”')) + '!' : null, vocab.textContent], toySearch);
-      } }, [last ? 'See how you did' : 'Next round']));
+        finishGame(box, { game: 'toys', score: Math.round(score / 2) }, [score + ' points!', learnedNow.length ? 'New words: ' + VP.list(learnedNow.map(w => '“' + w + '”')) + '!' : null, vocab.textContent], toySearch, /toy|play|bored|smell|nose|scent/i);
+      } }, [last ? 'All done!' : 'Next round']));
       $('vp-tnext').focus();
     }
     next();
   }
 
+
   /* ── Trick Training: watch the routine, then give the cues in the same order ── */
   function trickTraining() {
     const box = openGame('Trick Training', 'wand-magic-sparkles');
     const pool = VP.trickPool(st, pet), MAX = 6;
-    box.append(el('p', { text: 'Watch the routine, then give ' + N() + ' the cues in the same order. Each routine you get right is a practice for every trick in it. After ' + VP.TRICK_KNOWN + ' good practices, ' + N() + ' knows a trick, and new tricks open up.' }));
+    box.append(el('p', { class: 'vp-lede', text: 'Watch the routine, then repeat it!' }));
     const petBox = el('div', { class: 'vp-trickpet' });
     const pc = SP.canvas(pet.species === 'cat' ? 'cat' : 'dog', 8, { coat: RA.petCoat(pet) }); pc.setAttribute('role', 'img'); pc.setAttribute('aria-label', N());
     petBox.append(pc);
@@ -492,7 +706,7 @@
     const routine = el('ol', { class: 'vp-routine', 'aria-label': 'The routine' });
     const cues = el('ul', { class: 'vp-cues', 'aria-label': 'Cues' });
     const controls = el('div', { class: 'ra-row', style: 'justify-content:center;margin:.8rem 0' });
-    box.append(petBox, status, routine, controls, cues, el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [backButton('Stop and go back')]));
+    box.append(petBox, status, routine, controls, cues, el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [backButton('Stop')]));
     let seq = [], pos = 0, len = 2, done = 0, phase = 'watch';
     const learnedNow = [];
     const trick = id => pool.find(t => t.id === id);
@@ -507,15 +721,15 @@
       routine.hidden = false;
       routine.replaceChildren(...seq.map(id => el('li', {}, lbl(trick(id).icon, trick(id).label))));
       drawCues(); controls.replaceChildren();
-      say('Routine ' + (done + 1) + ': ' + seq.map(id => trick(id).label).join(', then ') + '. Watch ' + N() + '.');
+      say('Routine ' + (done + 1) + ': ' + seq.map(id => trick(id).label).join(', ') + '. Watch!');
       for (const id of seq) { perform(id); await wait(850); }
-      const go = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', id: 'vp-kgo', onclick: begin }, lbl('play', 'I’m ready, hide the routine'));
+      const go = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', id: 'vp-kgo', onclick: begin }, lbl('play', 'Ready!'));
       controls.replaceChildren(go); go.focus();
     }
     function begin() {
       phase = 'cue'; controls.replaceChildren();
       routine.replaceChildren(...seq.map((_, i) => el('li', { text: 'Cue ' + (i + 1) })));
-      drawCues(); say('Give the ' + seq.length + ' cues in order.');
+      drawCues(); say('Your turn! ' + seq.length + ' cues.');
       cues.querySelector('button').focus();
     }
     async function cue(id) {
@@ -524,21 +738,21 @@
       if (id === seq[pos]) {
         const li = routine.children[pos]; li.classList.add('done'); li.replaceChildren(...lbl(trick(id).icon, trick(id).label));
         pos++; RA.beep('flip');
-        if (pos < seq.length) { RA.say(trick(id).label + '. Good.'); return; }
+        if (pos < seq.length) { RA.say(trick(id).label + '!'); return; }
         phase = 'praise'; done++;
         const learned = VP.practice(st, seq).filter((v, i, a) => a.indexOf(v) === i); save();
         learned.forEach(x => learnedNow.push(trick(x).label));
         RA.beep('right');
-        say('Perfect routine! Good ' + (VP.isDog(pet) ? 'dog' : 'cat') + ', and a treat.' + (learned.length ? ' ' + N() + ' learned ' + VP.list(learned.map(x => trick(x).label.toLowerCase())) + '!' : ''));
+        say('Perfect! Good ' + (VP.isDog(pet) ? 'dog' : 'cat') + '!' + (learned.length ? ' New trick: ' + VP.list(learned.map(x => trick(x).label)) + '!' : ''));
         drawCues();
         if (len >= MAX) return end();
         len++;
-        const nx = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start }, ['Next routine (' + len + ' cues)']);
-        controls.replaceChildren(nx, el('button', { class: 'ra-btn', type: 'button', onclick: end }, ['Finish training']));
+        const nx = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start }, ['Next (' + len + ' cues)']);
+        controls.replaceChildren(nx, el('button', { class: 'ra-btn', type: 'button', onclick: end }, ['Finish']));
         nx.focus();
       } else {
         phase = 'over'; RA.beep('wrong');
-        say(N() + ' looks confused. The next cue was ' + trick(seq[pos]).label.toLowerCase() + '.');
+        say('Oops! Next was ' + trick(seq[pos]).label + '.');
         routine.replaceChildren(...seq.map(x => el('li', {}, lbl(trick(x).icon, trick(x).label))));
         await wait(600);
         end();
@@ -547,10 +761,155 @@
     function end() {
       controls.replaceChildren(); cues.hidden = true; routine.hidden = true;
       const known = VP.knownTricks(st).map(id => (VP.tricksFor(pet).find(t => t.id === id) || {}).label).filter(Boolean);
-      finishGame(box, { game: 'tricks', score: done, rounds: done + 1 }, [done ? 'You and ' + N() + ' nailed ' + (done === 1 ? '1 routine' : done + ' routines') + '.' : 'Training takes patience. Try again!',
-        learnedNow.length ? 'New tricks: ' + learnedNow.join(', ') + '.' : null, known.length ? N() + ' knows: ' + known.join(', ') + '.' : null], trickTraining);
+      finishGame(box, { game: 'tricks', score: done, rounds: done + 1 }, [done ? 'You nailed ' + (done === 1 ? '1 routine' : done + ' routines') + '!' : 'Practice makes perfect. Try again!',
+        learnedNow.length ? 'New tricks: ' + learnedNow.join(', ') + '!' : null, known.length ? N() + ' knows: ' + known.join(', ') + '.' : null], trickTraining, /train|reward|treat|play/i);
     }
     start();
+    $('vp-game-h').focus();
+  }
+
+
+  /* ── Grooming: pick a tool, then tap a spot that needs it ── */
+  function groomGame() {
+    const dog = VP.isDog(pet), tools = VP.groomTools(pet);
+    const box = openGame(dog ? 'Bath Time' : 'Brushing', dog ? 'shower' : 'brush');
+    box.append(el('p', { class: 'vp-lede', text: 'Pick a tool, then tap a spot!' }));
+    let spots = VP.groomRound(pet), tool = tools[0].id, oops = 0, done = 0;
+    const need = id => VP.GROOM_NEEDS[id];
+    const toolRow = el('div', { class: 'vp-tools', role: 'group', 'aria-label': 'Tools' }, tools.map(t => {
+      const b = el('button', { class: 'ra-btn', type: 'button', 'data-tool': t.id, 'aria-pressed': t.id === tool ? 'true' : 'false' }, lbl(t.icon, t.label));
+      b.addEventListener('click', () => { tool = t.id; toolRow.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); RA.say(t.label + '!'); });
+      return b;
+    }));
+    const pic = petPic(pet, 6); pic.style.width = '112px'; pic.style.height = '112px'; pic.style.imageRendering = 'pixelated'; pic.style.objectFit = 'contain';
+    const grid = el('ul', { class: 'vp-spots', 'aria-label': 'Spots to groom' });
+    const status = el('p', { style: 'font-weight:700;text-align:center;min-height:1.5em', 'aria-hidden': 'true' });
+    box.append(el('div', { class: 'vp-trickpet' }, [pic]), el('h3', { text: 'Tools' }), toolRow, el('h3', { text: 'Spots' }), grid, status, el('div', { class: 'ra-row' }, [backButton('Stop')]));
+    function paint() {
+      grid.replaceChildren(...spots.map((s, k) => {
+        const n = s.need ? need(s.need) : null;
+        const b = el('button', { class: 'ra-btn vp-spot' + (n ? '' : ' done'), type: 'button', 'data-spot': String(k), 'aria-disabled': n ? 'false' : 'true' },
+          [ic(n ? n.icon : 'circle-check'), el('span', { text: s.zone }), el('small', { text: n ? n.label : 'Sparkly!' })]);
+        b.addEventListener('click', () => use(k));
+        return el('li', {}, [b]);
+      }));
+    }
+    function say(t) { status.textContent = t; RA.say(t); }
+    function use(k) {
+      const s = spots[k];
+      if (!s.need) { say(s.zone + ' is already sparkly!'); return; }
+      const was = s.need, r = VP.groomStep(s, tool);
+      if (!r.ok) {
+        oops++; RA.beep('wrong');
+        const want = tools.find(t => t.id === r.want);
+        say('Hmm, ' + s.zone.toLowerCase() + ' needs the ' + (want ? want.label.toLowerCase() : 'other tool') + '.');
+        return;
+      }
+      s.need = r.next; RA.beep(r.next ? 'flip' : 'right');
+      const word = { tangle: 'Tangles gone!', mud: 'Sudsy!', suds: 'Rinsed clean!', teeth: 'Fresh breath!', fuss: 'Calm and happy!' };
+      const left = spots.filter(x => x.need).length;
+      say(r.next ? 'Sudsy! Now rinse the ' + s.zone.toLowerCase() + '.' : (word[was] || 'Nice!') + (left ? ' ' + left + ' to go.' : ''));
+      const focusK = k; paint();
+      const nb = grid.querySelector('[data-spot="' + focusK + '"]'); if (nb) nb.focus();
+      if (!left) { done++; finish(); }
+    }
+    function finish() {
+      const score = Math.max(1, 5 - Math.floor(oops / 2));
+      [toolRow, grid].forEach(n => { n.hidden = true; });
+      box.querySelectorAll('h3:not(#vp-done-h)').forEach(h => { if (h.textContent === 'Tools' || h.textContent === 'Spots') h.hidden = true; });
+      finishGame(box, { game: 'groom', score }, [N() + ' is sparkling clean!', oops ? null : 'Perfect, no mix-ups!'], groomGame, dog ? /groom|brush|bath|teeth|dental|coat|nail/i : /groom|brush|hair|teeth|dental|coat|nail/i);
+    }
+    paint();
+    $('vp-game-h').focus();
+  }
+
+  /* ── Puzzle Feeder: find the kibble under the lids. The pet's nose says hot, warm or cold. ── */
+  function puzzleGame() {
+    const SIZE = 4, PIECES = 3, TRIES = 12;
+    const box = openGame('Puzzle Feeder', 'puzzle-piece');
+    box.append(el('p', { class: 'vp-lede', text: 'Find ' + PIECES + ' kibbles! ' + N() + '’s nose says hot, warm or cold.' }));
+    let hidden = VP.feederRound(SIZE, PIECES), found = 0, tries = TRIES;
+    const opened = {};
+    const status = el('p', { style: 'font-weight:700;text-align:center;min-height:1.5em', 'aria-hidden': 'true' });
+    const count = el('p', { style: 'text-align:center;margin:.2rem 0', 'aria-hidden': 'true' });
+    const grid = el('ul', { class: 'vp-lids', 'aria-label': 'Puzzle feeder lids, ' + SIZE + ' by ' + SIZE });
+    const WORD = { hot: ['fire', 'Hot! Kibble is right next door.'], warm: ['temperature-high', 'Warm. Getting close!'], cold: ['snowflake', 'Cold. Try somewhere else.'] };
+    box.append(count, grid, status, el('div', { class: 'ra-row' }, [backButton('Stop')]));
+    function lidLabel(c) {
+      const r = Math.floor(c / SIZE) + 1, col = c % SIZE + 1, o = opened[c];
+      return 'Row ' + r + ', lid ' + col + (o ? ': ' + (o === 'found' ? 'kibble found' : o) : '');
+    }
+    function paint() {
+      count.textContent = found + ' of ' + PIECES + ' found · ' + tries + ' sniffs left';
+      grid.replaceChildren(...Array.from({ length: SIZE * SIZE }, (_, c) => {
+        const o = opened[c];
+        const b = el('button', { class: 'vp-lid' + (o ? ' open ' + o : ''), type: 'button', 'data-cell': String(c), 'aria-label': lidLabel(c), 'aria-disabled': o ? 'true' : 'false' },
+          [o ? ic(o === 'found' ? (FA.has('bone') ? 'bone' : 'cookie-bite') : WORD[o][0]) : ic('circle')]);
+        b.addEventListener('click', () => lift(c));
+        return el('li', {}, [b]);
+      }));
+    }
+    function say(t) { status.textContent = t; RA.say(t); }
+    function lift(c) {
+      if (opened[c] || !tries || found >= PIECES) return;
+      tries--;
+      const s = VP.sniff(SIZE, c, hidden.filter(h => opened[h] !== 'found'));
+      opened[c] = s === 'found' ? 'found' : s;
+      if (s === 'found') { found++; RA.beep('right'); say('Crunch! Kibble found! ' + (PIECES - found ? (PIECES - found) + ' to go.' : '')); }
+      else { RA.beep('flip'); say(WORD[s][1]); }
+      paint();
+      const nb = grid.querySelector('[data-cell="' + c + '"]'); if (nb) nb.focus();
+      if (found >= PIECES || !tries) finish();
+    }
+    function finish() {
+      grid.querySelectorAll('.vp-lid').forEach(b => b.setAttribute('aria-disabled', 'true'));
+      finishGame(box, { game: 'puzzle', score: found }, [found === PIECES ? 'All ' + PIECES + ' kibbles found, with ' + tries + ' sniffs to spare!' : found + ' of ' + PIECES + ' kibbles found. Good sniffing!'], puzzleGame,
+        /puzzle|food|feed|meal|eat|bored|mind/i);
+    }
+    paint();
+    $('vp-game-h').focus();
+  }
+
+  /* ── Agility: give the right cue at each obstacle ── */
+  function agilityGame() {
+    const dog = VP.isDog(pet), LEN = 6, all = VP.agilityFor(pet);
+    const box = openGame(dog ? 'Agility' : 'Cat Agility', 'flag-checkered');
+    box.append(el('p', { class: 'vp-lede', text: 'Give the right cue at each obstacle!' }));
+    const course = VP.agilityCourse(pet, LEN);
+    let pos = 0, faults = 0;
+    const t0 = Date.now();
+    const pic = petPic(pet, 4); pic.style.width = '48px'; pic.style.height = '48px'; pic.style.imageRendering = 'pixelated'; pic.style.objectFit = 'contain';
+    const strip = el('ol', { class: 'vp-course', 'aria-label': 'The course' });
+    const status = el('p', { style: 'font-weight:700;text-align:center;min-height:1.5em', 'aria-hidden': 'true' });
+    const cues = el('ul', { class: 'vp-cues', 'aria-label': 'Cues' }, all.map(o => {
+      const b = el('button', { class: 'ra-btn', type: 'button', 'data-cue': o.id }, [ic(o.icon), el('span', { text: o.label })]);
+      b.addEventListener('click', () => cue(o.id));
+      return el('li', {}, [b]);
+    }));
+    const FUN = { jump: 'Boing! Over the jump!', tunnel: 'Whoosh! Through the tunnel!', weave: 'Zig, zag, zoom!', climb: 'Up and over the A-frame!', tire: 'Right through the tire!', hop: 'Hop! Up on the box!', beam: 'Steady paws on the beam!', hoop: 'Leap! Through the hoop!' };
+    box.append(strip, status, el('h3', { text: 'Cues' }), cues, el('div', { class: 'ra-row', style: 'margin-top:.8rem' }, [backButton('Stop')]));
+    function paint() {
+      strip.replaceChildren(...course.map((o, k) => el('li', { class: k < pos ? 'done' : k === pos ? 'now' : '', 'aria-current': k === pos ? 'step' : null },
+        [k === pos ? pic : '', ic(k < pos ? 'circle-check' : o.icon), el('span', { text: (k + 1) + '. ' + o.label + (k < pos ? ' (done)' : '') })])));
+    }
+    function say(t) { status.textContent = t; RA.say(t); }
+    function next() { if (pos < course.length) say('Next up: ' + course[pos].label + '!'); }
+    function cue(id) {
+      if (pos >= course.length) return;
+      const o = course[pos];
+      if (id !== o.id) { faults++; RA.beep('wrong'); say('Oops! That’s the ' + o.label.toLowerCase() + '. Try again!'); return; }
+      RA.beep('right'); pos++;
+      paint();
+      if (pos >= course.length) { finish(); return; }
+      say(FUN[o.id] + ' Next: ' + course[pos].label + '!');
+    }
+    function finish() {
+      const secs = Math.round((Date.now() - t0) / 1000), score = Math.max(1, LEN - faults);
+      cues.hidden = true; box.querySelectorAll('h3').forEach(h => { if (h.textContent === 'Cues') h.hidden = true; });
+      finishGame(box, { game: 'agility', score, rounds: LEN }, [(faults ? 'Finished with ' + (faults === 1 ? '1 oops' : faults + ' oopses') : 'Clean run, zero oopses') + '! Time: ' + secs + ' seconds.'], agilityGame,
+        dog ? /exercise|walk|run|energy|active|weight/i : /play|exercise|climb|active|energy|weight/i);
+    }
+    paint(); next();
     $('vp-game-h').focus();
   }
 
@@ -562,12 +921,12 @@
     const box = $('vp-vet'), due = VP.vetDue(st);
     const young = /Kitten|Puppy|Baby/.test(RA.ageGroup(pet.age, pet.species) || '');
     box.replaceChildren(el('h2', { id: 'vp-vet2-h', tabindex: '-1' }, lbl('house-chimney-medical', 'Vet clinic')),
-      el('p', { text: due.length ? N() + ' is due for ' + VP.list(due.map(id => VP.VET[id].title.toLowerCase())) + '.' : N() + ' is all caught up on vet care. Nice work!' }));
+      el('p', { class: 'vp-lede', text: due.length ? N() + ' needs: ' + VP.list(due.map(id => VP.VET[id].title.toLowerCase())) + '.' : N() + ' is all caught up. Great job!' }));
     VP.VET_ORDER.forEach(id => {
       const v = VP.VET[id], left = VP.vetLeft(st, id);
       box.append(el('div', { class: 'vp-panel vp-vetcard' }, [ic(v.icon), el('div', {}, [
         el('h3', { text: v.title }),
-        el('p', {}, [el('strong', { text: left <= 0 ? 'Due now. ' : 'Next ' + VP.when(left) + '. ' }), 'Every ' + (v.every >= VP.YEAR ? 'year' : 'month') + ' of foster care.']),
+        el('p', {}, [el('strong', { text: left <= 0 ? 'Due now! ' : 'Next ' + VP.when(left) + '. ' }), 'Every ' + (v.every >= VP.YEAR ? 'year' : 'month') + '.']),
         el('p', { text: v.what(pet, young) }), el('p', { text: v.why }), srcLink(srcOf(id))])]));
     });
     const area = el('div'); box.append(area);
@@ -582,18 +941,18 @@
       RA.beep('power');
       area.replaceChildren(el('div', { class: 'ra-feedback ra-feedback-good' }, [el('p', { style: 'margin:0', text: r.text })]));
       const srcs = r.done.map(srcOf);
-      const pool = FACTS.QUESTIONS.filter(q => srcs.includes(q.source) && (q.topic === 'pets' || q.topic === (VP.isDog(pet) ? 'dog' : 'cat')));
+      const pool = petFacts().filter(q => srcs.includes(q.source));
       const fresh = pool.filter(q => !st.facts.includes(VP.fid(q)));
       const q = (fresh.length ? fresh : pool)[Math.floor(Math.random() * Math.max(1, (fresh.length ? fresh : pool).length))];
       if (q) {
         const order = RA.shuffle(q.choices.map((c, k) => k));
-        area.append(el('h3', { id: 'vp-vq', tabindex: '-1' }, lbl('circle-question', 'A question from the vet')), el('p', { style: 'font-weight:700', text: q.q }),
+        area.append(el('h3', { id: 'vp-vq', tabindex: '-1' }, lbl('circle-question', 'Pop quiz from the vet!')), el('p', { style: 'font-weight:700', text: q.q }),
           el('ul', { style: 'list-style:none;padding:0;display:grid;gap:.5rem' }, order.map(k => el('li', {}, [el('button', { class: 'ra-btn', type: 'button', 'data-k': k, onclick: () => {
             area.querySelectorAll('[data-k]').forEach(b => { b.disabled = true; if (+b.dataset.k === q.answer) b.prepend(ic('check'), ' '); });
             const ok = k === q.answer; if (ok) { VP.learnFact(st, q); save(); }
             RA.beep(ok ? 'right' : 'wrong');
-            area.append(el('div', { class: 'ra-feedback ' + (ok ? 'ra-feedback-good' : 'ra-feedback-bad') }, [el('p', { style: 'margin:0 0 .3rem' }, [el('strong', { text: ok ? 'Right! ' : 'Not quite. ' }), ok ? '' : 'The answer is: ' + q.choices[q.answer] + '. ']), el('p', { style: 'margin:0', text: q.explain }), srcLink(q.source)]));
-            RA.say((ok ? 'Right! ' : 'The answer is ' + q.choices[q.answer] + '. ') + q.explain);
+            area.append(el('div', { class: 'ra-feedback ' + (ok ? 'ra-feedback-good' : 'ra-feedback-bad') }, [el('p', { style: 'margin:0 0 .3rem' }, [el('strong', { text: ok ? 'Yes! ' : 'So close! ' }), ok ? '' : 'It’s ' + q.choices[q.answer] + '. ']), el('p', { style: 'margin:0', text: q.explain }), srcLink(q.source)]));
+            RA.say((ok ? 'Yes! ' : 'So close! It’s ' + q.choices[q.answer] + '. ') + q.explain);
           } }, [q.choices[k]])]))));
         $('vp-vq').focus();
       }
@@ -611,12 +970,12 @@
     drop(pet.id); RA.collect && RA.collect(pet.id);
     show('vp-adopt');
     const box = $('vp-adopt'), real = (RA.pets || []).find(p => p.id === pet.id);
-    box.replaceChildren(el('h2', { id: 'vp-adopt2-h', tabindex: '-1' }, lbl('gift', how === 'real' ? 'Great news: ' + N() + ' was adopted in real life!' : 'Adoption day: ' + N() + ' is going home!')),
-      el('p', { text: how === 'real' ? 'The rescue says ' + N() + ' found a forever family. Thank you for fostering ' + N() + ' for ' + VP.monthsLabel(entry.months) + '.' : 'You fostered ' + N() + ' for ' + VP.monthsLabel(entry.months) + '. Because of your care, ' + N() + ' learned to trust people and went home with a family who loves them.' }),
-      el('p', { text: N() + ' now has a page in your Memory Book.' }),
+    box.replaceChildren(el('h2', { id: 'vp-adopt2-h', tabindex: '-1' }, lbl('gift', how === 'real' ? 'Hooray! ' + N() + ' was adopted for real!' : 'Adoption day! ' + N() + ' is going home!')),
+      el('p', { class: 'vp-lede', text: how === 'real' ? N() + ' found a forever family! Thanks for fostering for ' + VP.monthsLabel(entry.months) + '.' : 'You fostered ' + N() + ' for ' + VP.monthsLabel(entry.months) + '. Your care helped ' + N() + ' trust people and find a loving family!' }),
+      el('p', { text: N() + ' has a new page in your Memory Book.' }),
       el('ul', { class: 'vp-book', style: 'max-width:360px' }, [bookPage(entry)]));
     if (real && how !== 'real') {
-      box.append(el('p', { text: real.status === 'adopted' ? 'In real life, ' + real.name + ' already found a family!' : 'In real life, ' + real.name + ' is still waiting for a family, or a foster home like yours.' }));
+      box.append(el('p', { text: real.status === 'adopted' ? 'In real life, ' + real.name + ' already has a family!' : 'In real life, ' + real.name + ' is still waiting for a home. Maybe yours?' }));
       const L = (RA.rescue && RA.rescue.links) || {};
       box.append(el('div', { class: 'ra-row' }, [
         real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl }, lbl('paw', 'Meet ' + real.name)) : null,
@@ -629,12 +988,12 @@
     if (RA.isHighScore(GAME, score)) {
       const ini = el('input', { type: 'text', id: 'vp-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
       const sv = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });
-      sv.addEventListener('click', () => { RA.addScore(GAME, ini.value, score, { pet: entry.name }); sv.disabled = true; const n = RA.scoreList(GAME); list.replaceWith(n); list = n; RA.say('Score saved.'); });
-      box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'vp-ini', text: 'Your initials' }), ini, sv]));
+      sv.addEventListener('click', () => { RA.addScore(GAME, ini.value, score, { pet: entry.name }); sv.disabled = true; const n = RA.scoreList(GAME); list.replaceWith(n); list = n; RA.say('Score saved!'); });
+      box.append(el('p', { text: 'New high score!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'vp-ini', text: 'Your initials' }), ini, sv]));
     }
     box.append(el('h3', { text: 'High scores on this device' }), list, el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [
       el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { pet = null; st = null; try { history.replaceState(null, '', RA.link('foster.html')); } catch (e) { /* */ } buildStart(); $('vp-h').focus(); } }, lbl('paw', 'Foster another pet')),
-      el('button', { class: 'ra-btn', type: 'button', onclick: () => openBook('vp-start') }, lbl('book-open', 'Open the Memory Book')),
+      el('button', { class: 'ra-btn', type: 'button', onclick: () => openBook('vp-start') }, lbl('book-open', 'Memory Book')),
       el('a', { class: 'ra-btn', href: RA.link('index.html') }, lbl('house', 'Back to the street'))]));
     pet = null; st = null;
     RA.beep('win');
@@ -652,7 +1011,7 @@
     const li = el('li', { class: 'vp-page' }, [
       el('div', { class: 'pic' }, [pic]),
       el('h3', { text: e.name }),
-      el('span', { class: 'vp-stamp' }, lbl(e.how === 'real' ? 'house' : 'gift', e.how === 'real' ? 'Adopted in real life' : 'Went home on adoption day')),
+      el('span', { class: 'vp-stamp' }, lbl(e.how === 'real' ? 'house' : 'gift', e.how === 'real' ? 'Adopted for real!' : 'Adopted!')),
       el('dl', {}, [
         el('dt', { text: 'Fostered' }), el('dd', { text: VP.monthsLabel(e.months) + ', ' + fmtDate(e.started) + ' to ' + fmtDate(e.adopted) }),
         el('dt', { text: 'Trust' }), el('dd', { text: e.bond + ' of ' + VP.MAX_BOND + ' hearts' }),
@@ -662,9 +1021,9 @@
         el('dt', { text: 'Tricks' }), el('dd', { text: tricks.length ? tricks.join(', ') : 'None yet' }),
         el('dt', { text: 'Games played' }), el('dd', { text: String(games) })])]);
     if (opts && opts.remove) li.append(el('button', { class: 'ra-btn ra-btn-sm', type: 'button', onclick: () => {
-      if (!confirm('Take ' + e.name + '’s page out of the Memory Book? This can’t be undone.')) return;
+      if (!confirm('Remove ' + e.name + '’s page? This can’t be undone.')) return;
       setBook(book().filter(x => !(x.petId === e.petId && x.adopted === e.adopted))); openBook(bookBack); RA.say(e.name + '’s page was removed.');
-    } }, lbl('trash', 'Remove this page')));
+    } }, lbl('trash', 'Remove page')));
     return li;
   }
   function openBook(back) {
@@ -672,8 +1031,8 @@
     bookBack = back || 'vp-start';
     show('vp-book');
     const box = $('vp-book'), pages = book();
-    box.replaceChildren(el('h2', { id: 'vp-book-h', tabindex: '-1' }, lbl('book-open', 'Virtual Foster Pet Memory Book')),
-      el('p', { text: pages.length ? 'Every pet you fostered until adoption day has a page here. They’re kept on this device.' : 'No pages yet. When a pet you foster is adopted, in the game or in real life, it gets a page here.' }),
+    box.replaceChildren(el('h2', { id: 'vp-book-h', tabindex: '-1' }, lbl('book-open', 'Memory Book')),
+      el('p', { class: 'vp-lede', text: pages.length ? 'Every pet you helped find a home lives here!' : 'No pages yet. Help a pet get adopted to add one!' }),
       pages.length ? el('ul', { class: 'vp-book', 'aria-label': 'Memory Book pages' }, pages.map(e => bookPage(e, { remove: true }))) : '',
       el('div', { class: 'ra-row', style: 'margin-top:1rem' }, [el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { if (bookBack === 'vp-play' && st) backToPet(); else { buildStart(); $('vp-h').focus(); } } }, lbl('arrow-left', bookBack === 'vp-play' && st ? 'Back to ' + N() : 'Back'))]));
     $('vp-book-h').focus();
@@ -685,9 +1044,9 @@
     if (!m) return null;
     try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) { /* */ }
     const s = VP.unpack(m[1]);
-    if (!s) { RA.say('That moving link didn’t work. It may have been cut short.', true); return null; }
+    if (!s) { RA.say('Hmm, that moving link didn’t work. It may be cut short.', true); return null; }
     const have = mine()[s.petId];
-    if (!confirm('Bring ' + s.name + ' to this device?' + (have ? ' This replaces the ' + s.name + ' already saved here.' : '') + ' Keep caring for ' + s.name + ' here from now on.')) return null;
+    if (!confirm('Bring ' + s.name + ' here?' + (have ? ' This replaces the ' + s.name + ' saved on this device.' : ''))) return null;
     st = s; save(); st = null;
     return s;
   }
@@ -695,11 +1054,15 @@
   RA.start(function () {
     $('vp-go').addEventListener('click', () => { if (pick) begin(pick); });
     $('vp-book-open').addEventListener('click', () => openBook('vp-start'));
-    $('vp-back').addEventListener('click', () => { save(); try { history.replaceState(null, '', RA.link('foster.html')); } catch (e) { /* */ } buildStart(); $('vp-h').focus(); RA.say('Saved. ' + (pet ? pet.name : 'Your pet') + ' will be here when you come back.'); });
-    $('vp-copy').addEventListener('click', () => copy(location.href.split('#')[0], 'Link copied. Bookmark it to come back to ' + N() + '.'));
-    $('vp-move').addEventListener('click', () => { catchUp(); copy(petUrl() + '#vp=' + VP.pack(st), 'Moving link copied. Open it on your other device to bring ' + N() + ' there.'); });
-    document.querySelectorAll('input[name="vp-pace"]').forEach(r => r.addEventListener('change', () => { catchUp(); st.pace = r.value; save(); RA.say(r.value === 'relaxed' ? 'Relaxed pace: needs drop half as fast.' : 'Normal pace.'); }));
-    $('vp-pause').addEventListener('change', e => { catchUp(); st.paused = e.target.checked; VP.addLog(st, st.paused ? 'A pet sitter is looking after ' + N() + '. Time is paused.' : 'You’re back. Time is running again.'); save(); refresh(); RA.say(st.paused ? 'Time is paused for ' + N() + '.' : 'Time is running again.'); });
+    $('vp-back').addEventListener('click', goAll);
+    $('vp-ka').addEventListener('click', keyA);
+    $('vp-kb').addEventListener('click', keyB);
+    $('vp-kc').addEventListener('click', back);
+    $('vp-device').addEventListener('keydown', e => { if (e.key === 'Escape' && (sub || sel >= 0)) { e.preventDefault(); back(); } });
+    $('vp-copy').addEventListener('click', () => copy(petUrl(), 'Link copied! Bookmark it to visit ' + N() + '.'));
+    $('vp-move').addEventListener('click', () => { catchUp(); copy(petUrl() + '#vp=' + VP.pack(st), 'Moving link copied! Open it on your other device.'); });
+    document.querySelectorAll('input[name="vp-pace"]').forEach(r => r.addEventListener('change', () => { catchUp(); st.pace = r.value; save(); RA.say(r.value === 'relaxed' ? 'Relaxed pace: half as needy.' : 'Normal pace.'); }));
+    $('vp-pause').addEventListener('change', e => setPaused(e.target.checked));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && st && !$('vp-play').hidden) { catchUp(); refresh(true); loop(); } });
     window.addEventListener('ra-settings', () => { if (st && !$('vp-play').hidden) loop(); });
     const moved = importFromHash();

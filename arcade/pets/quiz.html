@@ -83,9 +83,9 @@
 (function () {
   'use strict';
   const $ = RA.$, el = RA.el;
-  const TOPICS = [['mixed', '🐾 Everything'], ['cat', '🐱 Cats'], ['dog', '🐶 Dogs'], ['rescue', '🏡 Rescue and adoption']];
+  const TOPICS = [['mixed', '🐾 Everything'], ['cat', '🐱 Cats'], ['dog', '🐶 Dogs'], ['rescue', '🏡 Rescue and adoption'], ['foster', '🧡 Fostering']];
   const LENGTHS = [[10, '10 questions'], [20, '20 questions']];
-  const NAMES = { cat: 'Cats', dog: 'Dogs', rescue: 'Rescue and adoption', pets: 'Cats and dogs' };
+  const NAMES = { cat: 'Cats', dog: 'Dogs', rescue: 'Rescue and adoption', foster: 'Fostering', pets: 'Cats and dogs' };
   const SNIFFS = 2, BOOK = 'ra-factbook-v1';
   let topic = 'mixed', len = 10, qs = [], i = 0, score = 0, right = 0, streak = 0, best = 0, answered = false, order = [];
   let sniffs = SNIFFS, sniffed = false, out = new Set(), fresh = [], host = null, art = {};
@@ -103,6 +103,7 @@
   function pool() {
     const all = FACTS.QUESTIONS;
     if (topic === 'mixed') return all;
+    if (topic === 'foster') return all.filter(q => q.topic === 'foster' || (q.topic === 'pets' && q.care === 'vet'));
     return all.filter(q => q.topic === topic || (q.topic === 'pets' && (topic === 'cat' || topic === 'dog')));
   }
   function radios(box, list, pick) {
@@ -233,7 +234,7 @@
         el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Play again' }),
         el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; drawBook(); pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another topic' }),
         real ? el('button', { class: 'ra-btn ra-btn-accent', type: 'button', onclick: () => RA.meet(host.pet), text: 'Meet ' + host.name }) : (L.adopt ? el('a', { class: 'ra-btn', href: L.adopt, text: 'Meet adoptable pets' }) : null),
-        el('a', { class: 'ra-btn', href: RA.link('school.html'), text: '🏫 Try Foster School' })]));
+        el('a', { class: 'ra-btn', href: RA.link('foster.html'), text: '🐾 Foster a virtual pet' })]));
     RA.beep('win'); $('qz-over-h').focus();
   }
 
@@ -244,7 +245,7 @@
     art = { species: p ? (p.species === 'cat' ? 'cat' : 'dog') : 'cat', coat: p ? RA.petCoat(p) : '#e08a3c', primary: getComputedStyle(document.documentElement).getPropertyValue('--ra-primary').trim() };
     stage('pf-stage-start', 'idle');
     $('pf-host').textContent = 'Your host: ' + host.name + (host.real ? ', who is looking for a home' : '');
-    $('pf-intro').textContent = 'A game show about cats, dogs and animal rescue. There are ' + FACTS.QUESTIONS.length + ' facts, and every answer comes from a trusted source like the ASPCA, the American Veterinary Medical Association, the Cornell Feline Health Center and the CDC, with a link so you can read more. Stuck? ' + host.name + ' can sniff out a wrong answer twice a show.';
+    $('pf-intro').textContent = 'Lights, camera, paws! ' + FACTS.QUESTIONS.length + ' real facts about cats, dogs, rescue and fostering, all from trusted sources. Stuck? ' + host.name + ' can sniff out a wrong answer twice a show.';
     radios($('qz-topics'), TOPICS, pickTopic);
     radios($('pf-lengths'), LENGTHS, pickLen);
     const wantT = RA.params.get('topic');

@@ -141,7 +141,7 @@ test('quiz questions are complete and cite a source', () => {
   assert.ok(FACTS.QUESTIONS.length >= 30);
   const seen = new Set();
   for (const q of FACTS.QUESTIONS) {
-    assert.ok(['rescue', 'cat', 'dog', 'pets'].includes(q.topic), q.q);
+    assert.ok(['rescue', 'foster', 'cat', 'dog', 'pets'].includes(q.topic), q.q);
     assert.equal(q.choices.length, 4, q.q);
     assert.equal(new Set(q.choices).size, 4, q.q);
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, q.q);
@@ -149,7 +149,7 @@ test('quiz questions are complete and cite a source', () => {
     assert.match(q.source.url, /^https:\/\//, q.q);
     assert.ok(!seen.has(q.q), 'duplicate: ' + q.q); seen.add(q.q);
   }
-  for (const t of ['rescue', 'cat', 'dog']) assert.ok(FACTS.QUESTIONS.filter(q => q.topic === t).length >= 10, t);
+  for (const t of ['rescue', 'foster', 'cat', 'dog']) assert.ok(FACTS.QUESTIONS.filter(q => q.topic === t).length >= 10, t);
 });
 
 /* ── Pages ── */
