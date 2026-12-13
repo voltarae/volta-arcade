@@ -335,11 +335,12 @@ main:focus { outline: none; }
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
-  gap: 2.5rem 2.75rem;
-  padding-right: 1.5rem;   /* room for the last cabinet's side panel */
+  gap: 2.5rem 1.25rem;
   align-items: stretch;
 }
-.cabinets > li { display: flex; }
+/* Each cabinet keeps room on its right for its own side panel (.cab::after: 5px gap, 16px panel, 8px of
+   border, and the drop shadow), so the panel is never cut off at the edge of a phone screen. */
+.cabinets > li { display: flex; padding-right: 2.125rem; }
 
 /* ---------- One cabinet ----------
    An upright cabinet seen from the front, built in plain CSS: a lit marquee across the top

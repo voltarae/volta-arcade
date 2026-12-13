@@ -272,3 +272,11 @@ test('marquee art never mirrors words or objects, and Starmatic and the Pet Game
   }
   assert.ok(A.MARQUEES.starmatic.bg && A.MARQUEES.pets.bg && A.MARQUEES.starmatic.bg !== A.MARQUEES.pets.bg, 'the first two have their own backgrounds');
 });
+
+test('every cabinet keeps room for its side panel, so phones never cut it off', () => {
+  const css = fs.readFileSync(path.join(HUB, 'hub.css'), 'utf8');
+  const li = /\.cabinets > li \{([^}]*)\}/.exec(css);
+  assert.ok(li, 'a rule for each cabinet slot');
+  const pad = /padding-right:\s*([\d.]+)rem/.exec(li[1]);
+  assert.ok(pad && parseFloat(pad[1]) * 16 >= 29 + 4, 'room for the 5px gap, 16px panel and 8px of border');
+});
