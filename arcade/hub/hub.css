@@ -218,42 +218,89 @@ body.moving .wm-bolt { opacity: 0; animation: wm-volt 1.1s steps(1) 1.3s forward
   font-size: 1.15rem;
   text-shadow: 2px 2px 0 #0c0826;
 }
-.top-bar {
-  margin: 1.25rem auto 0;
-  max-width: 52rem;
+/* The quiet strip in the top corner: small buttons for keyboard tips, animation and the arcade account. */
+.utility {
   display: flex;
   flex-wrap: wrap;
-  gap: .75rem 1.25rem;
+  gap: .5rem;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin: -1.5rem 0 1rem;
+}
+.u-btn, .account .ap-btn {
+  font: 700 .85rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 36px;
+  min-width: 44px;
+  padding: .35rem .7rem;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: .75rem 1rem;
+  gap: .45rem;
+  color: #f6f1ff;
+  background: rgba(12, 8, 38, .78);
+  border: 2px solid #8f86c4;
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.u-btn:hover, .account .ap-btn:hover { background: #241a5c; border-color: #c9c3e6; }
+.u-btn[aria-expanded="true"], .account .ap-btn[aria-expanded="true"] { background: #241a5c; border-color: var(--focus); }
+.motion-btn[aria-pressed="true"] { color: #f6f1ff; }
+.motion-dot { width: .6rem; height: .6rem; background: #6a6480; display: inline-block; }
+.motion-btn[aria-pressed="true"] .motion-dot { background: #8fd16a; box-shadow: 0 0 6px #8fd16a; }
+
+/* Keyboard tips: shown until closed (remembered on this device); the corner button brings them back. */
+.keys-help {
+  position: relative;
+  margin: 1.25rem auto 0;
+  max-width: 40rem;
+  padding: .7rem 3.25rem .7rem 1rem;
   background: rgba(12, 8, 38, .88);
   border: 3px solid #c9c3e6;
   box-shadow: 4px 4px 0 #0c0826;
 }
-.help { margin: 0; font-size: .95rem; }
-/* The arcade account line (filled by shared/player.js on arcade.voltarae.com; empty elsewhere) */
-.account { margin: .75rem auto 0; max-width: 52rem; }
-.account:empty { display: none; }
-.account[data-arcade-player] .ap-bar { justify-content: center; padding: .5rem 1rem; background: rgba(12, 8, 38, .88); border: 3px solid #c9c3e6; box-shadow: 4px 4px 0 #0c0826; }
-.account[data-arcade-player] .ap-bar .ap-note { margin-right: 0; }
-.motion-btn {
-  font: inherit;
-  font-weight: 700;
-  min-height: 44px;
-  padding: .4rem .9rem;
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  color: #14101c;
-  background: #c9c3e6;
-  border: 3px solid #14101c;
-  box-shadow: 3px 3px 0 #0c0826;
+.keys-help[hidden] { display: none; }
+.keys-help p { margin: 0; font-size: .95rem; line-height: 1.7; }
+.keys-close {
+  position: absolute;
+  top: 50%; right: .4rem;
+  transform: translateY(-50%);
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 1.1rem/1 system-ui, sans-serif;
+  color: #f6f1ff;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 3px;
   cursor: pointer;
 }
-.motion-btn[aria-pressed="true"] { background: #8fd16a; }
-.motion-dot { width: .7rem; height: .7rem; background: #14101c; display: inline-block; }
-.motion-btn[aria-pressed="true"] .motion-dot { background: #24593a; }
+.keys-close:hover { border-color: #c9c3e6; background: #241a5c; }
+
+/* The arcade account (shared/player.js on arcade.voltarae.com; empty elsewhere): Log in and Sign up as
+   small buttons, and Sign up opens a short note on what an account is for. */
+.account { position: relative; display: flex; }
+.account:empty { display: none; }
+.account .ap-mini { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
+.account .ap-who { font-size: .85rem; color: #c9c0ea; }
+.account .ap-pop {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + .5rem);
+  right: 0;
+  width: min(20rem, 86vw);
+  padding: .8rem 1rem;
+  text-align: left;
+  font-size: .92rem;
+  line-height: 1.5;
+  color: #f6f1ff;
+  background: #120d33;
+  border: 3px solid #c9c3e6;
+  box-shadow: 4px 4px 0 #0c0826;
+}
+.account .ap-pop[hidden] { display: none; }
+.account .ap-pop p { margin: 0 0 .6rem; }
+.account .ap-pop p:last-child { margin: 0; }
+.account .ap-pop a { color: #ffe066; font-weight: 700; }
 
 /* ---------- The arcade floor ---------- */
 main { display: block; padding: 1rem 1rem 0; }
@@ -658,7 +705,7 @@ body.still .cab:hover, body.still .cab:focus-within { transform: none; }
 
 /* Windows High Contrast / forced colours: keep borders and focus visible. */
 @media (forced-colors: active) {
-  .cab, .cab-top, .cab-bezel, .cab-deck, .cab-kick, .cab-play, .section-head, .top-bar { border-color: CanvasText; }
+  .cab, .cab-top, .cab-bezel, .cab-deck, .cab-kick, .cab-play, .section-head, .keys-help, .u-btn, .account .ap-btn, .account .ap-pop { border-color: CanvasText; }
   .cab-top h3 { forced-color-adjust: none; color: CanvasText; background: Canvas; padding: .2rem .4rem; text-shadow: none; }
   .marquee-art { display: none; }
   .cab-play { forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
@@ -670,4 +717,5 @@ body.still .cab:hover, body.still .cab:focus-within { transform: none; }
 
 @media (max-width: 30rem) {
   .top { padding-top: 1.75rem; }
+  .utility { margin-top: -.75rem; justify-content: center; }
 }

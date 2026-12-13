@@ -178,19 +178,21 @@
     'nnnnnnnnnnnnn'
   ] };
 
+  // A question badge: a white question mark on a rounded violet tile (drawn the right way round;
+  // the marquees never mirror it).
   S.question = { pal: PAL, rows: [
-    'kkkkkkkkkkkk',
-    'kyyyyyyyyyyk',
-    'kyokkkkkkoyk',
-    'kyykkyykkyyk',
-    'kyyyyyykkyyk',
-    'kyyyyykkyyyk',
-    'kyyyykkyyyyk',
-    'kyyyykkyyyyk',
-    'kyyyyyyyyyyk',
-    'kyyyykkyyyyk',
-    'kyoyyyyyyoyk',
-    'kkkkkkkkkkkk'
+    '..kkkkkkkk..',
+    '.kvvvvvvvvk.',
+    'kvvvwwwwvvvk',
+    'kvvwwvvwwvvk',
+    'kvvvvvvwwvvk',
+    'kvvvvvwwvvvk',
+    'kvvvvwwvvvvk',
+    'kvvvvwwvvvvk',
+    'kvvvvvvvvvvk',
+    'kvvvvwwvvvvk',
+    '.kvvvvvvvvk.',
+    '..kkkkkkkk..'
   ] };
 
   S.caterpillar = { pal: MOTH, rows: [

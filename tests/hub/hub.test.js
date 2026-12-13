@@ -252,3 +252,23 @@ test('each marquee is a lit sign with the game\'s art and its name big and outli
   assert.match(css, /\.cab-top h3\s*\{[\s\S]*?var\(--logo-fill[\s\S]*?text-shadow:[\s\S]*?var\(--logo-outline/, 'the name is filled and outlined');
   assert.match(css, /forced-colors[\s\S]*\.marquee-art \{ display: none; \}/, 'high contrast mode shows plain words');
 });
+
+test('keyboard tips can be closed, remembered, and brought back', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(HUB, 'hub.js'), 'utf8');
+  assert.match(html, /id="keys-help"[^>]*role="region"[^>]*aria-labelledby="keys-title"/, 'the tips are a labelled region');
+  assert.match(html, /id="keys-toggle"[^>]*aria-expanded="true"[^>]*aria-controls="keys-help"[^>]*hidden/, 'a corner button controls them (shown once the script runs)');
+  assert.match(html, /id="keys-close"[^>]*hidden[\s\S]{0,120}class="sr-only">Close keyboard tips</, 'a close button with a name');
+  assert.match(js, /volta-arcade-keys/, 'closing is remembered');
+  assert.match(js, /Escape/, 'Escape closes them');
+  assert.match(html, /data-arcade-player="compact"/, 'the account shows as small buttons');
+  assert.doesNotMatch(html, /class="top-bar"/, 'the old panel is gone');
+});
+
+test('marquee art never mirrors words or objects, and Starmatic and the Pet Game each have their own look', () => {
+  for (const [id, m] of Object.entries(A.MARQUEES)) {
+    if (m.flip) assert.ok(typeof m.right === 'object', id + ': only drawn animals are turned to face in');
+    assert.notStrictEqual(m.right, 'question', id + ': no question block on the marquee');
+  }
+  assert.ok(A.MARQUEES.starmatic.bg && A.MARQUEES.pets.bg && A.MARQUEES.starmatic.bg !== A.MARQUEES.pets.bg, 'the first two have their own backgrounds');
+});

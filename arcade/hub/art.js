@@ -134,6 +134,36 @@
           if (half > 1 && r % 3 === 2) K.px(x + 1, y, half, 1, dark);
         }
       },
+      // Soft dithered clouds (a nebula, mist): fn gives a strength at each pixel, and the
+      // three colours fill in as it rises, blended with the same ordered dither as the skies.
+      cloud(x0, y0, w, h, fn, cols) {
+        for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+          const v = fn(x, y) * cols.length;
+          if (v <= 0) continue;
+          let i = Math.floor(v);
+          if (v - i > (BAYER[y & 3][x & 3] + .5) / 16) i++;
+          if (i > 0) K.dot(x, y, cols[Math.min(cols.length, i) - 1]);
+        }
+      },
+      // A dithered halo of light around a point.
+      glow(cx, cy, r, c) {
+        for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+          const d = Math.hypot(x - cx, y - cy) / r;
+          if (d < 1 && (BAYER[y & 3][x & 3] + .5) / 16 > d * 1.15) K.dot(x, y, c);
+        }
+      },
+      // A spiral galaxy: a bright core and two arms of stars winding out, tilted toward us.
+      galaxy(cx, cy, r, rnd) {
+        K.glow(cx, cy, Math.round(r * .75), '#5a2f9e');
+        for (let arm = 0; arm < 2; arm++) for (let t = 0; t < 3 * Math.PI; t += .06) {
+          const rr = 1.5 + t * r / (3 * Math.PI), a = t + arm * Math.PI;
+          const x = Math.round(cx + Math.cos(a) * rr + (rnd() - .5) * 2), y = Math.round(cy + Math.sin(a) * rr * .55 + (rnd() - .5) * 1.5);
+          const f = t / (3 * Math.PI);
+          K.dot(x, y, f < .25 ? '#ffffff' : f < .5 ? '#ffc8f0' : f < .75 ? '#c08cff' : '#7a5ad6');
+        }
+        K.glow(cx, cy, 4, '#ffe8fa');
+        K.px(cx - 1, cy, 3, 1, '#ffffff'); K.dot(cx, cy - 1, '#ffffff'); K.dot(cx, cy + 1, '#ffffff');
+      },
       // A plain card: white face, dark rim, a little shadow.
       card(x, y, w, h, face, rim) {
         K.px(x + 2, y + 2, w, h, 'rgba(10,6,24,.45)');
@@ -170,31 +200,127 @@
   const FOGGER = { pal: { k: '#14101c', g: '#9a96a8', d: '#6a6680', w: '#d9d6e6', r: '#ff4d4d' }, rows: [
     '...kkkk...', '..kwwggk..', '.kwgggggk.', 'kgggrggrgk', 'kggggggggk', '.kddddddk.', '..k.k.k...'] };
 
+  // Starmatic: a small five-point star (lit and still dark), and the learner with a lantern.
+  const STAR5 = { pal: { k: '#14101c', y: '#ffd35a', z: '#ffffff' }, rows: [
+    '...k...', '..kyk..', 'kkyzykk', '.kyyyk.', '.kyyyk.', 'kyk.kyk', 'kk...kk'] };
+  const STAR5DIM = { k: '#2a2858', y: '#6a6ab0', z: '#a8a8e0' };
+  const HERO = { pal: { k: '#14101c', h: '#7a4ad6', s: '#e9b48a', e: '#14101c', c: '#d8402e', t: '#139a93', y: '#ffe066', b: '#4a2e1a' }, rows: [
+    '...kkkk...', '..khhhhk..', '.khhhhhhk.', '.khssssk.k', '.ksessesky', '..kssssksk', '.kcktttksk', 'kcckttttk.',
+    'kcktttttk.', 'kckttytk..', 'kcktttttk.', '.kktttttk.', '..kbk.kbk.', '..kbk.kbk.', '.kbbk.kbbk', '.kkkk.kkkk'] };
+  // The Pet Game: the Rescue Run's own sprites (from pets/shared/sprites.js), so the cabinet shows the game.
+  const half = rows => rows.map(r => r + r.split('').reverse().join(''));
+  const PETPAL = { k: '#14101c', w: '#ffffff', e: '#14101c', p: '#f08cae', h: '#2f4f7a', u: '#3d5f8f', y: '#f5c842',
+    s: '#e9b48a', b: '#3a2e46', m: '#111111', r: '#b8322b', d: '#3a3a48', o: '#e8a623' };
+  const DOGPAL = Object.assign({}, PETPAL, { c: '#f2b134', d: '#9c6326', l: '#fff3d6' });
+  const PDOG = half(['........', '...kkkkk', '..kccccc', '.kdkcccc', 'kddkcccc', 'kddkcwec', 'kddkcwec', 'kddkcccc',
+    '.kdkccll', '..kkclkk', '...kcllp', '..kccccc', '.kcccccc', '.kcclccc', '.kcdcccc', '..kkkkkk']);
+  const OFFICER = half(['...kkkkk', '..khhhhh', '.khhhhhy', 'kkkkkkkk', '..ksssss', '..ksesss', '..ksssss', '...ksskk',
+    '..kkuuuu', '.kuuuuuy', 'kuuuuuuy', 'ksuuuuuu', 'k.kuuuuu', '..kuuuuk', '..kuuuk.', '..kkkkk.']);
+  const THIEF = half(['........', '...kkkkk', '..kbbbbb', '.kbbbbbb', '.kbbbbbb', '.kssssss', '.kmmmmmm', '.kmmwmmm',
+    '.kssssss', '..ksskkk', '..krrrrr', '.kwwwwww', '.krrrrrr', '.kwwwwww', '..kdddk.', '..kkkk..']);
+  const HOMEMAP = half(['.......k', '......kr', '.....krr', '....krrr', '...krrrr', '..krrrrr', '.kkkkkkk', '..kwwwww',
+    '..kwkkww', '..kwkyww', '..kwwwkd', '..kwwwkd', '..kwwwkd', '..kwwwkd', '..kkkkkk', '........']);
+
+  // Marquee pieces: a ringed planet and a big shining star for Starmatic,
+  // and a magnifying glass for the plant quizzes (it reads the same both ways, so it never looks backwards).
+  const PLANET = { pal: { k: '#14101c', a: '#22c3b8', b: '#139a93', c: '#0b5d59', w: '#a8f0e8', y: '#ffd35a', o: '#c99a2a' }, rows: [
+    '.......kkkkkk.......', '.....kkwwaabbkk.....', '....kwwaaaabbbck....', '...kwaaaaabbbbcck...', 'kkkkkkkkkkkkkkkkkkkk',
+    'kyyyyyyyyyyyyyyyyyok', 'kooyyyyyyyyyyyyyook.', '.kkkkkkkkkkkkkkkkkk.', '...kbbbbbbbbccccck..', '....kbbbbbcccccck...',
+    '.....kkcccccckk.....', '.......kkkkkk.......'] };
+  const BIGSTAR = { pal: { k: '#14101c', y: '#ffd35a', o: '#e8a623', z: '#fff6c4', w: '#ffffff' }, rows: [
+    '.......k.......', '......kzk......', '......kzk......', '.....kzyyk.....', 'kkkkkkzyyykkkkk', 'kwzzzzzyyyyyyok',
+    '.kzzyyyyyyyyok.', '..kzyyyyyyyok..', '...kyyyyyyok...', '...kyyyyoyyk...', '..kyyyokkoyyk..', '..kyyok..koyk..',
+    '.kyok......kok.', '.kkk.......kkk.'] };
+  const LOUPE = { pal: { k: '#14101c', f: '#c99a2a', F: '#ffd35a', g: '#bfe8ff', w: '#ffffff', b: '#7ab8e0', h: '#7a4a2a', H: '#a8703a' }, rows: [
+    '...kkkkkk.....', '..kFFFFffk....', '.kFkkkkkkfk...', 'kFkwwggggkfk..', 'kFkwggggbkfk..', 'kFkgggggbkfk..', 'kFkggggbbkfk..',
+    'kfkgggbbbkfk..', '.kfkkkkkkfk...', '..kffffffkk...', '...kkkkkkHHk..', '.........kHhk.', '..........kHhk', '...........kk.'] };
+
+  // A quiz cursor: a little pointing arrow, like picking an answer on an old console menu.
+  const CURSOR = { pal: { k: '#14101c', w: '#ffffff', r: '#d8402e' }, rows: [
+    '.....k...', '....kwk..', 'kkkkkwwk.', 'kwwwwwwwk', 'krrrrrrwk', 'kkkkkrrk.', '....krk..', '.....k...'] };
+
   const POSTERS = {
     'starmatic'(K, rnd) {
-      K.sky(0, 0, W, H, ['#050a1e', '#0a1736', '#0b2f4a', '#0b5d59']);
-      K.stars(70, H - 10, rnd, ['#bfe0ff', '#fff1a8', '#a8dcd8']);
-      // a constellation, joined by faint dotted lines
-      const pts = [[14, 18], [27, 10], [41, 22], [55, 13], [70, 26], [83, 16]];
-      for (let i = 1; i < pts.length; i++) K.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#5fd3c9', 1);
-      pts.forEach(([x, y]) => { K.dot(x, y, '#ffffff'); K.dot(x - 1, y, '#fff1a8'); K.dot(x + 1, y, '#fff1a8'); K.dot(x, y - 1, '#fff1a8'); K.dot(x, y + 1, '#fff1a8'); });
-      // a ringed planet low on the left
-      K.disc(18, 56, 9, '#139a93', '#5fd3c9', '#0b5d59');
-      K.line(4, 60, 32, 52, '#f5c842'); K.line(4, 61, 32, 53, '#c99a2a');
-      K.lifted('star', 52, 32, 2, false);
+      // Deep space with a violet and teal nebula drifting across it
+      K.sky(0, 0, W, H, ['#04030f', '#0d0a2e', '#1d1150', '#2a1466', '#0c3f55']);
+      K.cloud(0, 0, W, H, (x, y) => .55 + .45 * Math.sin(x * .09 + y * .05) * Math.cos(y * .13 - x * .02) - Math.abs(y - 30 - x * .25) / 26, ['#3b1d78', '#6a2f9e', '#b04fb4']);
+      K.cloud(0, 0, W, H, (x, y) => .45 + .5 * Math.sin(x * .07 - y * .11 + 2) - Math.abs(y - 52 + x * .18) / 20, ['#0f5560', '#1d8f8a', '#5fd3c9']);
+      K.stars(90, H, rnd, ['#bfe0ff', '#fff1a8', '#ffc8f0', '#a8dcd8']);
+      // a spiral galaxy, the goal, glowing at the top right
+      K.galaxy(72, 22, 15, rnd);
+      // a shooting star
+      for (let i = 0; i < 12; i++) K.dot(6 + i, 6 + Math.floor(i / 3), i > 8 ? '#ffffff' : i > 4 ? '#fff1a8' : '#8f7bff');
+      // the skill path: stars already lit (gold, joined by a bright line) leading up to ones still dark
+      const path = [[16, 52], [26, 42], [22, 31], [34, 25], [44, 33], [53, 26], [58, 14]];
+      const lit = 5;
+      for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1], path[i]];
+        if (i < lit) { K.line(a[0], a[1], b[0], b[1], '#8a6a1a'); K.line(a[0], a[1] - 1, b[0], b[1] - 1, '#ffe066'); }
+        else K.line(a[0], a[1], b[0], b[1], '#6a6aa0', 1);
+      }
+      path.forEach(([x, y], i) => {
+        if (i < lit) { K.glow(x, y, 4, '#ffe066'); K.rows(STAR5.rows, STAR5.pal, x - 3, y - 3, 1); }
+        else K.rows(STAR5.rows, STAR5DIM, x - 3, y - 3, 1);
+      });
+      // a little moon underfoot, and the learner on it holding up a lantern of light
+      K.disc(14, 78, 20, '#5a5a8a', '#9a9ad0', '#2e2e5a');
+      [[6, 64, 3], [20, 66, 2], [11, 70, 2]].forEach(([x, y, r]) => K.disc(x, y, r, '#3f3f6e', null, '#6a6aa0'));
+      K.rows(HERO.rows, HERO.pal, 8, 46, 1);
+      K.glow(17, 47, 5, '#fff1a8');
+      // the XP bar in the corner, nearly full
+      K.px(70, 63, 22, 5, '#0b0814'); K.px(71, 64, 20, 3, '#2a2050');
+      for (let i = 0; i < 7; i++) K.px(71 + i * 3, 64, 2, 3, i < 5 ? '#ffe066' : '#5a4a90');
+      K.rows(STAR5.rows, STAR5.pal, 63, 62, 1);
     },
     'pets'(K, rnd) {
-      K.sky(0, 0, W, H, ['#3a8fd0', '#6fb7e6', '#b9e3f5']);
-      K.disc(82, 11, 6, '#ffd35a', '#fff6b0', '#f0a830');
-      K.hills(52, 6, .08, 1, ['#8fd16a', '#3f8f4a', '#24593a']);
-      // the rescue's front fence
-      for (let x = 2; x < W; x += 6) { K.px(x, 44, 3, 10, '#fbf7ff'); K.dot(x + 1, 43, '#fbf7ff'); K.px(x + 2, 45, 1, 9, '#c9c3e6'); }
-      K.px(0, 47, W, 1, '#c9c3e6'); K.px(0, 51, W, 1, '#c9c3e6');
-      K.lifted('dog', 12, 34, 2, false);
-      K.rows(CAT.rows, CAT.pal, 60, 44, 2, true);
-      K.rows(HEART.rows, HEART.pal, 47, 22, 2);
-      K.rows(HEART.rows, HEART.pal, 40, 10, 1);
-      K.rows(HEART.rows, HEART.pal, 60, 14, 1);
+      // The Rescue Run seen from above: a little town of houses and yards, treats along the
+      // streets, the rescue dog heading home, and the animal control officer and the treat thief after it.
+      K.px(0, 0, W, H, '#b9b4c8');
+      for (let i = 0; i < 160; i++) K.dot(Math.floor(rnd() * W), Math.floor(rnd() * H), rnd() < .5 ? '#a9a3ba' : '#c9c4d6');
+      const cell = 8;
+      const map = ['111111111111', '100000000001', '100000000001', '100110011001', '100110011001',
+        '100000000001', '100000000001', '100110011001', '111111111111'];
+      const at = (i, j) => j >= 0 && j < map.length && i >= 0 && i < 12 && map[j][i] === '1';
+      for (let j = 0; j < map.length; j++) for (let i = 0; i < 12; i++) {
+        const x = i * cell, y = j * cell;
+        if (!at(i, j)) {
+          // the street, with a curb shadow under the yards and a treat in every other square
+          if (at(i, j - 1)) K.px(x, y, cell, 2, '#8f899f');
+          if (at(i - 1, j)) K.px(x, y, 1, cell, '#9d97ad');
+          if ((i + j) % 2 === 0) { K.px(x + 2, y + 3, 4, 2, '#fff3d6'); [[1, 2], [1, 5], [6, 2], [6, 5]].forEach(([a, b]) => K.dot(x + a, y + b, '#fff3d6')); K.px(x + 2, y + 5, 4, 1, '#c9b48a'); }
+          continue;
+        }
+        // yards and hedges, lit along the top
+        K.px(x, y, cell, cell, '#4f9e46');
+        if (!at(i, j - 1)) K.px(x, y, cell, 1, '#8fd16a');
+        if (!at(i, j + 1)) K.px(x, y + cell - 1, cell, 1, '#2f6a32');
+        for (let k = 0; k < 3; k++) K.dot(x + Math.floor(rnd() * cell), y + 1 + Math.floor(rnd() * (cell - 2)), '#3f8f3a');
+        if ((j === 0 || i === 0 || i === 11 || j === 8) && (i * 5 + j * 3) % 4 === 1) K.flower(x + 4, y + 2, ['#ff9db8', '#f5c842', '#ffffff'][(i + j) % 3], '#f08a24', '#2f6a32');
+      }
+      // two houses seen from above: a pitched roof, the front wall with lit windows, a path to the street
+      const house = (x, y, base, light, dark) => {
+        K.px(x + 2, y + 2, 14, 13, 'rgba(10,6,24,.35)');
+        K.px(x, y, 14, 10, '#14101c');
+        K.px(x + 1, y + 1, 12, 4, light); K.px(x + 1, y + 5, 12, 4, base); K.px(x + 1, y + 5, 12, 1, dark);
+        for (let k = 0; k < 3; k++) K.px(x + 2 + k * 4, y + 2, 2, 1, base);
+        K.px(x + 10, y - 1, 2, 3, '#3a2e46'); K.px(x + 10, y - 1, 2, 1, '#6a6480');
+        K.px(x, y + 9, 14, 5, '#14101c'); K.px(x + 1, y + 9, 12, 4, '#fbf0d6');
+        K.px(x + 2, y + 10, 2, 2, '#ffe066'); K.px(x + 10, y + 10, 2, 2, '#ffe066'); K.px(x + 6, y + 10, 2, 3, '#7a4a2a');
+      };
+      house(25, 25, '#d8402e', '#ff7a5c', '#8a2418');
+      house(57, 25, '#2b8f8a', '#5fd3c9', '#145a56');
+      K.disc(28, 60, 3, '#2f7a3a', '#5fae4c', '#1d4d28'); K.disc(36, 59, 2, '#2f7a3a', '#5fae4c', '#1d4d28');
+      for (let x = 57; x < 72; x += 3) { K.px(x, 57, 1, 5, '#fbf7ff'); } K.px(57, 58, 15, 1, '#fbf7ff');
+      // home, with a heart over the door
+      K.rows(HOMEMAP, PETPAL, 78, 41, 1);
+      K.rows(HEART.rows, HEART.pal, 83, 33, 1);
+      // the rescue dog, a trail of paw prints, and the two who are after it
+      [[30, 12], [36, 15], [42, 12], [48, 15]].forEach(([x, y]) => { K.px(x, y, 2, 2, '#6a6480'); K.dot(x - 1, y - 1, '#6a6480'); K.dot(x + 2, y - 1, '#6a6480'); });
+      K.rows(PDOG, DOGPAL, 8, 8, 1);
+      K.rows(THIEF, PETPAL, 76, 8, 1);
+      K.rows(OFFICER, PETPAL, 42, 40, 1);
+      // lives in the corner
+      for (let i = 0; i < 3; i++) K.rows(HEART.rows, HEART.pal, 2 + i * 8, 1, 1);
     },
     'pollinator-maze'(K, rnd) {
       K.px(0, 0, W, H, '#d9c38e');
@@ -286,17 +412,54 @@
       K.stars(14, 10, rnd, ['#c9c3e6']);
     },
     'feature-quiz'(K, rnd) {
-      K.sky(0, 0, W, H, ['#1b3a5c', '#2b6fb0', '#9fd3f5']);
-      K.disc(74, 12, 7, '#ffd35a', '#fff6b0', '#f0a830');
-      // a rain cloud
-      [[14, 14, 6], [22, 11, 8], [32, 14, 6]].forEach(([x, y, r]) => K.disc(x, y, r, '#e8e6f4', '#ffffff', '#a99bc6'));
-      K.px(10, 15, 26, 5, '#e8e6f4'); K.px(10, 20, 26, 1, '#a99bc6');
-      for (let i = 0; i < 7; i++) K.px(12 + i * 4, 24 + (i % 2) * 4, 1, 3, '#bfe0ff');
-      // soil and a thermometer
-      K.hills(52, 3, .09, 0, ['#8fd16a', '#5a3420', '#3a2214']);
-      K.sprite('sprouts', 40, 40, 1);
-      K.px(84, 28, 5, 26, '#14101c'); K.px(85, 29, 3, 24, '#fbf7ff'); K.px(86, 36, 1, 16, '#d8402e'); K.px(84, 52, 5, 5, '#d8402e');
-      K.sprite('question', 52, 24, 1);
+      // A naturalist's field notebook: a pressed penstemon on graph paper, held down with tape,
+      // with its five features (sun, water, bloom, soil and habitat) drawn round it and joined
+      // by dotted leader lines, one of them picked with the cursor like a quiz answer.
+      K.px(0, 0, W, H, '#f6efd9');
+      for (let x = 3; x < W; x += 6) K.px(x, 0, 1, H, '#dfe6ee');
+      for (let y = 3; y < H; y += 6) K.px(0, y, W, 1, '#dfe6ee');
+      for (let i = 0; i < 40; i++) K.dot(Math.floor(rnd() * W), Math.floor(rnd() * H), '#e9dfc2');
+      K.px(26, 0, 1, H, '#f0a0a0');
+      // the specimen: stem, paired leaves and tubular flowers up the top
+      K.px(50, 20, 2, 46, '#2f6a32'); K.px(51, 20, 1, 46, '#4f9e46');
+      [[56, 1], [48, -1], [42, 1], [36, -1]].forEach(([y, d], i) => {
+        const len = 9 - i;
+        for (let k = 0; k < len; k++) { const x = d > 0 ? 52 + k : 49 - k, yy = y - Math.round(k * .4); K.px(x, yy, 1, 2 + (k > 1 && k < len - 2 ? 1 : 0), k === 0 ? '#2f6a32' : '#5fae4c'); K.dot(x, yy, '#8fd16a'); }
+        for (let k = 0; k < len; k++) { const x = d > 0 ? 49 - k : 52 + k, yy = y + 2 - Math.round(k * .4); K.px(x, yy, 1, 2, '#3f8f3a'); }
+      });
+      [[44, 31, 1], [53, 28, -1], [43, 24, 1], [54, 21, -1], [45, 17, 1], [52, 14, -1], [48, 10, 1]].forEach(([x, y, d]) => {
+        // a penstemon flower: a tube that flares open at the mouth, with a dark throat
+        const m = d > 0 ? x : x + 5;
+        K.px(x, y, 6, 3, '#c2408e'); K.px(x, y, 6, 1, '#e86ab8');
+        K.px(m, y - 1, 1, 5, '#e86ab8'); K.dot(d > 0 ? m + 1 : m - 1, y + 1, '#5a1a4a');
+        K.dot(d > 0 ? x + 5 : x, y + 1, '#2f6a32');
+      });
+      // tape holding it down
+      K.px(44, 58, 14, 4, 'rgba(255,224,102,.75)'); K.px(44, 58, 14, 1, 'rgba(255,255,255,.5)');
+      // the five features, each in its own little frame
+      const badge = (x, y, face, sel) => {
+        if (sel) { K.glow(x + 6, y + 6, 10, '#ffe066'); K.px(x - 2, y - 2, 17, 17, '#14101c'); K.px(x - 1, y - 1, 15, 15, '#ffd35a'); }
+        K.px(x + 1, y + 1, 13, 13, 'rgba(10,6,24,.3)');
+        K.px(x, y, 13, 13, '#14101c'); K.px(x + 1, y + 1, 11, 11, face);
+      };
+      const lead = (x0, y0, x1, y1) => K.line(x0, y0, x1, y1, '#8a7a5a', 1);
+      lead(17, 12, 45, 22); lead(17, 36, 46, 30); lead(17, 58, 49, 50); lead(78, 12, 56, 20); lead(78, 36, 52, 62);
+      badge(4, 6, '#fff3c4', true);
+      K.disc(10, 12, 3, '#f5c842', '#fff6b0', '#e8a623'); [[10, 7], [10, 17], [5, 12], [15, 12], [6, 8], [14, 8], [6, 16], [14, 16]].forEach(([x, y]) => K.dot(x, y, '#e8a623'));
+      badge(4, 30, '#d8f0ff');
+      K.dot(10, 32, '#2b6fb0'); K.px(9, 33, 3, 2, '#2b6fb0'); K.px(8, 35, 5, 3, '#4a90d0'); K.px(9, 38, 3, 1, '#2b6fb0'); K.dot(9, 35, '#bfe8ff');
+      badge(4, 52, '#ffe0ea');
+      [[10, 55], [8, 57], [12, 57], [9, 59], [11, 59]].forEach(([x, y]) => K.px(x - 1, y - 1, 2, 2, '#c2408e')); K.px(9, 57, 2, 2, '#ffe066'); K.px(10, 60, 1, 3, '#2f6a32');
+      badge(79, 6, '#e0f5d8');
+      K.shape(80, 7, 90, 17, (x, y) => y >= 16 - Math.min(x - 80, 90 - x) * 1.6 && y <= 17, '#6a8a7a', '#fbf7ff', '#3d5a4a');
+      K.px(80, 16, 11, 1, '#3f8f3a');
+      badge(79, 30, '#f6e6c8');
+      K.px(80, 32, 11, 2, '#5fae4c'); K.px(80, 34, 11, 3, '#7a4a2a'); K.px(80, 37, 11, 2, '#a87a4a'); K.px(80, 39, 11, 2, '#c9b48a');
+      [[82, 35], [87, 36], [84, 38], [89, 40]].forEach(([x, y]) => K.dot(x, y, '#4a2e1a'));
+      // the cursor pointing at the picked answer
+      K.rows(CURSOR.rows, CURSOR.pal, 19, 8, 1);
+      // a loupe over the flowers, looking closer
+      K.rows(LOUPE.rows, LOUPE.pal, 58, 4, 1);
     },
     'what-blooms-next'(K, rnd) {
       K.sky(0, 0, W, H, ['#4a90c8', '#7fc4e8', '#d9f0c8']);
@@ -371,16 +534,19 @@
      from behind the game's name, the game's characters at each end, and sparkles. The name itself
      is real text set over it in the game's own face (hub.css), so it stays crisp and readable. */
   const MW = 128, MH = 40;
+  // left and right are sprites from sprites.js or the grids above. The right one is turned to face
+  // in only when flip is set, for animals: words and objects (a question mark, a card) stay as drawn.
+  // bg paints a game's own background in place of the rays; logo sets its name's face and edge colours.
   const MARQUEES = {
-    'starmatic':            { left: 'star', right: 'star', bits: ['#ffffff', '#fff3a0'] },
-    'pets':                 { left: 'dog', right: CAT, bits: ['#ffffff', '#ff4d6d'] },
+    'starmatic':            { left: PLANET, right: BIGSTAR, bits: ['#ffffff', '#fff3a0', '#ffc8f0'], bg: 'space', logo: { fill: '#fff1a8', edge: '#7a4ad6' } },
+    'pets':                 { left: 'dog', right: CAT, flip: true, bits: ['#ffffff', '#ff4d6d'], bg: 'paws', logo: { fill: '#fff3d6', edge: '#e8553f' } },
     'pollinator-maze':      { left: 'hummingbird', right: BEE, bits: ['#ffffff', '#f5c842'] },
     'right-plant':          { left: 'house', right: 'sprouts', bits: ['#fff6e6', '#8fd16a'] },
     'guess-the-guests':     { left: 'ladybug', right: BUTTERFLY, bits: ['#ffffff', '#f08a24'] },
     'study-flip':           { left: 'card', right: 'card', bits: ['#ffffff', '#c9f2ea'] },
-    'name-that-plant':      { left: 'poppy', right: 'question', bits: ['#ffffff', '#ffd35a'] },
+    'name-that-plant':      { left: 'poppy', right: LOUPE, bits: ['#ffffff', '#ffd35a'] },
     'sci-name-match':       { left: 'lupine', right: 'card', bits: ['#ffffff', '#c9b3f0'] },
-    'feature-quiz':         { left: 'sun', right: 'question', bits: ['#ffffff', '#bfe0ff'] },
+    'feature-quiz':         { left: 'sun', right: LOUPE, bits: ['#2b6fb0', '#c2408e'], bg: 'notebook', logo: { fill: '#ffe066', edge: '#2b6fb0' } },
     'what-blooms-next':     { left: 'sprouts', right: 'poppy', bits: ['#ffffff', '#f08a24'] },
     'odd-one-out':          { left: 'lupine', right: 'poppy', bits: ['#ffffff', '#ffd35a'] },
     'pollinator-cards':     { left: 'caterpillar', right: BUTTERFLY, bits: ['#ffffff', '#ffd35a'] },
@@ -397,8 +563,51 @@
   // and the dark outline every face sits in, so the name reads on any part of the art.
   const OUTLINE = '#0b0814';
   function logo(id, theme) {
-    return { fill: mix(theme.marquee, '#ffffff', .72), edge: theme.trim, outline: OUTLINE };
+    const own = (MARQUEES[id] || {}).logo || {};
+    return { fill: own.fill || mix(theme.marquee, '#ffffff', .72), edge: own.edge || theme.trim, outline: OUTLINE };
   }
+
+  // Backgrounds for the marquees that have their own (the rest get rays in the cabinet's colour).
+  const MARQUEE_BG = {
+    // Feature Quiz: a page of a field notebook, graph paper with a red margin and a strip of tape.
+    notebook(K, rnd) {
+      K.px(0, 0, MW, MH, '#f6efd9');
+      for (let x = 2; x < MW; x += 5) K.px(x, 0, 1, MH, '#dce4ee');
+      for (let y = 2; y < MH; y += 5) K.px(0, y, MW, 1, '#dce4ee');
+      for (let i = 0; i < 50; i++) K.dot(Math.floor(rnd() * MW), Math.floor(rnd() * MH), '#e6dbbd');
+      K.px(26, 0, 1, MH, '#f0a0a0'); K.px(101, 0, 1, MH, '#f0a0a0');
+      K.px(52, 0, 24, 4, 'rgba(255,224,102,.8)');
+      K.px(0, MH - 4, MW, 4, '#e6dbbd'); K.px(0, MH - 4, MW, 1, '#c9b48a');
+    },
+    // Starmatic: a band of deep space, a violet nebula behind the name, and a comet streaking past.
+    space(K, rnd) {
+      K.sky(0, 0, MW, MH, ['#05040f', '#120d33', '#24145a', '#120d33', '#05040f']);
+      K.cloud(0, 0, MW, MH, (x, y) => .6 - Math.abs(y - 20 - Math.sin(x * .06) * 6) / 14 + .25 * Math.sin(x * .17 + y * .3), ['#2e1866', '#5a2f9e', '#9a4fb4']);
+      K.cloud(0, 0, MW, MH, (x, y) => .3 - Math.abs(y - 26 + Math.sin(x * .05 + 1) * 5) / 12 + .3 * Math.cos(x * .11 - y * .2), ['#0f4a5a', '#1d8f8a']);
+      for (let i = 0; i < 70; i++) K.dot(Math.floor(rnd() * MW), Math.floor(rnd() * MH), ['#ffffff', '#bfe0ff', '#fff1a8', '#ffc8f0'][i % 4]);
+      for (let i = 0; i < 26; i++) K.dot(36 + i, 5 + Math.floor(i / 5), i > 21 ? '#ffffff' : i > 13 ? '#fff1a8' : i % 2 ? '#8f7bff' : '#5a3fb0');
+      K.glow(62, 10, 3, '#fff1a8');
+    },
+    // The Pet Game: a striped shop awning over a teal wall covered in paw prints.
+    paws(K, rnd) {
+      K.px(0, 0, MW, MH, '#1d6f86');
+      for (let y = 8; y < MH; y++) for (let x = 0; x < MW; x++) if ((x + y * 3) % 23 === 0 || (BAYER[y & 3][x & 3] < 2 && y > 30)) K.dot(x, y, '#175a6e');
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) {
+        const x = 4 + i * 15 + (j % 2) * 7, y = 12 + j * 9;
+        const c = '#3196ad';
+        K.px(x, y + 3, 5, 3, c); K.px(x + 1, y + 6, 3, 1, c);
+        K.dot(x - 1, y + 1, c); K.dot(x + 1, y, c); K.dot(x + 3, y, c); K.dot(x + 5, y + 1, c);
+      }
+      for (let x = 0; x < MW; x++) {
+        const stripe = Math.floor(x / 8) % 2;
+        const drop = 7 + Math.round(2 * Math.abs(Math.sin((x % 8) / 8 * Math.PI)));
+        for (let y = 0; y < drop; y++) K.dot(x, y, stripe ? '#fff3d6' : '#e8553f');
+        K.dot(x, drop, '#14101c'); K.dot(x, drop + 1, 'rgba(10,6,24,.4)');
+        K.dot(x, 0, stripe ? '#ffffff' : '#ff8a72');
+      }
+      K.px(0, MH - 3, MW, 3, '#0f4a5a');
+    }
+  };
 
   function paintMarquee(canvas, id, theme) {
     const g = canvas.getContext && canvas.getContext('2d');
@@ -407,26 +616,29 @@
     const K = kit(g);
     const rnd = rng(id.split('').reduce((a, c) => (a * 17 + c.charCodeAt(0)) >>> 0, 3));
     const base = theme.marquee, light = mix(base, '#ffffff', .35), dark = mix(base, '#000000', .22), deep = mix(base, '#000000', .45);
-    // rays bursting from behind the name, with a dithered glow at the centre
-    const cx = MW / 2, cy = MH * .55;
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-      const a = Math.atan2(y - cy, (x - cx) * .55);
-      const ray = Math.floor((a + Math.PI) / (Math.PI / 9)) % 2;
-      const d = Math.hypot((x - cx) / MW, (y - cy) / MH);
-      let c = ray ? base : dark;
-      if (d < .32 && (BAYER[y & 3][x & 3] + .5) / 16 > d / .32) c = light;
-      if (d > .55 && (BAYER[y & 3][x & 3] + .5) / 16 < (d - .55) * 3) c = deep;
-      K.dot(x, y, c);
+    const m = MARQUEES[id] || { bits: ['#ffffff'] };
+    if (m.bg && MARQUEE_BG[m.bg]) MARQUEE_BG[m.bg](K, rnd);
+    else {
+      // rays bursting from behind the name, with a dithered glow at the centre
+      const cx = MW / 2, cy = MH * .55;
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+        const a = Math.atan2(y - cy, (x - cx) * .55);
+        const ray = Math.floor((a + Math.PI) / (Math.PI / 9)) % 2;
+        const d = Math.hypot((x - cx) / MW, (y - cy) / MH);
+        let c = ray ? base : dark;
+        if (d < .32 && (BAYER[y & 3][x & 3] + .5) / 16 > d / .32) c = light;
+        if (d > .55 && (BAYER[y & 3][x & 3] + .5) / 16 < (d - .55) * 3) c = deep;
+        K.dot(x, y, c);
+      }
     }
     // sparkles
-    const m = MARQUEES[id] || { bits: ['#ffffff'] };
     for (let i = 0; i < 14; i++) {
       const x = 4 + Math.floor(rnd() * (MW - 8)), y = 3 + Math.floor(rnd() * (MH - 6)), c = m.bits[i % m.bits.length];
       if (rnd() < .4) { K.dot(x, y - 1, c); K.dot(x - 1, y, c); K.dot(x + 1, y, c); K.dot(x, y + 1, c); }
       K.dot(x, y, '#ffffff');
     }
     // the game's characters at each end, standing out with a dark rim and a drop shadow
-    const place = (art, right) => {
+    const place = (art, right, flip) => {
       const sp = typeof art === 'string' ? (SP && SP[art]) : art;
       if (!sp || !sp.rows) return;
       const s = Math.max(1, Math.min(2, Math.floor((MH - 8) / sp.rows.length)));
@@ -434,12 +646,12 @@
       const x = right ? MW - 4 - w : 4, y = Math.round((MH - h) / 2) + 1;
       const rim = {}, shade = {};
       Object.keys(sp.pal).forEach(k => { rim[k] = OUTLINE; shade[k] = 'rgba(10,6,24,.45)'; });
-      K.rows(sp.rows, shade, x + 2, y + 2, s, right);
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) K.rows(sp.rows, rim, x + dx, y + dy, s, right);
-      K.rows(sp.rows, sp.pal, x, y, s, right);
+      K.rows(sp.rows, shade, x + 2, y + 2, s, flip);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) K.rows(sp.rows, rim, x + dx, y + dy, s, flip);
+      K.rows(sp.rows, sp.pal, x, y, s, flip);
     };
-    place(m.left, false);
-    place(m.right, true);
+    place(m.left, false, false);
+    place(m.right, true, !!m.flip);
     // a lit strip along the top and a shadow along the bottom, like a lightbox
     K.px(0, 0, MW, 1, light);
     K.px(0, MH - 1, MW, 1, deep);
