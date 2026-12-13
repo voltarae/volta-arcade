@@ -125,7 +125,7 @@
       R(ctx, 54, 78, 30, 12, '#d9b27a'); [['#b8322b', 57], ['#f5c842', 63], ['#3d6fb3', 69], ['#4fa66a', 75]].forEach(([col, x]) => R(ctx, x, 81, 4, 4, col));
       sparkle(ctx, 150, 10, '#f5c842'); sparkle(ctx, 80, 8, '#ffffff');
     },
-    /* Foster Home: a cozy room at night with a pet asleep in its bed */
+    /* Virtual Foster Pet: a cozy room with a pet asleep in its bed */
     foster(ctx, o, t) {
       R(ctx, 0, 0, 160, 96, '#8a5f8f');
       for (let x = 0; x < 160; x += 12) R(ctx, x, 0, 6, 66, '#96699b');
@@ -147,6 +147,34 @@
       bowl(ctx, 12, 84); sprite(ctx, 'toy', 120, 82, 1);
       heart(ctx, 24, 20, '#f08cae'); heart(ctx, 86, 14, '#f08cae');
       plant(ctx, 6, 50);
+    },
+    /* Virtual Foster Pet, Fetch: a backyard with distance markers 1–10.
+       o.zone [a, b]: the pet's catch zone. o.petX / o.ballX / o.ballY: art-pixel positions. o.toy: 'ball' or 'feather'. */
+    yard(ctx, o, t) {
+      const night = o.time === 'night';
+      R(ctx, 0, 0, 160, 96, night ? '#1b1446' : '#9fd8ff');
+      R(ctx, 0, 40, 160, 10, night ? '#2a1c5c' : '#c4e8ff');
+      if (night) { moon(ctx, 128, 8, 6, '#fff3c4'); [[20, 10], [50, 22], [90, 8], [110, 26]].forEach(([x, y]) => R(ctx, x, y, 1, 1, '#ffffff')); }
+      else { R(ctx, 128, 8, 10, 10, '#fff3a0'); R(ctx, 126, 10, 14, 6, '#fff3a0'); R(ctx, 30, 14, 18, 4, '#ffffff'); R(ctx, 34, 11, 10, 3, '#ffffff'); R(ctx, 84, 22, 14, 3, '#ffffff'); }
+      // fence
+      R(ctx, 0, 36, 160, 3, '#c8a06a'); R(ctx, 0, 44, 160, 3, '#c8a06a');
+      for (let x = 2; x < 160; x += 10) { R(ctx, x, 30, 6, 22, '#e2c08c'); R(ctx, x + 1, 29, 4, 1, '#e2c08c'); R(ctx, x + 5, 30, 1, 22, '#a8804c'); }
+      // grass
+      R(ctx, 0, 52, 160, 44, night ? '#2f6a3f' : '#5fb35a');
+      for (let x = 0; x < 160; x += 7) R(ctx, x, 52 + (x % 3), 2, 2, night ? '#3d8050' : '#7fd06a');
+      const px = p => 14 + p * 13;
+      if (o.zone) { const a = px(o.zone[0]) - 6, b = px(o.zone[1]) + 6; R(ctx, a, 58, b - a, 30, night ? 'rgba(255,243,160,.18)' : 'rgba(255,255,255,.28)'); R(ctx, a, 58, b - a, 1, '#fff3a0'); R(ctx, a, 87, b - a, 1, '#fff3a0'); }
+      // distance markers
+      for (let i = 1; i <= 10; i++) { const x = px(i); R(ctx, x, 88, 1, 4, '#fbf7ee'); if (i % 5 === 0) R(ctx, x - 1, 88, 3, 6, '#fbf7ee'); }
+      // you: a little thrower's arm at the left
+      R(ctx, 2, 62, 8, 26, '#3d6fb3'); R(ctx, 3, 54, 6, 8, '#e0b48a'); R(ctx, 9, 64, 6, 3, '#e0b48a');
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', Math.round(o.petX == null ? 40 : o.petX) - 8, 62, 1, { coat: o.coat });
+      if (o.ballX != null) {
+        const bx = Math.round(o.ballX), by = Math.round(o.ballY == null ? 76 : o.ballY);
+        if (o.toy === 'feather') { R(ctx, bx, by - 6, 1, 8, '#6b4a33'); R(ctx, bx - 2, by - 9, 5, 3, '#f08cae'); R(ctx, bx - 1, by - 11, 3, 2, '#f5c842'); }
+        else { R(ctx, bx - 1, by - 2, 4, 4, '#f5c842'); R(ctx, bx - 2, by - 1, 6, 2, '#f5c842'); R(ctx, bx, by - 1, 2, 1, '#ffffff'); }
+      }
+      if (o.mood === 'catch') { sparkle(ctx, (o.petX || 40) - 10, 56, '#ffffff'); sparkle(ctx, (o.petX || 40) + 10, 52, '#f5c842'); heart(ctx, (o.petX || 40) - 2, 50, '#f08cae'); }
     },
     /* Paws & Facts: a game-show stage. The pet hosts from behind a podium.
        o.mood: 'right' (sparkles and a heart), 'wrong' (a question mark), anything else is idle. o.lights: 0–10 lit bulbs. */

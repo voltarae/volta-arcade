@@ -79,12 +79,10 @@
         text: 'Collect a trading card for every pet (' + adoptable.length + ' looking for homes, ' + adopted.length + ' shiny Happy Tails). Learn their stories and fill your binder.' },
       { scene: 'facts', wall: 'w6', title: 'Paws & Facts', href: RA.link('quiz.html'),
         text: 'Our game show! Answer questions about cats, dogs and rescue with ' + (adoptable[0] ? adoptable[0].name : 'a rescue pet') + ' as your host, and fill your Fact Book. Every answer comes from the ASPCA, AVMA, Cornell, the CDC and more.' },
-      { scene: 'quiz', wall: 'w3', title: 'Foster School', href: RA.link('school.html'),
-        text: 'Spend a day fostering a pet. Every right answer about food, play, vet care and home fills its care meters. Facts come from the ASPCA, AVMA, Cornell and more.' },
       { scene: 'builder', wall: 'w2', title: 'Pixel Studio', href: RA.link('builder.html'),
         text: 'Turn a pet photo into a 16-bit portrait in three steps. Save it, and that pet looks just like itself in every game.' },
-      { scene: 'foster', wall: 'w5', title: 'Foster Home', href: RA.link('foster.html'),
-        text: 'Take care of a real adoptable pet for a week: meals, walks, naps and vet visits. Keep them happy until adoption day.' }
+      { scene: 'foster', wall: 'w5', title: 'Virtual Foster Pet', href: RA.link('foster.html'),
+        text: 'Foster a real adoptable pet in a little pet that lives at its own link. Feed it, play Fetch, Toy Search and Trick Training, learn facts together and keep up its shots and heartworm prevention until adoption day.' }
     ];
     const tiles = RA.$('hub-tiles'), scenes = [];
     shops.forEach((o, i) => {

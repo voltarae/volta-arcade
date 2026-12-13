@@ -43,7 +43,6 @@ function arc_games() {
     $games = array(
         'pets-rescue-run' => array( 'name' => 'Rescue Run (Pet Game maze)', 'max' => 5000000 ),
         'pets-quiz'       => array( 'name' => 'Paws & Facts quiz', 'max' => 100000 ),
-        'pets-school'     => array( 'name' => 'Foster School quiz', 'max' => 100000 ),
         'pets-whoswho'    => array( 'name' => 'Who\'s who (rescue flash cards)', 'max' => 1000000 ),
         // The plant games (arcade/plants/). Their boards are split by plant deck.
         'plants-pollinator-maze'      => array( 'name' => 'Pollinator Maze', 'max' => 10000000 ),

@@ -4,288 +4,210 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2f6fb3">
-  <title>Foster Home · Rescue Arcade</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8F%A0</text></svg>">
+  <title>Virtual Foster Pet · Rescue Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='40' fill='%23f08cae'/><circle cx='50' cy='52' r='22' fill='%23fbf7ee'/></svg>">
   <link rel="stylesheet" href="shared/arcade.css">
   <style>
-    .fh-play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
-    @media (max-width:800px){.fh-play{grid-template-columns:1fr}}
-    .fh-room{position:relative;border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;line-height:0;background:#8a5f8f}
-    .fh-room canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
-    .fh-pop{position:absolute;left:44%;top:28%;font-size:2rem;line-height:1;pointer-events:none;animation:fh-pop 1.2s forwards}
-    @keyframes fh-pop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
-    html.ra-motion-off .fh-pop{animation:none;opacity:0}
-    .fh-panel{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;padding:.8rem;margin-top:1rem}
-    .fh-panel h3{margin:0 0 .5rem;font-size:.95rem}
-    .fh-meters{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-    .fh-meters li{display:grid;grid-template-columns:5.4rem 1fr 2.8rem;gap:.4rem;align-items:center;font-weight:700}
-    .fh-meter{height:16px;border:3px solid #000;background:#2b2635;position:relative}
-    .fh-meter>span{position:absolute;inset:0 auto 0 0;background:var(--c);transition:width .4s}
-    .fh-meter>span::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.45)}
-    html.ra-motion-off .fh-meter>span{transition:none}
-    .fh-meters .pct{font-size:.85rem;text-align:right}
-    .fh-meters li.low{color:var(--ra-bad)}
-    .fh-trust{font-size:1.15rem;letter-spacing:.08em;margin:.6rem 0 0;font-weight:800}
-    .fh-traits{margin:.4rem 0 0}
-    .fh-event{border-left:12px solid var(--ra-accent);background:#fff;color:#111;padding:.7rem .9rem;margin:0 0 1rem;border-top:3px solid #000;border-right:3px solid #000;border-bottom:3px solid #000}
-    .fh-event p{margin:0}
-    .fh-acts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:.6rem}
-    .fh-act{width:100%;display:grid;gap:.15rem;text-align:left;padding:.6rem .7rem}
-    .fh-act b{font-size:1.05rem}
-    .fh-act small{font-weight:400;line-height:1.3}
-    .fh-act[aria-disabled="true"]{opacity:.55}
-    .fh-turns{font-weight:800}
-    .fh-log{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.3rem}
-    .fh-log li{padding:.35rem .5rem;border:2px solid var(--ra-border);background:#fff;color:#111}
-    .fh-log li:first-child{font-weight:700}
-    .fh-night{max-width:42rem}
-    .fh-end .ra-pcard{margin:0 auto 1rem}
+    .fa-i{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}
+    .vp-h .fa-i{width:1em;height:1em}
+    .vp-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+    @media (max-width:820px){.vp-play{grid-template-columns:1fr}}
+    /* The handheld: an original rounded shell around the screen */
+    .vp-device{background:radial-gradient(circle at 30% 20%,#ffd1e3,#f08cae 55%,#c9608a);border:var(--ra-px) solid #000;border-radius:44% 44% 40% 40% / 30% 30% 26% 26%;
+      box-shadow:6px 6px 0 #000, inset -8px -10px 0 rgba(0,0,0,.14), inset 8px 8px 0 rgba(255,255,255,.35);padding:1.4rem 1.2rem 1.6rem;max-width:520px;margin:0 auto}
+    .vp-device.cat{background:radial-gradient(circle at 30% 20%,#d9ecff,#7aa6e0 55%,#3d6fb3)}
+    .vp-brand{text-align:center;font-weight:900;letter-spacing:.06em;color:#14101c;margin:0 0 .5rem;font-size:.9rem;text-transform:uppercase}
+    .vp-icons{display:flex;justify-content:center;gap:.5rem;min-height:1.9rem;margin-bottom:.4rem;color:#14101c}
+    .vp-icons span{display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;border:3px solid #14101c;background:#fff3a0;border-radius:.3rem}
+    html:not(.ra-motion-off) .vp-icons span{animation:vp-blink 1.2s steps(2) infinite}
+    @keyframes vp-blink{50%{background:#fbf7ee}}
+    .vp-screen{position:relative;border:6px solid #14101c;border-radius:12px;background:#9bbc0f;line-height:0;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(255,255,255,.4)}
+    .vp-screen canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+    .vp-screen.dark::after{content:"";position:absolute;inset:0;background:rgba(10,8,30,.62);pointer-events:none}
+    .vp-bubble{position:absolute;left:52%;top:18%;background:#fff;color:#14101c;border:3px solid #14101c;border-radius:.6rem;padding:.25rem .35rem;line-height:1;font-size:1.3rem;z-index:1}
+    .vp-bubble::after{content:"";position:absolute;left:.4rem;bottom:-9px;border:6px solid transparent;border-top-color:#14101c}
+    .vp-pop{position:absolute;left:40%;top:35%;font-size:2rem;line-height:1;color:#fff;filter:drop-shadow(2px 2px 0 #000);pointer-events:none;animation:vp-pop 1.2s forwards;z-index:2}
+    @keyframes vp-pop{to{transform:translateY(-44px);opacity:0}}
+    html.ra-motion-off .vp-pop{display:none}
+    .vp-mess{position:absolute;bottom:9%;color:#6b4a33;font-size:1.3rem;line-height:1;filter:drop-shadow(1px 1px 0 #fff)}
+    .vp-btns{list-style:none;padding:0;margin:1rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+    @media (max-width:420px){.vp-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .vp-btn{width:100%;min-height:72px;display:grid;justify-items:center;gap:.15rem;padding:.45rem .2rem;border-radius:1rem;font-size:.85rem;line-height:1.15;text-align:center}
+    .vp-btn .fa-i{width:1.5em;height:1.5em}
+    .vp-btn small{font-weight:400;font-size:.72rem;opacity:.9}
+    .vp-btn[aria-disabled="true"]{opacity:.55}
+    .vp-btns.go .vp-btn{background:#14101c;color:#fbf7ee}
+    .vp-btns.go .vp-btn.vet{background:#1f6b45}
+    .vp-panel{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;padding:.9rem;margin-bottom:1rem}
+    .vp-panel h3{margin:0 0 .5rem;font-size:1rem;display:flex;gap:.4rem;align-items:center}
+    .vp-meters{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+    .vp-meters li{display:grid;grid-template-columns:6rem 1fr 2.8rem;gap:.4rem;align-items:center;font-weight:700}
+    .vp-meter{height:16px;border:3px solid #000;background:#2b2635;position:relative}
+    .vp-meter>span{position:absolute;inset:0 auto 0 0;background:var(--c);transition:width .4s}
+    html.ra-motion-off .vp-meter>span{transition:none}
+    .vp-meters .pct{font-size:.85rem;text-align:right}
+    .vp-meters li.low{color:var(--ra-bad)}
+    .vp-hearts{display:flex;flex-wrap:wrap;gap:.15rem;color:#c2255c;font-size:1.25rem;margin:.6rem 0 .2rem}
+    .vp-stage{font-weight:800;margin:.2rem 0;display:flex;gap:.4rem;align-items:center}
+    .vp-vetlist{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
+    .vp-vetlist li{display:flex;gap:.5rem;align-items:center}
+    .vp-vetlist .due{color:var(--ra-bad);font-weight:800}
+    .vp-link{display:flex;gap:.5rem;flex-wrap:wrap}
+    .vp-link input{flex:1 1 14rem;min-width:0;font:inherit;padding:.4rem;border:3px solid #000}
+    .vp-log{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.3rem}
+    .vp-log li{padding:.35rem .5rem;border:2px solid var(--ra-border);background:#fff;color:#111}
+    .vp-log li:first-child{font-weight:700}
+    .vp-ready{border-left:12px solid var(--ra-good)}
+    .vp-mine{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+    .vp-mine .ra-btn{width:100%;display:grid;grid-template-columns:64px 1fr;gap:.6rem;align-items:center;text-align:left}
+    .vp-mine canvas,.vp-mine img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
+    /* Games */
+    .vp-stage-box{border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;line-height:0;max-width:640px;margin:0 auto 1rem}
+    .vp-stage-box canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+    .vp-power{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:520px;margin:.5rem auto;border:3px solid #000;padding:3px;background:#2b2635}
+    .vp-power span{height:28px;background:#4a3f6b;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fbf7ee;font-size:.8rem}
+    .vp-power span.zone{background:#1f6b45}
+    .vp-power span.on{background:#f5c842;color:#14101c}
+    .vp-cushions{list-style:none;padding:0;margin:1rem auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.8rem;max-width:620px}
+    .vp-cushion{width:100%;min-height:120px;border-radius:40% 40% 30% 30%;display:grid;justify-items:center;align-content:center;gap:.3rem;background:#a8322f;color:#fbf7ee;font-weight:800}
+    .vp-cushions li:nth-child(2) .vp-cushion{background:#2f5f9e}
+    .vp-cushions li:nth-child(3) .vp-cushion{background:#1f6b45}
+    .vp-cushions li:nth-child(4) .vp-cushion{background:#6b3f8f}
+    .vp-cushion .fa-i{width:2.4em;height:2.4em}
+    .vp-cushion.sniff{outline:6px dashed #f5c842;outline-offset:3px}
+    .vp-cushion.open{background:#fbf7ee!important;color:#14101c}
+    .vp-say{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+    .vp-trickpet{display:flex;justify-content:center;margin:.5rem 0}
+    .vp-trickpet canvas{width:128px;height:128px;image-rendering:pixelated}
+    html:not(.ra-motion-off) .vp-trickpet canvas.t-sit{animation:t-sit .7s}
+    html:not(.ra-motion-off) .vp-trickpet canvas.t-down,html:not(.ra-motion-off) .vp-trickpet canvas.t-perch{animation:t-down .7s}
+    html:not(.ra-motion-off) .vp-trickpet canvas.t-spin{animation:t-spin .7s}
+    html:not(.ra-motion-off) .vp-trickpet canvas.t-paw,html:not(.ra-motion-off) .vp-trickpet canvas.t-five,html:not(.ra-motion-off) .vp-trickpet canvas.t-touch{animation:t-paw .7s}
+    html:not(.ra-motion-off) .vp-trickpet canvas.t-bow,html:not(.ra-motion-off) .vp-trickpet canvas.t-come{animation:t-bow .7s}
+    @keyframes t-sit{50%{transform:scaleY(.8) translateY(12%)}}
+    @keyframes t-down{50%{transform:scaleY(.6) translateY(30%)}}
+    @keyframes t-spin{to{transform:rotate(360deg)}}
+    @keyframes t-paw{50%{transform:rotate(-14deg) translateY(-8%)}}
+    @keyframes t-bow{50%{transform:rotate(10deg) translateX(8%)}}
+    .vp-routine{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;list-style:none;padding:0;margin:.6rem 0}
+    .vp-routine li{display:flex;gap:.35rem;align-items:center;padding:.35rem .6rem;border:3px solid #000;background:#fff3a0;color:#14101c;font-weight:800}
+    .vp-routine li.done{background:#6fd08c}
+    .vp-cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:.5rem;list-style:none;padding:0;margin:0}
+    .vp-cues .ra-btn{width:100%;display:grid;justify-items:center;gap:.2rem}
+    .vp-cues .fa-i{width:1.6em;height:1.6em}
+    .vp-know{font-size:.75rem;font-weight:400}
+    .vp-vetcard{display:grid;grid-template-columns:3rem 1fr;gap:.7rem;align-items:start}
+    .vp-vetcard>.fa-i{width:2.4rem;height:2.4rem;color:#1f6b45}
+    .vp-vetcard h3{margin:0 0 .3rem}
+    .vp-vetcard p{margin:.2rem 0}
+    .vp-book{list-style:none;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+    .vp-page{background:#fffaf0;color:#14101c;border:var(--ra-px) solid #000;box-shadow:6px 6px 0 #000;padding:1rem;background-image:repeating-linear-gradient(#fffaf0 0 26px,#e8dcc4 26px 27px)}
+    .vp-page h3{margin:.4rem 0;font-size:1.2rem}
+    .vp-page .pic{display:flex;justify-content:center;background:#f2cc8f;border:3px solid #000;padding:.5rem}
+    .vp-page .pic img,.vp-page .pic canvas{width:112px;height:112px;image-rendering:pixelated;object-fit:contain}
+    .vp-page dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .6rem;margin:.5rem 0}
+    .vp-page dt{font-weight:800}
+    .vp-page dd{margin:0}
+    .vp-stamp{display:inline-flex;gap:.3rem;align-items:center;background:#1f6b45;color:#fff;padding:.2rem .5rem;font-weight:800;border:3px solid #000;transform:rotate(-3deg)}
   </style>
 </head>
-<body data-page-title="Foster Home">
+<body data-page-title="Virtual Foster Pet">
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
-  <section id="fh-start" class="ra-screen" aria-labelledby="fh-h">
-    <h2 id="fh-h">🏠 Foster Home</h2>
-    <p>Foster a rescue pet for one week. Each day you get four turns to feed, play, brush, nap and cuddle. Keep the meters up and your pet learns to trust you. After a week, it’s adoption day!</p>
-    <p class="ra-muted">Nothing is timed. Take as long as you like on each turn, and your progress is saved on this device.</p>
-    <h3 id="fh-pick-h">Choose your foster pet</h3>
-    <ul class="ra-pets" id="fh-pets" aria-labelledby="fh-pick-h"></ul>
+  <section id="vp-start" class="ra-screen" aria-labelledby="vp-h">
+    <h2 id="vp-h" class="vp-h"></h2>
+    <p>Foster a real rescue pet in a little pet you keep with you. Its needs change through the real day, like the handheld pets you might remember: feed it, clean up after it, turn the lights out at bedtime, play games together and keep its vet care up to date. Everything you learn helps the pet you care for.</p>
+    <p class="ra-muted">Your pet lives on this device at its own link, so you can bookmark it and come back any time. It stays with you until it’s adopted, then it gets a page in your Memory Book. One real day is one month of foster care.</p>
+    <div id="vp-mine-box" hidden>
+      <h3 id="vp-mine-h">Your foster pets</h3>
+      <ul class="vp-mine" id="vp-mine" aria-labelledby="vp-mine-h"></ul>
+    </div>
+    <h3 id="vp-pick-h">Choose a new foster pet</h3>
+    <ul class="ra-pets" id="vp-pets" aria-labelledby="vp-pick-h"></ul>
     <div class="ra-row" style="margin-top:1rem">
-      <button class="ra-btn ra-btn-primary" type="button" id="fh-go">▶ Start fostering</button>
-      <button class="ra-btn" type="button" id="fh-restart" hidden>Start this pet’s week over</button>
-    </div>
-    <h3>High scores</h3>
-    <div id="fh-scores"></div>
-  </section>
-
-  <section id="fh-play" class="ra-screen" aria-labelledby="fh-day-h" hidden>
-    <div class="fh-play">
-      <div>
-        <div class="fh-room" id="fh-room">
-          <canvas id="fh-scene" width="160" height="96" role="img" aria-label=""></canvas>
-        </div>
-        <div class="fh-panel" aria-labelledby="fh-pet-h">
-          <h3 id="fh-pet-h"></h3>
-          <ul class="fh-meters" id="fh-meters" aria-label="Care meters"></ul>
-          <p class="fh-trust" id="fh-trust"></p>
-          <p class="fh-traits ra-muted" id="fh-traits"></p>
-        </div>
-      </div>
-      <div>
-        <h2 id="fh-day-h" tabindex="-1" style="margin-top:0"></h2>
-        <div class="fh-event" id="fh-event"></div>
-        <p class="fh-turns" id="fh-turns"></p>
-        <ul class="fh-acts" id="fh-acts" aria-label="Care actions"></ul>
-        <div class="ra-row" style="margin-top:1rem">
-          <button class="ra-btn ra-btn-primary" type="button" id="fh-end">🌙 End the day</button>
-          <button class="ra-btn" type="button" id="fh-quit">Pause and pick another pet</button>
-        </div>
-        <h3 style="font-size:.95rem;margin-top:1rem">What happened</h3>
-        <ol class="fh-log" id="fh-log" aria-label="What happened, newest first"></ol>
-      </div>
+      <button class="ra-btn ra-btn-primary" type="button" id="vp-go"></button>
+      <button class="ra-btn" type="button" id="vp-book-open"></button>
     </div>
   </section>
 
-  <section id="fh-night" class="ra-screen fh-night" aria-labelledby="fh-night-h" hidden></section>
-  <section id="fh-over" class="ra-screen fh-end" aria-labelledby="fh-over-h" hidden></section>
+  <section id="vp-play" class="ra-screen" aria-labelledby="vp-name-h" hidden>
+    <div class="vp-play">
+      <div>
+        <div class="vp-device" id="vp-device">
+          <p class="vp-brand" aria-hidden="true">Virtual Foster Pet</p>
+          <div class="vp-icons" id="vp-icons" aria-hidden="true"></div>
+          <div class="vp-screen" id="vp-screen">
+            <canvas id="vp-scene" width="160" height="96" role="img" aria-label=""></canvas>
+          </div>
+          <ul class="vp-btns" id="vp-acts" aria-label="Care"></ul>
+          <ul class="vp-btns go" id="vp-games" aria-label="Play and vet"></ul>
+        </div>
+      </div>
+      <div>
+        <div class="vp-panel" aria-labelledby="vp-name-h">
+          <h2 id="vp-name-h" tabindex="-1" style="margin:0 0 .3rem"></h2>
+          <p class="vp-stage" id="vp-stage"></p>
+          <p id="vp-mood" style="margin:.2rem 0"></p>
+          <div class="vp-hearts" id="vp-hearts"></div>
+          <ul class="vp-meters" id="vp-meters" aria-label="Care meters"></ul>
+        </div>
+        <div class="vp-panel" id="vp-vetbox" aria-labelledby="vp-vet-h">
+          <h3 id="vp-vet-h"></h3>
+          <ul class="vp-vetlist" id="vp-vetlist"></ul>
+        </div>
+        <div class="vp-panel" id="vp-adoptbox" aria-labelledby="vp-adopt-h">
+          <h3 id="vp-adopt-h"></h3>
+          <div id="vp-adoptbody"></div>
+        </div>
+        <div class="vp-panel" aria-labelledby="vp-link-h">
+          <h3 id="vp-link-h"></h3>
+          <p style="margin:0 0 .5rem">Bookmark this link to come back to your pet. It works on this device.</p>
+          <div class="vp-link">
+            <label for="vp-url" class="ra-sr">Your pet’s link</label>
+            <input id="vp-url" type="text" readonly>
+            <button class="ra-btn ra-btn-sm" type="button" id="vp-copy"></button>
+          </div>
+          <p style="margin:.7rem 0 .4rem">To move your pet to another phone or computer, copy a moving link and open it there. Your pet then lives on that device.</p>
+          <button class="ra-btn ra-btn-sm" type="button" id="vp-move"></button>
+        </div>
+        <div class="vp-panel" aria-labelledby="vp-set-h">
+          <h3 id="vp-set-h"></h3>
+          <fieldset style="border:0;padding:0;margin:0 0 .6rem">
+            <legend style="font-weight:700">Pace</legend>
+            <div class="ra-row">
+              <label><input type="radio" name="vp-pace" value="normal"> Normal</label>
+              <label><input type="radio" name="vp-pace" value="relaxed"> Relaxed (needs drop half as fast)</label>
+            </div>
+          </fieldset>
+          <label style="display:flex;gap:.5rem;align-items:flex-start"><input type="checkbox" id="vp-pause" style="margin-top:.3rem"> <span><b>Pet sitter:</b> pause time while you’re busy. Needs stay where they are until you turn this off.</span></label>
+          <div class="ra-row" style="margin-top:.8rem">
+            <button class="ra-btn ra-btn-sm" type="button" id="vp-back"></button>
+          </div>
+        </div>
+        <div class="vp-panel" aria-labelledby="vp-log-h">
+          <h3 id="vp-log-h">What happened</h3>
+          <ol class="vp-log" id="vp-log" aria-label="What happened, newest first"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vp-game" class="ra-screen" aria-labelledby="vp-game-h" hidden></section>
+  <section id="vp-vet" class="ra-screen" aria-labelledby="vp-vet2-h" hidden></section>
+  <section id="vp-adopt" class="ra-screen" aria-labelledby="vp-adopt2-h" hidden></section>
+  <section id="vp-book" class="ra-screen" aria-labelledby="vp-book-h" hidden></section>
 </main>
 
 <footer id="ra-foot"></footer>
-<noscript><p class="ra-screen">Foster Home needs JavaScript turned on.</p></noscript>
+<noscript><p class="ra-screen">Virtual Foster Pet needs JavaScript turned on.</p></noscript>
 <script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
+<script src="shared/icons.js"></script>
 <script src="shared/sprites.js"></script>
 <script src="shared/street.js"></script>
 <script src="shared/facts.js"></script>
-<script src="shared/foster-core.js"></script>
-<script>
-(function () {
-  'use strict';
-  const $ = RA.$, el = RA.el, FC = window.FC;
-  const KEY = 'ra-foster-v1', GAME = 'foster';
-  let pet = null, st = null, portrait = null, anim = 0;
-
-  /* ── Saving ── */
-  function saves() { const all = RA.LS.get(KEY, {}) || {}; return all[RA.rescueId] || {}; }
-  function save() { const all = RA.LS.get(KEY, {}) || {}; all[RA.rescueId] = Object.assign(saves(), { [pet.id]: st }); RA.LS.set(KEY, all); }
-  function drop(id) { const all = RA.LS.get(KEY, {}) || {}; if (all[RA.rescueId]) { delete all[RA.rescueId][id]; RA.LS.set(KEY, all); } }
-
-  function petPic(p, px) {
-    const pix = RA.petPixel(p);
-    if (pix) return el('img', { src: pix.src, alt: '' });
-    return SP.canvas(p.species === 'cat' ? 'cat' : 'dog', px, { coat: RA.petCoat(p) });
-  }
-  function fosterList() {
-    const l = RA.adoptable();
-    return l.length ? l : [{ id: 'fh-cat', name: 'Pixel', species: 'cat', status: 'adoptable', tagline: 'A playful, curious kitten' }, { id: 'fh-dog', name: 'Byte', species: 'dog', status: 'adoptable', tagline: 'A loving, energetic pup' }];
-  }
-
-  /* ── Start screen ── */
-  function buildPets() {
-    const list = fosterList(), want = RA.params.get('pet') || RA.LS.get('ra-foster-pet-' + RA.rescueId, '');
-    pet = list.find(p => p.id === want) || list[0];
-    const ul = $('fh-pets'); ul.replaceChildren();
-    list.forEach(p => {
-      const c = petPic(p, 6); c.setAttribute('aria-hidden', 'true'); c.style.width = '96px'; c.style.height = '96px'; c.style.imageRendering = 'pixelated';
-      const s = saves()[p.id];
-      const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pet ? 'true' : 'false' }, [c, el('span', { text: p.name }), s ? el('small', { text: 'Day ' + s.day + ' of ' + s.days }) : null]);
-      b.addEventListener('click', () => { pet = p; RA.LS.set('ra-foster-pet-' + RA.rescueId, p.id); ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b)); startButtons(); RA.say('You picked ' + p.name + '.'); });
-      ul.append(el('li', {}, [b]));
-    });
-    startButtons();
-  }
-  function startButtons() {
-    const s = saves()[pet.id];
-    $('fh-go').textContent = s ? '▶ Keep fostering ' + pet.name + ' (day ' + s.day + ')' : '▶ Start fostering ' + pet.name;
-    $('fh-restart').hidden = !s;
-  }
-
-  function begin(fresh) {
-    if (fresh) drop(pet.id);
-    st = saves()[pet.id] || FC.newState(pet);
-    portrait = null;
-    const pix = RA.petPixel(pet);
-    if (pix) { const im = new Image(); im.onload = () => { portrait = im; drawRoom(0); }; im.src = pix.src; }
-    $('fh-start').hidden = true; $('fh-over').hidden = true; $('fh-night').hidden = true; $('fh-play').hidden = false;
-    $('fh-pet-h').textContent = pet.name + ' · ' + (pet.species === 'cat' ? 'cat' : 'dog');
-    const tr = RA.traits(pet);
-    $('fh-traits').textContent = tr.length ? 'Personality: ' + tr.map(t => t.label).join(', ') + '. ' + FC.traitNote(st) : '';
-    save();
-    showDay();
-    loop();
-  }
-
-  /* ── The room ── */
-  function drawRoom(t) {
-    const cv = $('fh-scene');
-    ST.drawScene(cv, 'foster', { species: pet.species, coat: RA.petCoat(pet), time: st.turn >= FC.TURNS ? 'night' : FC.timeOf(st), sleep: st.last === 'nap', still: RA.settings.motionOff }, t);
-    if (portrait) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(portrait, 50, 46, 26, 26); }
-    cv.setAttribute('aria-label', pet.name + ' in your home, ' + FC.timeLabel(st).toLowerCase() + '. ' + FC.moodLine(st, pet.name));
-  }
-  function loop() {
-    cancelAnimationFrame(anim);
-    const tick = t => { if ($('fh-play').hidden) return; drawRoom(t); if (!RA.settings.motionOff && !document.hidden) anim = requestAnimationFrame(tick); };
-    tick(0);
-  }
-  function pop(icon) {
-    if (RA.settings.motionOff) return;
-    const p = el('span', { class: 'fh-pop', 'aria-hidden': 'true', text: icon });
-    $('fh-room').append(p); setTimeout(() => p.remove(), 1300);
-  }
-
-  /* ── One day ── */
-  function showDay() {
-    $('fh-day-h').textContent = 'Day ' + st.day + ' of ' + st.days + ' · ' + FC.timeLabel(st);
-    const ev = FC.event(st, pet);
-    $('fh-event').replaceChildren(el('p', {}, [el('strong', { text: ev.title + ' ' }), ev.text]));
-    drawMeters(); drawActs(); drawLog(); drawRoom(0);
-  }
-  function drawMeters() {
-    $('fh-meters').replaceChildren(...FC.NEEDS.map(n => {
-      const v = Math.round(st.m[n.id]);
-      return el('li', { class: v < 30 ? 'low' : '' }, [
-        el('span', { text: n.icon + ' ' + n.label }),
-        el('span', { class: 'fh-meter', role: 'progressbar', 'aria-label': n.label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v), 'aria-valuetext': v + '%' + (v < 30 ? ', low' : '') }, [el('span', { style: '--c:' + n.color + ';width:' + v + '%' })]),
-        el('span', { class: 'pct', text: v + '%' })
-      ]);
-    }));
-    const h = Math.round(st.trust);
-    $('fh-trust').replaceChildren(el('span', { role: 'img', 'aria-label': 'Trust: ' + h + ' of ' + FC.MAX_TRUST + ' hearts', text: 'Trust ' + '♥'.repeat(h) + '♡'.repeat(FC.MAX_TRUST - h) }));
-  }
-  function drawActs() {
-    const left = FC.TURNS - st.turn;
-    $('fh-turns').textContent = left > 0 ? left + (left === 1 ? ' turn' : ' turns') + ' left today' : 'No turns left. Time to end the day.';
-    $('fh-acts').replaceChildren(...FC.actions(pet).map(a => {
-      const why = FC.blocked(st, a.id, pet);
-      const b = el('button', { class: 'ra-btn fh-act', type: 'button', 'data-act': a.id, 'aria-disabled': why ? 'true' : 'false', 'aria-describedby': 'fh-d-' + a.id }, [
-        el('b', { text: a.icon + ' ' + a.label }), el('small', { id: 'fh-d-' + a.id, text: why || a.hint })]);
-      b.addEventListener('click', () => act(a.id));
-      return el('li', {}, [b]);
-    }));
-    $('fh-end').classList.toggle('ra-btn-primary', left <= 0);
-  }
-  function drawLog() {
-    $('fh-log').replaceChildren(...st.log.slice(0, 5).map(t => el('li', { text: t })));
-  }
-  function act(id) {
-    const why = FC.blocked(st, id, pet);
-    if (why) { RA.say(why); RA.beep('wrong'); return; }
-    const r = FC.doAction(st, id, pet);
-    RA.beep(r.sound); pop(r.icon);
-    save(); showDay();
-    RA.say(r.text + (st.turn >= FC.TURNS ? ' That was the last turn today.' : ''));
-    const next = $('fh-acts').querySelector('[data-act="' + id + '"]');
-    if (st.turn >= FC.TURNS) $('fh-end').focus(); else if (next) next.focus();
-  }
-
-  /* ── Night ── */
-  function endDay() {
-    const r = FC.endDay(st, pet);
-    save();
-    $('fh-play').hidden = true;
-    const box = $('fh-night'); box.hidden = false; box.replaceChildren();
-    const tip = FC.tip(r.low, FACTS);
-    box.append(el('h2', { id: 'fh-night-h', tabindex: '-1', text: '🌙 Good night, day ' + r.day + ' is done' }),
-      el('p', { text: r.text }),
-      el('p', { class: 'fh-trust' }, [el('span', { role: 'img', 'aria-label': 'Trust: ' + Math.round(st.trust) + ' of ' + FC.MAX_TRUST + ' hearts', text: 'Trust ' + '♥'.repeat(Math.round(st.trust)) + '♡'.repeat(FC.MAX_TRUST - Math.round(st.trust)) })]));
-    if (tip) box.append(el('div', { class: 'ra-feedback ra-feedback-good' }, [
-      el('p', { style: 'margin:0 0 .4rem' }, [el('strong', { text: '💡 Foster tip: ' })]), el('p', { style: 'margin:0 0 .4rem', text: tip.explain }),
-      el('p', { style: 'margin:0', class: 'ra-muted' }, ['Source: ', el('a', { href: tip.source.url, text: tip.source.name })])]));
-    const go = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', text: r.adopt ? '🎉 It’s adoption day!' : '☀ Start day ' + st.day });
-    go.addEventListener('click', () => { box.hidden = true; if (r.adopt) adoption(); else { $('fh-play').hidden = false; showDay(); loop(); $('fh-day-h').focus(); } });
-    box.append(el('div', { class: 'ra-row' }, [go]));
-    RA.beep(r.adopt ? 'win' : 'power');
-    $('fh-night-h').focus();
-  }
-
-  /* ── Adoption day ── */
-  function adoption() {
-    const score = FC.score(st);
-    const box = $('fh-over'); box.hidden = false; box.replaceChildren();
-    const real = RA.pets.find(p => p.id === pet.id);
-    box.append(el('h2', { id: 'fh-over-h', tabindex: '-1', text: '🎉 Adoption day: ' + pet.name + ' found a forever home!' }),
-      el('p', { text: 'You fostered ' + pet.name + ' for ' + (st.day - 1) + ' days. Because you cared for them so well, ' + pet.name + ' learned to trust people and went home with a family who loves them.' }),
-      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score }));
-    if (real) {
-      box.append(RA.petCard(real),
-        el('p', { text: real.status === 'adopted' ? 'In real life, ' + real.name + ' already found a family!' : 'In real life, ' + real.name + ' is still waiting for a family, or a foster home like yours.' }));
-      const L = RA.rescue.links || {};
-      box.append(el('div', { class: 'ra-row' }, [
-        real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl, text: 'Meet ' + real.name }) : null,
-        real.status === 'adoptable' && L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null,
-        L.foster ? el('a', { class: 'ra-btn', href: L.foster, text: '🏠 Foster for real' }) : null]));
-    }
-    let list = RA.scoreList(GAME);
-    if (RA.isHighScore(GAME, score)) {
-      const ini = el('input', { type: 'text', id: 'fh-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
-      const sv = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });
-      sv.addEventListener('click', () => { RA.addScore(GAME, ini.value, score, { pet: pet.name }); sv.disabled = true; const n = RA.scoreList(GAME); list.replaceWith(n); list = n; RA.say('Score saved.'); });
-      box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'fh-ini', text: 'Your initials' }), ini, sv]));
-    }
-    box.append(RA.online(GAME, score, { days: st.day - 1 }) || '', el('h3', { text: 'High scores on this device' }), list,
-      el('div', { class: 'ra-row' }, [
-        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { box.hidden = true; $('fh-start').hidden = false; buildPets(); $('fh-go').focus(); }, text: '🏠 Foster another pet' }),
-        el('a', { class: 'ra-btn', href: RA.link('index.html'), text: 'Back to the street' })]));
-    drop(pet.id);
-    RA.collect && RA.collect(pet.id);
-    RA.beep('win');
-    $('fh-over-h').focus();
-  }
-
-  RA.start(function () {
-    buildPets();
-    $('fh-scores').replaceChildren(RA.scoreList(GAME));
-    $('fh-go').addEventListener('click', () => begin(false));
-    $('fh-restart').addEventListener('click', () => { begin(true); RA.say('Starting ' + pet.name + '’s week over.'); });
-    $('fh-end').addEventListener('click', endDay);
-    $('fh-quit').addEventListener('click', () => { cancelAnimationFrame(anim); $('fh-play').hidden = true; $('fh-start').hidden = false; buildPets(); $('fh-go').focus(); RA.say('Saved. You can keep going any time.'); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('fh-play').hidden) loop(); });
-    window.addEventListener('ra-settings', () => { if (!$('fh-play').hidden) loop(); });
-    if (RA.params.get('pet')) { /* came from a "Foster" link: the picker already chose that pet */ $('fh-go').focus(); }
-  });
-})();
-</script>
+<script src="shared/vpet-core.js"></script>
+<script src="shared/vpet.js"></script>
 </body>
 </html>
