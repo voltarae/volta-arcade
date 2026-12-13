@@ -284,8 +284,13 @@ test('there are plenty of facts, each sourced from a trusted page', () => {
 test('Virtual Foster Pet: a keychain device with an icon menu and Select, OK and Back buttons', () => {
   const page = fs.readFileSync(path.join(ROOT, 'foster.html'), 'utf8');
   const js = fs.readFileSync(path.join(ROOT, 'shared', 'vpet.js'), 'utf8');
-  assert.match(page, /class="vp-ring"/, 'a keychain ring');
+  assert.match(page, /class="vp-nub"/, 'a molded keychain loop');
+  assert.doesNotMatch(page, /vp-ring|vp-chain/, 'no metal ring');
+  assert.doesNotMatch(page, /0 0\/13px 13px/, 'no dotted texture');
+  assert.match(page, /data:image\/svg\+xml/, 'a see-through shell with the circuit board inside');
+  assert.match(page, /\.vp-device\.solid\{/, 'a solid shell too');
   assert.match(page, /#7438d6/, '90s purple');
+  assert.match(js, /fn: 'shell'/, 'Settings switches the shell');
   assert.match(page, /role="toolbar" aria-label="Pet menu"/);
   for (const id of ['vp-ka', 'vp-kb', 'vp-kc']) assert.match(page, new RegExp('id="' + id + '" aria-label="'), id + ' has a name');
   assert.doesNotMatch(page, /id="vp-acts"|id="vp-games"|id="vp-screen"/, 'the old button rows are gone');

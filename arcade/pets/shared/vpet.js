@@ -29,6 +29,10 @@
     RA.LS.set(KEY, a);
   }
   function drop(id) { const a = store(), r = a[RA.rescueId]; if (r && r.pets) { delete r.pets[id]; if (r.active === id) r.active = null; RA.LS.set(KEY, a); } }
+  /* the shell look is a choice for this device, not for one pet: clear (see-through, parts inside) or solid */
+  const SHELL = 'vp-shell';
+  function shell() { return RA.LS.get(SHELL, 'clear') === 'solid' ? 'solid' : 'clear'; }
+  function paintShell() { $('vp-device').classList.toggle('solid', shell() === 'solid'); }
   function book() { return (RA.LS.get(BOOK, {}) || {})[RA.rescueId] || []; }
   function setBook(list) { const a = RA.LS.get(BOOK, {}) || {}; a[RA.rescueId] = list; RA.LS.set(BOOK, a); }
 
@@ -154,6 +158,7 @@
         { fn: 'move', icon: 'share-nodes', label: 'Moving link' },
         { fn: 'pace', icon: 'sliders', label: 'Pace' },
         { fn: 'sitter', icon: 'clock', label: 'Pet sitter' },
+        { fn: 'shell', icon: 'palette', label: 'Shell' },
         { fn: 'book', icon: 'book-open', label: 'Memory Book' },
         { fn: 'all', icon: 'list', label: 'All my pets' }] }
     ];
@@ -165,6 +170,7 @@
   function buildPlay() {
     const dog = VP.isDog(pet);
     $('vp-device').classList.toggle('cat', !dog);
+    paintShell();
     sel = -1; sub = null;
     const ms = menus();
     const btns = ms.map((m, i) => {
@@ -240,6 +246,7 @@
     if (it.game) return { why: VP.canPlay(st, pet, h), hint: '' };
     if (it.fn === 'pace') return { why: null, hint: st.pace === 'relaxed' ? 'Relaxed' : 'Normal' };
     if (it.fn === 'sitter') return { why: null, hint: st.paused ? 'On' : 'Off' };
+    if (it.fn === 'shell') return { why: null, hint: shell() === 'solid' ? 'Solid' : 'Clear' };
     return { why: null, hint: '' };
   }
   function openSub(m) {
@@ -294,6 +301,7 @@
     else if (f === 'move') { catchUp(); copy(petUrl() + '#vp=' + VP.pack(st), 'Moving link copied! Open it on your other device.'); }
     else if (f === 'pace') { catchUp(); st.pace = st.pace === 'relaxed' ? 'normal' : 'relaxed'; save(); syncSettings(); paintSub(); RA.say(st.pace === 'relaxed' ? 'Relaxed pace: half as needy.' : 'Normal pace.'); }
     else if (f === 'sitter') { setPaused(!st.paused); paintSub(); }
+    else if (f === 'shell') { const to = shell() === 'solid' ? 'clear' : 'solid'; RA.LS.set(SHELL, to); paintShell(); paintSub(); RA.say(to === 'solid' ? 'Solid purple shell.' : 'Clear purple shell. You can see the parts inside!'); }
     else if (f === 'book') { closeSub(); openBook('vp-play'); }
     else if (f === 'all') { closeSub(); goAll(); }
   }
