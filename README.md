@@ -1,6 +1,6 @@
 # Rescue Arcade
 
-A 16-bit, fully accessible arcade for animal rescues, built from the same ideas as the Flannel Bush Gardens arcade. Flash cards of the rescue's adoptable and adopted animals, a maze game, a pet-care quiz and a photo-to-pixel-art builder, all in the rescue's own name, logo and colors.
+A 16-bit, fully accessible arcade for animal rescues, built from the same ideas as the Flannel Bush Gardens arcade. Flash cards of the rescue's adoptable and adopted animals, a maze game, a pet facts game show, a pet-care quiz and a photo-to-pixel-art builder, all in the rescue's own name, logo and colors.
 
 The first rescue is **Sandy & the Crew Animal Rescue** (Pomona, CA). It lives at **arcade.voltarae.com/pets/**, as the Pet Game in [Volta's Arcade](arcade/hub/README.md), the front page of **arcade.voltarae.com** where all of Volta Rae's games stand in their own 16-bit cabinets.
 
@@ -23,11 +23,12 @@ There are two ways to use it, and both are free under the GNU AGPL (see [License
 | Shortcode | Shows |
 |---|---|
 | `[rescue_arcade]` | the whole arcade, with every game |
-| `[rescue_arcade game="cards"]` | flash cards of adoptable animals |
-| `[rescue_arcade game="happy-tails"]` | flash cards of adopted animals |
+| `[rescue_arcade game="cards"]` | Pet Card Shop: collectible cards of adoptable animals |
+| `[rescue_arcade game="happy-tails"]` | Happy Tails cards of adopted animals |
 | `[rescue_arcade game="maze"]` | Rescue Run, the maze game |
-| `[rescue_arcade game="quiz"]` | the pet facts quiz |
-| `[rescue_arcade game="builder"]` | Pet Pixel Builder |
+| `[rescue_arcade game="quiz"]` | Paws & Facts, the pet facts game show |
+| `[rescue_arcade game="builder"]` | Pixel Studio, photo to 16-bit portrait |
+| `[rescue_arcade game="foster"]` | Virtual Foster Pet, a pet that lives at its own link |
 
 Add `height="900"` to change the starting height; the frame then grows to fit the arcade by itself. Under it, a link opens the arcade full screen.
 
@@ -48,11 +49,12 @@ These pages are in `arcade/pets/`.
 
 | Page | What it is |
 |---|---|
-| `index.html` | Arcade home: game tiles and the animals looking for a home |
-| `rescues.html` | **Rescues** flash cards from the rescue’s animal list, plus a “Who’s who?” guessing game. `?deck=adoptable` (includes adoption pending) or `?deck=adopted` for **Happy Tails** |
-| `maze.html` | **Rescue Run**: play as an adoptable pet, find every treat, then reach the forever home. Animal control takes a life and sends you back to the start; the thief takes half the points you’ve earned that level and drops you somewhere else in the maze. A golden collar lets you chase both off |
-| `quiz.html` | **Paws & Facts Quiz**: 38 questions on cats, dogs and rescue, each with an explanation and a link to its source (ASPCA, Shelter Animals Count, AVMA, Cornell Feline Health Center, FDA, PBS NOVA) |
-| `builder.html` | **Pet Pixel Builder**: turn a pet’s photo into a 16-bit portrait. Framing, automatic and brush background erase, size, number of colors, color sets, brightness, contrast, color strength, color shift, outline, dither, and every color editable. Saves to a pet on this device or downloads a PNG |
+| `index.html` | **The street**: a 16-bit street in the rescue’s colors with a shop for each game, and an adoption center whose windows show the adoptable pets (tap one to meet them) |
+| `rescues.html` | **Pet Card Shop**: collectible trading cards made from the rescue’s animal list, with traits taken from each pet’s own description, a binder to fill, and a “Who’s who?” matching game. Adopted pets are shiny **Happy Tails** cards. `?deck=adoptable` (includes adoption pending), `?deck=adopted`, `?view=binder` |
+| `maze.html` | **Rescue Run**: play as an adoptable pet and race home through five neighborhoods, each with a short story, then a “meet me” screen with the real pet’s card. Find every treat, then reach the forever home. Animal control takes a life and sends you back to the start; the thief takes half the points you’ve earned that level and drops you somewhere else in the maze. A golden collar lets you chase both off. Bonus rounds after chapter 5 |
+| `quiz.html` | **Paws & Facts**: the pet facts game show, hosted by an adoptable pet. 10 or 20 of 123 questions on cats, dogs, rescue and fostering, with streak bonuses, two “sniff out a wrong answer” helps per show, and a Fact Book that keeps every fact you’ve answered right on this device. Each answer has an explanation and a link to its source (ASPCA, Shelter Animals Count, AVMA, Cornell Feline Health Center, CDC, FDA, PBS NOVA) |
+| `builder.html` | **Pixel Studio**: turn a pet’s photo into a 16-bit portrait in three steps (photo, erase, style) with six ready-made looks. “Fine-tune” keeps every slider: colors, brightness, contrast, color strength, color shift, outline, dither, and every color editable. Saves to a pet on this device or downloads a PNG |
+| `foster.html` | **Virtual Foster Pet**: a see-through purple keychain virtual pet (or solid purple, in Settings) that fosters a real adoptable animal. Its 8 menu icons work by tap, by keyboard, or with the Select, OK and Back buttons like a classic pocket pet. Its needs (food, water, fun, rest, clean) change through the real day, it makes messes, it sleeps when you turn the lights out, and one real day is one foster month. Monthly heartworm and flea and tick prevention and a yearly check-up with core vaccines come due on a schedule, and the vet explains each one with a sourced fact. Seven games tie play to care and learning: Fact Time (sourced facts from every quiz topic, picked for what the pet needs most), Fetch or Wand Chase (a power meter, or pick the power yourself), Toy Search (say a toy’s name and help the pet find it, so it learns toy words), Tricks (repeat a routine of cues), Bath Time or Brushing (the right tool for each spot), Puzzle Feeder (find kibble with hot, warm and cold sniffs) and Agility (the right cue at each obstacle, with a dog course and a cat course). Each game ends with a sourced “Did you know?” fact. The pet lives at a bookmarkable link (`foster.html?pet=…`), with a moving link to take it to another device, a Relaxed pace and a Pet sitter pause. Once it has 8 hearts of trust, 2 foster months and current vet care you can hold adoption day, and if the real pet is adopted, that happens by itself. Either way it gets a page in the **Memory Book**. `?speed=60` runs time 60 times faster for trying it out |
 | `setup.html` | **Rescue Setup** (standalone only): name, logo, colors with a readability check, links and the animal list (import a CSV or JSON export, change statuses). Preview, then download the files |
 
 Pick the rescue with `?rescue=` and its folder name, for example `index.html?rescue=sandy-and-the-crew`. The last rescue that loaded is remembered on that device. With no rescue, `sandy-and-the-crew` is used (`DEFAULT_RESCUE` in `shared/arcade.js`).
@@ -132,13 +134,17 @@ arcade/                 arcade.voltarae.com (everything here but tests/ folders 
   rescues.html  maze.html  quiz.html  builder.html  setup.html
                         forward old links to the same page in pets/
   pets/                 the Rescue Arcade (the Pet Game), at arcade.voltarae.com/pets/
-    index.html  rescues.html  maze.html  quiz.html  builder.html  setup.html
+    index.html  rescues.html  maze.html  quiz.html  builder.html  foster.html  setup.html
     shared/arcade.js    rescue loading, branding, settings, sounds, scores, saved portraits
     shared/arcade.css   the 16-bit look
     shared/pixel.js     photo → pixel art
     shared/sprites.js   pixel drawings: cat, dog, animal control, thief, home, treat, toy, collar
     shared/maze-core.js maze making and how the chasers move
     shared/facts.js     quiz questions and their sources
+    shared/street.js    the lobby street and the game scenes
+    shared/vpet-core.js Virtual Foster Pet rules (needs, vet schedule, games, Memory Book)
+    shared/vpet.js      the Virtual Foster Pet page
+    shared/icons.js     Font Awesome Free icons as inline SVG (made by tools/make_icons.js)
     fonts/              its own copy of Press Start 2P
     rescues/<id>/       one folder per rescue
     tests/              node --test arcade/pets/tests/*.test.js

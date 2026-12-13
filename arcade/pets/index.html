@@ -18,16 +18,30 @@
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
-  <section class="ra-screen" aria-labelledby="hub-h">
-    <h2 id="hub-h">Choose a game</h2>
-    <p id="hub-tag" class="ra-muted"></p>
-    <ul class="ra-tiles" id="hub-tiles"></ul>
+  <section class="st-scene" aria-labelledby="st-h">
+    <canvas class="st-sky" id="st-sky" aria-hidden="true"></canvas>
+    <div class="st-hero">
+      <h2 id="st-h">Welcome to the arcade</h2>
+      <p id="hub-tag"></p>
+    </div>
+    <h2 class="ra-sr" id="hub-h">Choose a game</h2>
+    <ul class="st-street" id="hub-tiles" aria-labelledby="hub-h"></ul>
+    <div class="st-road" aria-hidden="true"><canvas id="st-road"></canvas></div>
   </section>
 
-  <section class="ra-screen" aria-labelledby="meet-h">
-    <h2 id="meet-h">Looking for a home</h2>
-    <p class="ra-muted" id="meet-sub"></p>
-    <ul class="ra-pets" id="meet-list"></ul>
+  <section class="st-scene st-center" aria-labelledby="meet-h">
+    <ul class="st-street"><li class="st-wide" style="grid-column:1/-1">
+      <div class="st-shop">
+        <div class="st-roof" aria-hidden="true"></div>
+        <h2 class="st-sign" id="meet-h">Adoption center</h2>
+        <div class="st-awning" aria-hidden="true"></div>
+        <ul class="st-panes" id="meet-list" aria-labelledby="meet-h"></ul>
+        <div class="st-plaque">
+          <p id="meet-sub"></p>
+          <div class="st-center-acts" id="meet-acts"></div>
+        </div>
+      </div>
+    </li></ul>
   </section>
 
   <section class="ra-screen" aria-labelledby="play-h">
@@ -42,58 +56,101 @@
 <script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
 <script src="shared/sprites.js"></script>
+<script src="shared/street.js"></script>
 <script>
 (function () {
   'use strict';
   const el = RA.el;
   RA.start(function (data) {
     const cfg = data.rescue;
+    const short = cfg.shortName || cfg.name || 'the rescue';
+    RA.$('st-h').textContent = 'Welcome to ' + short + ' Street';
     RA.$('hub-tag').textContent = cfg.tagline || '';
     const adoptable = RA.adoptable(), adopted = RA.adopted();
     const species = (cfg.species && cfg.species.length ? cfg.species : ['cat', 'dog']);
-    const mascot = species.includes('cat') ? 'cat' : 'dog';
+    const star = adoptable[0] || RA.pets[0] || { species: species.includes('dog') ? 'dog' : 'cat' };
+    const art = { species: star.species === 'cat' ? 'cat' : 'dog', coat: RA.petCoat(star), primary: getComputedStyle(document.documentElement).getPropertyValue('--ra-primary').trim() };
 
-    const tile = (o) => {
-      const art = el('span', { class: 'ra-tile-art', 'aria-hidden': 'true' });
-      (o.art || []).forEach(a => { const c = SP.canvas(a.name, 3, a.opts); c.style.width = '48px'; c.style.height = '48px'; art.append(c); });
-      return el('li', { class: o.wide ? 'ra-tile-wide' : '' }, [
-        el('a', { class: 'ra-tile', href: o.href }, [
-          o.chip ? el('span', { class: 'ra-chip', text: o.chip }) : null,
-          art,
-          el('h3', { text: o.title }),
-          el('span', { text: o.text })
+    /* ── The shops: one game each ── */
+    const shops = [
+      { scene: 'run', wide: true, wall: '', title: 'Rescue Run', href: RA.link('maze.html'),
+        text: 'Play as ' + (adoptable[0] ? adoptable[0].name : 'a rescue pet') + ' and race home through five neighborhoods. Gather treats, dodge animal control and the thief, and grab a golden collar to send them packing.' },
+      { scene: 'cards', wall: 'w4', title: 'Pet Card Shop', href: RA.link('rescues.html', { deck: 'adoptable' }),
+        text: 'Collect a trading card for every pet (' + adoptable.length + ' looking for homes, ' + adopted.length + ' shiny Happy Tails). Learn their stories and fill your binder.' },
+      { scene: 'facts', wall: 'w6', title: 'Paws & Facts', href: RA.link('quiz.html'),
+        text: 'Our game show! Answer questions about cats, dogs and rescue with ' + (adoptable[0] ? adoptable[0].name : 'a rescue pet') + ' as your host, and fill your Fact Book. Every answer comes from the ASPCA, AVMA, Cornell, the CDC and more.' },
+      { scene: 'builder', wall: 'w2', title: 'Pixel Studio', href: RA.link('builder.html'),
+        text: 'Turn a pet photo into a 16-bit portrait in three steps. Save it, and that pet looks just like itself in every game.' },
+      { scene: 'foster', wall: 'w5', title: 'Virtual Foster Pet', href: RA.link('foster.html'),
+        text: 'Foster a real adoptable pet in a little pet that lives at its own link. Feed it, play Fetch, Toy Search and Trick Training, learn facts together and keep up its shots and heartworm prevention until adoption day.' }
+    ];
+    const tiles = RA.$('hub-tiles'), scenes = [];
+    shops.forEach((o, i) => {
+      const cv = el('canvas', { 'aria-hidden': 'true' });
+      ST.drawScene(cv, o.scene, Object.assign({ still: true }, art));
+      scenes.push([cv, o.scene]);
+      tiles.append(el('li', { class: o.wide ? 'st-wide' : '' }, [
+        el('a', { class: 'st-shop ' + o.wall, href: o.href }, [
+          el('span', { class: 'st-roof', 'aria-hidden': 'true' }),
+          el('h3', { class: 'st-sign', text: o.title }),
+          el('span', { class: 'st-awning', 'aria-hidden': 'true' }),
+          el('span', { class: 'st-window' }, [cv]),
+          el('span', { class: 'st-plaque' }, [el('p', { text: o.text }), el('span', { class: 'st-play', 'aria-hidden': 'true', text: '▶ Play' })])
         ])
-      ]);
-    };
-    const tiles = RA.$('hub-tiles');
-    tiles.append(
-      tile({ wide: true, chip: '★ Featured', title: 'Rescue Run', href: RA.link('maze.html'),
-        art: [{ name: mascot, opts: { coat: RA.petCoat(adoptable[0] || {}) } }, { name: 'treat' }, { name: 'officer' }, { name: 'thief' }],
-        text: 'Play as one of our adoptable animals. Gather every treat in the maze. Animal control takes a life, and the thief swipes your points and drops you somewhere new. Grab a golden collar to send them packing.' }),
-      tile({ title: 'Rescues', href: RA.link('rescues.html', { deck: 'adoptable' }), art: [{ name: 'heart' }],
-        text: 'Flash cards for every animal waiting for a home (' + adoptable.length + ' right now). Flip to learn their story, then guess who’s who.' }),
-      tile({ title: 'Happy Tails', href: RA.link('rescues.html', { deck: 'adopted' }), art: [{ name: 'home' }],
-        text: 'Flash cards for the animals who already found their families (' + adopted.length + ' so far).' }),
-      tile({ title: 'Paws & Facts Quiz', href: RA.link('quiz.html'), art: [{ name: 'cat', opts: { coat: '#e08a3c' } }, { name: 'dog', opts: { coat: '#a86b3c' } }],
-        text: 'Cat, dog and rescue questions, each with the trusted source it comes from: the ASPCA, the AVMA, Cornell and more.' }),
-      tile({ title: 'Pet Pixel Builder', href: RA.link('builder.html'), art: [{ name: mascot, opts: { coat: '#6b4a33' } }],
-        text: 'Upload a photo of a pet, erase the background, pick the colors, and get a 16-bit portrait. Save it to an animal to play as them in Rescue Run.' })
-    );
-
-    const list = RA.$('meet-list');
-    RA.$('meet-sub').textContent = adoptable.length
-      ? 'Tap an animal to meet them on ' + (cfg.shortName || cfg.name) + '’s site.'
-      : 'Everyone has found a home right now. Check back soon!';
-    adoptable.forEach(p => {
-      const pix = RA.petPixel(p);
-      const pic = pix ? el('img', { src: pix.src, alt: '', width: 96, height: 96, style: 'image-rendering:pixelated;width:96px;height:96px' })
-        : SP.canvas(p.species === 'cat' ? 'cat' : 'dog', 6, { coat: RA.petCoat(p) });
-      pic.setAttribute('aria-hidden', 'true');
-      const body = [pic, el('strong', { text: p.name }), el('span', { class: 'ra-tag ra-tag-' + p.status, text: RA.statusLabel(p.status) }), el('span', { text: [p.sex, p.age, p.size].filter(Boolean).join(' · ') })];
-      list.append(el('li', {}, [p.profileUrl
-        ? el('a', { class: 'ra-btn ra-pet-pick', href: p.profileUrl }, body)
-        : el('div', { class: 'ra-screen ra-pet-pick' }, body)]));
+      ]));
     });
+
+    /* ── The adoption center: each window is a pet ── */
+    RA.$('meet-h').textContent = short + ' Adoption Center';
+    const list = RA.$('meet-list');
+    const shown = adoptable.length ? adoptable : adopted.slice(0, 6);
+    RA.$('meet-sub').textContent = adoptable.length
+      ? (adoptable.length === 1 ? 'One pet is' : adoptable.length + ' pets are') + ' looking for a home. Tap a window to meet them, play as them, or foster them in the arcade.'
+      : 'Everyone has found a home right now! Here are some Happy Tails. Check back soon.';
+    shown.forEach(p => {
+      const pix = RA.petPixel(p);
+      let pic;
+      if (pix) pic = el('img', { class: 'px', src: pix.src, alt: '' });
+      else if (p.photo) pic = el('img', { src: p.photo, alt: '', loading: 'lazy' });
+      else { pic = SP.canvas(p.species === 'cat' ? 'cat' : 'dog', 6, { coat: RA.petCoat(p) }); pic.className = 'px'; }
+      const btn = el('button', { class: 'st-pane', type: 'button', 'aria-haspopup': 'dialog' }, [
+        el('span', { class: 'st-pane-glass', 'aria-hidden': 'true' }, [pic]),
+        el('span', { class: 'st-pane-name' }, [p.name, el('small', { text: [p.sex, RA.ageGroup(p.age, p.species) || p.age].filter(Boolean).join(' · ') })]),
+        el('span', { class: 'ra-sr', text: ', ' + RA.statusLabel(p.status) + '. Open their card.' })
+      ]);
+      btn.addEventListener('click', () => RA.meet(p));
+      list.append(el('li', {}, [btn]));
+    });
+    const L = cfg.links || {};
+    RA.$('meet-acts').append(
+      L.adopt ? el('a', { class: 'ra-btn ra-btn-accent ra-btn-sm', href: L.adopt, text: '🐾 All adoptable pets' }) : '',
+      el('a', { class: 'ra-btn ra-btn-sm', href: RA.link('rescues.html', { deck: 'adopted' }), text: '★ Happy Tails cards' }),
+      L.foster ? el('a', { class: 'ra-btn ra-btn-sm', href: L.foster, text: '🏠 Foster for real' }) : '',
+      L.donate ? el('a', { class: 'ra-btn ra-btn-sm', href: L.donate, text: '💛 Donate' }) : '');
+
+    /* ── Sky and road: drawn to the scene's size; twinkle and walk only when motion is on ── */
+    const sky = RA.$('st-sky'), road = RA.$('st-road'), scene = sky.parentElement;
+    const walkers = (adoptable.length ? adoptable : RA.pets).map(p => ({ species: p.species, coat: RA.petCoat(p) }));
+    let run = false;
+    function size() {
+      sky.width = Math.max(160, Math.round(scene.clientWidth / 3)); sky.height = Math.max(90, Math.round(scene.clientHeight / 3));
+      road.width = Math.max(160, Math.round(road.clientWidth / 2)); road.height = 32;
+      paint(performance.now());
+    }
+    function paint(t) {
+      const o = { still: !!RA.settings.motionOff, highContrast: !!RA.settings.highContrast };
+      ST.sky(sky, t, o); ST.road(road, t, walkers, o);
+      if (!o.still) scenes.forEach(([cv, n]) => { if (n === 'foster') ST.drawScene(cv, n, art, t); });
+    }
+    function loop(t) { if (!run) return; paint(t); setTimeout(() => requestAnimationFrame(loop), 90); }
+    function go() {
+      const want = !RA.settings.motionOff && !document.hidden;
+      if (want && !run) { run = true; requestAnimationFrame(loop); } else if (!want) { run = false; size(); }
+    }
+    if (window.ResizeObserver) new ResizeObserver(size).observe(scene); else window.addEventListener('resize', size);
+    document.addEventListener('ra-settings', () => { size(); go(); });
+    document.addEventListener('visibilitychange', go);
+    size(); go();
   });
 })();
 </script>

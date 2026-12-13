@@ -29,3 +29,9 @@ The fonts in `arcade/fonts/` keep their own license, the SIL Open Font License 1
 beside it (`OFL-<name>.txt`): Press Start 2P, Bebas Neue, Courier Prime, Silkscreen, Pixelify Sans, VT323, Jersey 10,
 Tiny5, DotGothic16, Jacquard 12, Micro 5, Workbench and Sixtyfour. They are free fonts from Google Fonts, copied from
 the Fontsource packages.
+
+## Icons
+
+`arcade/pets/shared/icons.js` holds a few icons from Font Awesome Free 7 by Fonticons, Inc.
+(https://fontawesome.com), drawn as inline SVG. The icons are licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/); see https://fontawesome.com/license/free. They are not changed.

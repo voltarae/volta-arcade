@@ -192,7 +192,7 @@
       const rm = el('button', { class: 'ra-btn ra-btn-sm', type: 'button', text: 'Remove', 'aria-label': 'Remove ' + p.name });
       rm.addEventListener('click', () => { pets.splice(i, 1); save(); petsTable(); RA.say(p.name + ' removed.'); $('su-import').focus(); });
       tb.append(el('tr', {}, [el('th', { scope: 'row', text: p.name }), el('td', { text: p.species }), el('td', {}, [st]),
-        el('td', {}, [p.photo ? el('img', { src: p.photo, alt: '', width: 48, height: 48, style: 'object-fit:cover', loading: 'lazy' }) : el('span', { class: 'ra-muted', text: 'none' })]), el('td', {}, [rm])]));
+        el('td', {}, [p.photo ? el('img', { src: p.photo, alt: '', width: 48, height: 48, style: 'object-fit:contain;background:#2b2635', loading: 'lazy' }) : el('span', { class: 'ra-muted', text: 'none' })]), el('td', {}, [rm])]));
     });
   }
   function importFile(f) {
