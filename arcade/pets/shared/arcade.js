@@ -231,6 +231,39 @@
     return function () { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   };
 
+  /* Trait badges come only from words the rescue wrote in the pet's tagline or story, never guessed. */
+  RA.TRAITS = [
+    ['playful', '🎾', 'Playful'], ['cuddly', '🧸', 'Cuddly'], ['snuggly', '🧸', 'Snuggly'], ['loving', '💛', 'Loving'],
+    ['gentle', '🕊', 'Gentle'], ['friendly', '👋', 'Friendly'], ['fun', '🎉', 'Fun'], ['quiet', '🤫', 'Quiet'],
+    ['calm', '🌙', 'Calm'], ['smart', '💡', 'Smart'], ['sweet', '🍯', 'Sweet'], ['affectionate', '💞', 'Affectionate'],
+    ['happy', '😊', 'Happy'], ['curious', '🔍', 'Curious'], ['shy', '🌱', 'Shy'], ['energetic', '⚡', 'Energetic'],
+    ['goofy', '🤪', 'Goofy'], ['social', '🐾', 'Social'], ['independent', '🧭', 'Independent'], ['loyal', '🛡', 'Loyal']
+  ];
+  RA.traits = function (pet, max) {
+    const t = ' ' + String(((pet && pet.tagline) || '') + ' ' + ((pet && pet.story) || '')).toLowerCase().replace(/[^a-z]+/g, ' ') + ' ';
+    const out = [], seen = {};
+    RA.TRAITS.forEach(([w, icon, label]) => {
+      if (t.indexOf(' ' + w + ' ') < 0) return;
+      const key = label === 'Snuggly' ? 'Cuddly' : label;          // cuddly and snuggly are one badge
+      if (seen[key]) return; seen[key] = 1; out.push({ icon, label: key });
+    });
+    return out.slice(0, max || 4);
+  };
+  /* "1 month", "About 1½ years", "2 to 3 years", "Adult" → a life stage, or '' when the text doesn't say */
+  RA.ageGroup = function (age, species) {
+    const a = String(age || '').toLowerCase();
+    const baby = species === 'cat' ? 'Kitten' : species === 'dog' ? 'Puppy' : 'Baby';
+    if (/kitten|puppy|baby/.test(a)) return baby;
+    if (/senior/.test(a)) return 'Senior';
+    if (/adult/.test(a)) return 'Adult';
+    if (/young/.test(a)) return 'Young';
+    const m = a.replace('½', '.5').match(/(\d+(?:\.\d+)?)\s*(?:to\s*\d+(?:\.\d+)?\s*)?(week|month|year|yr|mo)/);
+    if (!m) return '';
+    let yrs = parseFloat(m[1]);
+    if (/week/.test(m[2])) yrs /= 52; else if (/^mo/.test(m[2])) yrs /= 12;
+    return yrs < 1 ? baby : yrs < 2 ? 'Young' : yrs >= 8 ? 'Senior' : 'Adult';
+  };
+
   if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
 
   /* ════════════════ Browser only below ════════════════ */
@@ -535,6 +568,80 @@
     if (p && p.png) return { src: p.png, alt: p.alt || ('Pixel portrait of ' + pet.name) };
     if (pet.sprite) return { src: pet.sprite, alt: 'Pixel portrait of ' + pet.name };
     return null;
+  };
+
+
+  /* ════════ Pet cards (collectible trading cards) ════════ */
+  /* Cards the player has collected, per rescue, on this device */
+  RA.collected = () => (LS.get('ra-collected-v1', {}) || {})[RA.rescueId] || [];
+  RA.collect = function (petId) {
+    const all = LS.get('ra-collected-v1', {}) || {}, list = all[RA.rescueId] || [];
+    if (list.includes(petId)) return false;
+    list.push(petId); all[RA.rescueId] = list; LS.set('ra-collected-v1', all);
+    return true;
+  };
+
+  /* A pet's picture for a card: the real photo, or its pixel portrait, or a drawn sprite */
+  RA.petArt = function (pet, opts) {
+    opts = opts || {};
+    const pix = RA.petPixel(pet);
+    if (opts.pixel && pix) return RA.el('img', { class: 'ra-pcard-pixel', src: pix.src, alt: pix.alt });
+    if (!opts.pixel && pet.photo) return RA.el('img', { class: 'ra-pcard-photo', src: pet.photo, alt: pet.photoAlt || ('Photo of ' + pet.name), loading: 'lazy' });
+    if (pix) return RA.el('img', { class: 'ra-pcard-pixel', src: pix.src, alt: pix.alt });
+    if (typeof SP !== 'undefined') {
+      const c = SP.canvas(pet.species === 'cat' ? 'cat' : 'dog', 8, { coat: RA.petCoat(pet) });
+      c.className = 'ra-pcard-pixel'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Pixel drawing of ' + pet.name);
+      return c;
+    }
+    return RA.el('span', { class: 'ra-pcard-pixel', text: '🐾' });
+  };
+
+  /* The trading card. opts: { pixel, number, total, heading ('h2'|'h3'), hidden (a face-down card) } */
+  RA.petCard = function (pet, opts) {
+    opts = opts || {};
+    const el = RA.el, shiny = pet.status === 'adopted';
+    const card = el('article', { class: 'ra-pcard' + (shiny ? ' ra-pcard-shiny' : '') + (pet.species === 'cat' ? ' ra-pcard-cat' : ''), 'aria-label': pet.name + (shiny ? ', Happy Tails card' : ', pet card') });
+    const stage = RA.ageGroup(pet.age, pet.species);
+    const type = [pet.species === 'cat' ? 'Cat' : pet.species === 'dog' ? 'Dog' : '', pet.sex, stage].filter(Boolean).join(' · ');
+    const facts = [['Age', pet.age], ['Size', pet.size], ['Breed', pet.breed], ['Good with', pet.goodWith], ['Bonded with', pet.bondedWith], ['Health', pet.health]].filter(f => f[1]);
+    const tr = RA.traits(pet);
+    card.append(
+      el('div', { class: 'ra-pcard-top' }, [
+        el(opts.heading || 'h3', { class: 'ra-pcard-name', text: pet.name }),
+        el('span', { class: 'ra-tag ra-tag-' + pet.status, text: shiny ? '★ Happy Tail' : RA.statusLabel(pet.status) })
+      ]),
+      el('div', { class: 'ra-pcard-art' }, [RA.petArt(pet, opts)]),
+      type ? el('p', { class: 'ra-pcard-type', text: type }) : null,
+      tr.length ? el('ul', { class: 'ra-pcard-traits', 'aria-label': 'Traits' }, tr.map(t => el('li', {}, [el('span', { 'aria-hidden': 'true', text: t.icon + ' ' }), t.label]))) : null,
+      pet.tagline ? el('p', { class: 'ra-pcard-line', text: pet.tagline }) : null,
+      facts.length ? el('dl', { class: 'ra-pcard-facts' }, facts.flatMap(f => [el('dt', { text: f[0] }), el('dd', { text: f[1] })])) : null,
+      opts.number ? el('p', { class: 'ra-pcard-no', text: 'No. ' + opts.number + (opts.total ? ' of ' + opts.total : '') }) : null
+    );
+    return card;
+  };
+
+  /* "Meet" dialog: the card plus ways to help this pet. Returns focus to the opener when closed. */
+  RA.meet = function (pet) {
+    const el = RA.el, L = (RA.rescue && RA.rescue.links) || {}, opener = document.activeElement;
+    let d = RA.$('ra-meet'); if (d) d.remove();
+    const adoptable = pet.status !== 'adopted';
+    const acts = el('div', { class: 'ra-row ra-meet-acts' }, [
+      pet.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: pet.profileUrl, text: (adoptable ? 'Meet ' : 'Read about ') + pet.name }) : null,
+      adoptable && L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null,
+      adoptable ? el('a', { class: 'ra-btn', href: RA.link('maze.html', { pet: pet.id }), text: '🏃 Play as ' + pet.name }) : null,
+      adoptable ? el('a', { class: 'ra-btn', href: RA.link('foster.html', { pet: pet.id }), text: '🏠 Foster ' + pet.name }) : null
+    ]);
+    d = el('dialog', { id: 'ra-meet', class: 'ra-dialog ra-meet', 'aria-labelledby': 'ra-meet-h' }, [
+      el('div', { class: 'ra-dialog-head' }, [
+        el('h2', { id: 'ra-meet-h', text: 'Meet ' + pet.name }),
+        el('button', { class: 'ra-btn ra-btn-sm', type: 'button', onclick: () => d.close(), text: 'Close' })
+      ]),
+      el('div', { class: 'ra-dialog-body' }, [RA.petCard(pet, {}), acts])
+    ]);
+    d.addEventListener('close', () => { d.remove(); if (opener && opener.focus) opener.focus(); });
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    return d;
   };
 
   /* ── Start a page: settings, brand, then the page's own code ── */

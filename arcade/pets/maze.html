@@ -13,7 +13,16 @@
     #rr-canvas:focus-visible{outline:6px solid var(--ra-accent);outline-offset:3px}
     .rr-side{display:grid;gap:.8rem;justify-items:center}
     .rr-over{text-align:center}
-    .rr-over canvas,.rr-over img{width:128px;height:128px;image-rendering:pixelated}
+    .rr-over .ra-pcard{margin:1rem auto}
+    .rr-story{text-align:center}
+    .rr-story canvas{display:block;width:100%;max-width:560px;margin:0 auto 1rem;image-rendering:pixelated;border:var(--ra-px) solid var(--ra-border)}
+    .rr-chapter{font-size:.8rem;margin:0 0 .4rem;color:var(--ra-muted)}
+    .rr-story p.rr-tale{font-size:1.15rem;max-width:36rem;margin:0 auto 1rem}
+    .rr-map{list-style:none;padding:0;margin:0 0 1rem;display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
+    .rr-map li{border:3px solid #000;padding:.2rem .5rem;font-weight:700;font-size:.85rem;background:var(--ra-surface)}
+    .rr-map li[aria-current]{background:var(--ra-accent);color:var(--ra-on-accent)}
+    .rr-map li.done{background:#d8f3dc;color:#0b3d1a}
+    @media (max-width:900px){#rr-canvas{max-height:62vh;width:auto;max-width:100%}}
   </style>
 </head>
 <body data-page-title="Rescue Run">
@@ -23,7 +32,7 @@
   <!-- START -->
   <section id="rr-start" class="ra-screen" aria-labelledby="rr-h">
     <h2 id="rr-h">Rescue Run</h2>
-    <p>Play as a rescue pet. Sniff out every treat in the yard, then race to the forever home. Watch out for animal control and the thief!</p>
+    <p>Play as a rescue pet on the run to a forever home. Five neighborhoods stand in the way: the shelter yard, the park, downtown, the canyon trail and, at last, home street. Sniff out every treat in each one, then race to the door. Watch out for animal control and the thief!</p>
     <h3 id="rr-pick-h">Choose your pet</h3>
     <ul class="ra-pets" id="rr-pets" aria-labelledby="rr-pick-h"></ul>
 
@@ -45,6 +54,16 @@
     <button class="ra-btn ra-btn-primary" type="button" id="rr-go">▶ Start</button>
     <h3>High scores</h3>
     <div id="rr-scores"></div>
+  </section>
+
+  <!-- CHAPTER CARD -->
+  <section id="rr-story" class="ra-screen rr-story" aria-labelledby="rr-story-h" hidden>
+    <p class="rr-chapter" id="rr-chapter"></p>
+    <h2 id="rr-story-h" tabindex="-1"></h2>
+    <ol class="rr-map" id="rr-map" aria-label="The way home"></ol>
+    <canvas id="rr-preview" aria-hidden="true"></canvas>
+    <p class="rr-tale" id="rr-tale"></p>
+    <button class="ra-btn ra-btn-primary" type="button" id="rr-story-go">▶ Go!</button>
   </section>
 
   <!-- PLAY -->
@@ -99,17 +118,32 @@
   const $ = RA.$, el = RA.el, T = 16, rnd = Math.random;
   const INTERVAL = { slow: 280, normal: 200, fast: 145 };
   const GAME = 'rescue-run';
-  const canvas = $('rr-canvas'), ctx = canvas.getContext('2d');
+  const canvas = $('rr-canvas'), mainCtx = canvas.getContext('2d');
   let pet = null, portraitImg = null;
   let g, W, H, plan, level, score, levelPts, lives, player, start, home, homeOpen, items, enemies;
   let dir = null, want = null, playing = false, paused = false, collar = 0, safe = 0, credit = { officer: 0, thief: 0 };
   let acc = { p: 0, officer: 0, thief: 0 }, lastT = 0, near = {}, lastNarr = 0;
 
-  /* ── Colors for the board (fixed so the game always reads clearly) ── */
+  /* ── The way home: five neighborhoods, each with its own look and a line of story ──
+     Board colors are fixed (not the rescue's brand) so walls always stand out from the path. */
+  const CHAPTERS = [
+    { name: 'The Shelter Yard', deco: 'fence', floor: '#26232e', wall: '#9aa1ad', wallTop: '#cfd4dc', edge: '#5d6370',
+      tale: n => n + ' hears the shelter gate click open. Sniff out every treat in the yard, then slip out toward home.' },
+    { name: 'Maple Park', deco: 'hedge', floor: '#172a1b', wall: '#3f9a5c', wallTop: '#6cc27a', edge: '#1f5230',
+      tale: n => 'Picnic crumbs everywhere! Grab them all before animal control finishes lunch, then find the park gate.' },
+    { name: 'Downtown', deco: 'brick', floor: '#24212b', wall: '#b9583f', wallTop: '#de7a5c', edge: '#6a2c1f',
+      tale: n => 'Downtown is busy tonight, and the thief is out. Stay sharp, ' + n + '.' },
+    { name: 'Canyon Trail', deco: 'rock', floor: '#3a2a1c', wall: '#cf9a60', wallTop: '#ecc08a', edge: '#7e5634',
+      tale: n => 'The canyon trail is quiet under the stars, until the van rolls in. Keep moving.' },
+    { name: 'Home Street', deco: 'picket', floor: '#3b4049', wall: '#f2efe6', wallTop: '#ffffff', edge: '#a9a49a',
+      tale: n => 'This is it: the street where ' + n + '’s forever family is waiting. One more run!' }
+  ];
+  const chapter = () => CHAPTERS[(level - 1) % CHAPTERS.length];
+  const bonus = () => level > CHAPTERS.length;
   function colors() {
     return RA.settings.highContrast
-      ? { floor: '#000000', wall: '#ffffff', wallTop: '#ffffff', edge: '#000000' }
-      : { floor: '#2a2440', wall: '#2f7a4a', wallTop: '#4fa66a', edge: '#173d25' };
+      ? { floor: '#000000', wall: '#ffffff', wallTop: '#ffffff', edge: '#000000', deco: '' }
+      : chapter();
   }
   const TURN = () => !!RA.settings.turnBased;
   const pInt = () => INTERVAL[RA.settings.speed] || INTERVAL.normal;
@@ -151,9 +185,8 @@
     portraitImg = null;
     const pix = RA.petPixel(pet);
     if (pix) { const im = new Image(); im.onload = () => { portraitImg = im; }; im.src = pix.src; }
-    $('rr-start').hidden = true; $('rr-over').hidden = true; $('rr-play').hidden = false;
+    $('rr-start').hidden = true; $('rr-over').hidden = true;
     newLevel();
-    canvas.focus();
   }
   function newLevel() {
     plan = MZ.levelPlan(level);
@@ -183,9 +216,39 @@
     player = { x: start[0], y: start[1], px: start[0], py: start[1] };
     dir = null; want = null; collar = 0; safe = 0; levelPts = 0; near = {};
     acc = { p: 0, officer: 0, thief: 0 }; credit = { officer: 0, thief: 0 };
-    playing = true; paused = false;
+    playing = false; paused = false;
+    showStory();
+  }
+
+  /* ── Chapter card: where we are on the way home, a peek at the maze, and a line of story ── */
+  function showStory() {
+    const ch = chapter(), name = pet ? pet.name : 'Our pet';
+    $('rr-play').hidden = true; $('rr-over').hidden = true;
+    const box = $('rr-story'); box.hidden = false;
+    $('rr-chapter').textContent = bonus() ? 'Bonus round ' + (level - CHAPTERS.length) : 'Chapter ' + level + ' of ' + CHAPTERS.length;
+    $('rr-story-h').textContent = ch.name;
+    $('rr-map').replaceChildren(...CHAPTERS.map((c, i) => {
+      const li = el('li', { text: c.name });
+      const here = (level - 1) % CHAPTERS.length === i;
+      if (here) li.setAttribute('aria-current', 'step');
+      else if (bonus() || i < level - 1) li.className = 'done';
+      return li;
+    }));
+    $('rr-tale').textContent = ch.tale(name) + ' ' + treatsLeft() + ' treats to find.';
+    const pv = $('rr-preview'); pv.width = W * T; pv.height = H * T;
+    draw(performance.now(), pv.getContext('2d'), true);
+    $('rr-story-go').textContent = level === 1 ? '▶ Start running' : '▶ Go!';
+    box.scrollIntoView({ block: 'start', behavior: RA.settings.motionOff ? 'auto' : 'smooth' });
+    $('rr-story-h').focus({ preventScroll: true });
+    RA.say($('rr-chapter').textContent + ': ' + ch.name + '. ' + $('rr-tale').textContent);
+  }
+  function startLevel() {
+    $('rr-story').hidden = true; $('rr-play').hidden = false;
+    playing = true; paused = false; lastT = 0;
     hud();
-    RA.say('Level ' + level + '. ' + treatsLeft() + ' treats to find. ' + plan.officers + ' animal control officer' + (plan.officers > 1 ? 's' : '') + ' and ' + plan.thieves + ' thie' + (plan.thieves > 1 ? 'ves' : 'f') + '. ' + describeHere(), true);
+    $('rr-play').scrollIntoView({ block: 'start', behavior: 'auto' });
+    canvas.focus({ preventScroll: true });
+    RA.say(chapter().name + '. ' + treatsLeft() + ' treats to find. ' + plan.officers + ' animal control officer' + (plan.officers > 1 ? 's' : '') + ' and ' + plan.thieves + ' thie' + (plan.thieves > 1 ? 'ves' : 'f') + '. ' + describeHere(), true);
   }
   const treatsLeft = () => [...items.values()].filter(v => v === 'treat' || v === 'toy').length;
 
@@ -193,7 +256,7 @@
   function hud() {
     $('rr-score').textContent = '★ Score ' + score;
     $('rr-lives').textContent = '♥ Lives ' + lives;
-    $('rr-level').textContent = 'Level ' + level;
+    $('rr-level').textContent = '📍 ' + (bonus() ? 'Bonus ' + (level - CHAPTERS.length) + ': ' : '') + chapter().name;
     const left = treatsLeft();
     $('rr-left').textContent = left ? '🦴 ' + left + ' treats left' : '🏡 Home is open!';
     $('rr-collar').textContent = collar > 0 ? '✨ Golden collar: ' + (TURN() ? collar + ' moves' : Math.ceil(collar / 1000) + 's') : '';
@@ -226,6 +289,7 @@
     const nx = player.x + MZ.DIRS[d][0], ny = player.y + MZ.DIRS[d][1];
     if (!MZ.open(g, nx, ny)) return false;
     player.px = player.x; player.py = player.y; player.x = nx; player.y = ny;
+    player.fx = player.px; player.fy = player.py; player.mt = performance.now();   // for the smooth slide between squares
     return true;
   }
   function playerStep() {
@@ -272,7 +336,7 @@
       else if (dist >= 0 && dist <= 5 && rnd() < 0.8) d = MZ.stepToward(g, e.x, e.y, player.x, player.y);
       else d = MZ.wander(g, e.x, e.y, e.last, rnd);
     }
-    if (d) { e.x += MZ.DIRS[d][0]; e.y += MZ.DIRS[d][1]; e.last = d; }
+    if (d) { e.x += MZ.DIRS[d][0]; e.y += MZ.DIRS[d][1]; e.last = d; e.fx = ox; e.fy = oy; e.mt = performance.now(); }
     collide(e, ox, oy);
   }
   function collide(only, ox, oy) {
@@ -364,35 +428,69 @@
   }
 
   /* ── Drawing ── */
-  function draw(t) {
-    if (!g || $('rr-play').hidden) return;
-    const c = colors();
-    ctx.fillStyle = c.floor; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!g[y][x]) continue;
-      ctx.fillStyle = c.wall; ctx.fillRect(x * T, y * T, T, T);
-      ctx.fillStyle = c.wallTop; ctx.fillRect(x * T, y * T, T, 3);
-      if (!RA.settings.highContrast) { ctx.fillStyle = c.edge; ctx.fillRect(x * T, y * T + T - 2, T, 2); }
+  /* Where to draw something that just moved: part way between its old and new square, unless motion is off
+     or it jumped (caught, robbed, chased off), so nothing ever seems to slide through a wall. */
+  function at(o, dur, t) {
+    if (RA.settings.motionOff || !o.mt || o.fx == null) return [o.x, o.y];
+    if (Math.abs(o.x - o.fx) + Math.abs(o.y - o.fy) !== 1) return [o.x, o.y];
+    const f = Math.min(1, Math.max(0, (t - o.mt) / dur));
+    return [o.fx + (o.x - o.fx) * f, o.fy + (o.y - o.fy) * f];
+  }
+  function wall(ctx, c, x, y) {
+    const X = x * T, Y = y * T;
+    ctx.fillStyle = c.wall; ctx.fillRect(X, Y, T, T);
+    if (RA.settings.highContrast) return;
+    ctx.fillStyle = c.wallTop; ctx.fillRect(X, Y, T, 3);
+    ctx.fillStyle = c.edge; ctx.fillRect(X, Y + T - 2, T, 2);
+    const open = (dx, dy) => !(g[y + dy] && g[y + dy][x + dx]);
+    ctx.fillStyle = c.edge;
+    switch (c.deco) {
+      case 'hedge': ctx.fillRect(X + 3, Y + 6, 2, 2); ctx.fillRect(X + 10, Y + 9, 2, 2); ctx.fillRect(X + 6, Y + 11, 2, 1); break;
+      case 'brick':
+        ctx.fillRect(X, Y + 7, T, 1); ctx.fillRect(X, Y + 11, T, 1);
+        ctx.fillRect(X + ((x + y) % 2 ? 4 : 11), Y + 3, 1, 4); ctx.fillRect(X + ((x + y) % 2 ? 11 : 4), Y + 8, 1, 3); break;
+      case 'fence':
+        for (let i = 2; i < T; i += 5) ctx.fillRect(X + i, Y + 3, 1, T - 5);
+        ctx.fillRect(X, Y + 8, T, 1); break;
+      case 'rock': ctx.fillRect(X + 2, Y + 5, 3, 2); ctx.fillRect(X + 9, Y + 8, 4, 2); ctx.fillRect(X + 5, Y + 11, 2, 1); ctx.fillStyle = c.wallTop; ctx.fillRect(X + 10, Y + 7, 2, 1); break;
+      case 'picket':
+        ctx.fillStyle = c.floor; if (open(0, -1)) for (let i = 0; i < T; i += 4) { ctx.fillRect(X + i, Y, 1, 2); ctx.fillRect(X + i + 3, Y, 1, 2); }
+        ctx.fillStyle = c.edge; for (let i = 3; i < T; i += 4) ctx.fillRect(X + i, Y + 4, 1, T - 6); break;
     }
+  }
+  function draw(t, c2, force) {
+    if (!g || (!force && $('rr-play').hidden)) return;
+    const ctx = c2 || mainCtx, cv = ctx.canvas;
+    ctx.imageSmoothingEnabled = false;
+    const c = colors();
+    ctx.fillStyle = c.floor; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (!RA.settings.highContrast) {      // a few specks on the path so it feels like ground, never strong enough to hide a treat
+      ctx.fillStyle = 'rgba(255,255,255,.06)';
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!g[y][x] && (x * 7 + y * 13) % 5 === 0) ctx.fillRect(x * T + ((x * 3) % 11) + 2, y * T + ((y * 5) % 11) + 2, 2, 1);
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x]) wall(ctx, c, x, y);
     // home
     ctx.globalAlpha = homeOpen ? 1 : 0.45; SP.draw(ctx, 'home', home[0] * T, home[1] * T, 1); ctx.globalAlpha = 1;
     items.forEach((v, k) => { const [x, y] = k.split(',').map(Number); SP.draw(ctx, v, x * T + 4, y * T + 4, 1); });
     const blink = !RA.settings.motionOff && Math.floor(t / 150) % 2;
+    const slide = TURN() ? 120 : null;
     enemies.forEach(e => {
+      const [ex, ey] = at(e, slide || eInt(e.kind), t);
       ctx.globalAlpha = (collar > 0 || (e.kind === 'thief' && e.run)) ? 0.6 : 1;
-      SP.draw(ctx, e.kind, e.x * T, e.y * T, 1);
+      SP.draw(ctx, e.kind, Math.round(ex * T), Math.round(ey * T), 1);
       ctx.globalAlpha = 1;
-      if (RA.settings.showGrid) letter(e.x, e.y, e.kind === 'officer' ? 'A' : 'T', e.kind === 'officer' ? '#3d5f8f' : '#b8322b');
+      if (RA.settings.showGrid) letter(ctx, ex, ey, e.kind === 'officer' ? 'A' : 'T', e.kind === 'officer' ? '#3d5f8f' : '#b8322b');
     });
     // player (see-through while safe; blinking only when motion is allowed)
+    const [px, py] = at(player, slide || pInt(), t), PX = Math.round(px * T), PY = Math.round(py * T);
     ctx.globalAlpha = safe > 0 ? (blink ? 0.25 : 0.6) : 1;
-    if (collar > 0) { ctx.fillStyle = '#f5c842'; ctx.fillRect(player.x * T - 1, player.y * T - 1, T + 2, T + 2); }
-    if (portraitImg) { ctx.imageSmoothingEnabled = false; ctx.drawImage(portraitImg, player.x * T, player.y * T, T, T); }
-    else SP.draw(ctx, pet && pet.species === 'cat' ? 'cat' : 'dog', player.x * T, player.y * T, 1, { coat: RA.petCoat(pet || {}) });
+    if (collar > 0) { ctx.fillStyle = '#f5c842'; ctx.fillRect(PX - 1, PY - 1, T + 2, T + 2); }
+    if (portraitImg) ctx.drawImage(portraitImg, PX, PY, T, T);
+    else SP.draw(ctx, pet && pet.species === 'cat' ? 'cat' : 'dog', PX, PY, 1, { coat: RA.petCoat(pet || {}) });
     ctx.globalAlpha = 1;
-    if (RA.settings.showGrid) letter(player.x, player.y, 'Y', '#14101c');
+    if (RA.settings.showGrid) letter(ctx, px, py, 'Y', '#14101c');
   }
-  function letter(x, y, ch, bg) {
+  function letter(ctx, x, y, ch, bg) {
     ctx.fillStyle = bg; ctx.fillRect(x * T + 8, y * T + 8, 8, 8);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(ch, x * T + 12, y * T + 12.5);
@@ -400,28 +498,36 @@
 
   /* ── Level and game end ── */
   function levelDone() {
-    const bonus = 300 + 100 * level; add(bonus); RA.beep('win');
+    const pts = 300 + 100 * level, name = pet ? pet.name : 'You'; add(pts); RA.beep('win');
     let extra = '';
     if (level % 2 === 0 && lives < 5) { lives++; extra = ' Bonus life!'; }
-    RA.say((pet ? pet.name : 'You') + ' made it home! Level ' + level + ' done, ' + bonus + ' bonus points.' + extra, true);
-    RA.toast('🏡 Level ' + level + ' done!');
+    const done = chapter().name;
+    RA.say(name + ' made it through ' + done + '! ' + pts + ' bonus points.' + extra, true);
+    RA.toast('🏡 ' + done + ' done!');
+    const finished = level === CHAPTERS.length;
     level++; playing = false;
-    setTimeout(newLevel, RA.settings.motionOff ? 600 : 1400);
+    setTimeout(finished ? () => gameOver(true) : newLevel, RA.settings.motionOff ? 600 : 1400);
   }
-  function gameOver() {
+  /* The end of a run: home at last (won), or caught one time too many. Either way, meet the real pet. */
+  function gameOver(won) {
     playing = false;
-    $('rr-play').hidden = true;
+    $('rr-play').hidden = true; $('rr-story').hidden = true;
     const box = $('rr-over'); box.hidden = false; box.replaceChildren();
     const L = RA.rescue.links || {};
     const real = pet && RA.pets.find(p => p.id === pet.id);
-    const pic = petCanvas(pet, 8); pic.setAttribute('aria-hidden', 'true');
-    box.append(el('h2', { id: 'rr-over-h', tabindex: '-1', text: 'Game over' }), pic,
-      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · reached level ' + level }));
+    const name = pet ? pet.name : 'Our pet';
+    box.append(
+      el('h2', { id: 'rr-over-h', tabindex: '-1', text: won ? name + ' made it home!' : 'Game over' }),
+      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + (won ? ' · all ' + CHAPTERS.length + ' neighborhoods' : ' · reached ' + (bonus() ? 'bonus round ' + (level - CHAPTERS.length) : 'chapter ' + level + ', ' + chapter().name)) }));
     if (real) {
-      box.append(el('p', { text: 'Thanks for running with ' + real.name + '! ' + real.name + ' is still looking for a real forever home.' }),
+      box.append(
+        el('p', { text: won ? 'In the game, ' + name + ' is home. In real life, ' + name + (real.status === 'adopted' ? ' already found a family!' : ' is still waiting for a family. Could it be yours?')
+          : 'Thanks for running with ' + name + '! ' + (real.status === 'adopted' ? name + ' already found a family.' : name + ' is still looking for a real forever home.') }),
+        RA.petCard(real, { heading: 'h3' }),
         el('div', { class: 'ra-row', style: 'justify-content:center' }, [
-          real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl, text: 'Meet ' + real.name }) : null,
-          L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null]));
+          real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl, text: 'Meet ' + name }) : null,
+          real.status !== 'adopted' && L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null,
+          real.status !== 'adopted' ? el('a', { class: 'ra-btn', href: RA.link('foster.html', { pet: real.id }), text: '🏠 Foster ' + name + ' in the arcade' }) : null]));
     }
     if (RA.isHighScore(GAME, score)) {
       const ini = el('input', { type: 'text', id: 'rr-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
@@ -432,18 +538,20 @@
     let list = RA.scoreList(GAME);
     box.append(RA.online(GAME, score, { pet: pet && pet.name, level }) || '', el('h3', { text: 'High scores on this device' }), list,
       el('div', { class: 'ra-row', style: 'justify-content:center' }, [
-        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: newGame, text: '▶ Play again' }),
+        won ? el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { box.hidden = true; newLevel(); }, text: '▶ Keep going: bonus rounds' }) : null,
+        el('button', { class: 'ra-btn' + (won ? '' : ' ra-btn-primary'), type: 'button', onclick: newGame, text: won ? 'Start over' : '▶ Play again' }),
         el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-h').setAttribute('tabindex', '-1'); $('rr-h').focus(); }, text: 'Choose another pet' }),
         el('a', { class: 'ra-btn', href: RA.link('index.html'), text: 'Arcade home' })]));
-    RA.say('Game over. Score ' + score + '.', true);
-    $('rr-over-h').focus();
+    RA.say((won ? name + ' made it home! ' : 'Game over. ') + 'Score ' + score + '.', true);
+    box.scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('rr-over-h').focus({ preventScroll: true });
   }
 
   /* ── Pause ── */
   function pause(why) {
     if (!playing || paused) return;
     paused = true;
-    $('rr-paused-msg').textContent = (why ? why + ' ' : '') + 'Score ' + score + ', ' + lives + ' lives, level ' + level + '.';
+    $('rr-paused-msg').textContent = (why ? why + ' ' : '') + 'Score ' + score + ', ' + lives + ' lives, ' + chapter().name + '.';
     const d = $('rr-paused'); d.showModal ? d.showModal() : d.setAttribute('open', '');
   }
   function resume() { const d = $('rr-paused'); if (d.open) d.close(); }
@@ -468,7 +576,7 @@
   $('rr-pause').addEventListener('click', () => pause());
   $('rr-resume').addEventListener('click', resume);
   $('rr-settings').addEventListener('click', () => RA.openSettings());
-  $('rr-quit').addEventListener('click', () => { playing = false; resume(); $('rr-play').hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-go').focus(); });
+  $('rr-quit').addEventListener('click', () => { playing = false; resume(); $('rr-play').hidden = true; $('rr-story').hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-go').focus(); });
   let sw = null;
   canvas.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointerup', e => {
@@ -487,6 +595,7 @@
     $('rr-letters').addEventListener('change', e => { RA.settings.showGrid = e.target.checked; RA.saveSettings(); });
     document.addEventListener('ra-settings', () => { if (!$('rr-start').hidden) { $('rr-turn').checked = TURN(); $('rr-speed').value = RA.settings.speed; $('rr-narrate').checked = !!RA.settings.narrate; $('rr-letters').checked = !!RA.settings.showGrid; } if (g) hud(); });
     $('rr-go').addEventListener('click', newGame);
+    $('rr-story-go').addEventListener('click', startLevel);
     requestAnimationFrame(loop);
   });
 })();

@@ -4,11 +4,40 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2f6fb3">
-  <title>Rescues · Rescue Arcade</title>
+  <title>Pet Card Shop · Rescue Arcade</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%90%BE</text></svg>">
   <link rel="stylesheet" href="shared/arcade.css">
+  <style>
+    .cs-wrap{max-width:400px;margin:0 auto}
+    .cs-wrap .ra-pcard{max-width:none}
+    .cs-front .ra-pcard-art{aspect-ratio:1}
+    .cs-front .ra-card-photo{border:0;aspect-ratio:auto;width:100%;height:100%;object-fit:cover}
+    .cs-front .ra-card-pixel{width:70%;height:auto;image-rendering:pixelated}
+    .cs-hint{margin:0;background:var(--ra-surface);border:3px solid #000;border-radius:6px;padding:.4rem .55rem;font-weight:700;text-align:center}
+    .cs-flip{animation:cs-flip .28s ease-out}
+    @keyframes cs-flip{0%{transform:scaleX(1)}45%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+    html.ra-motion-off .cs-flip{animation:none}
+    .cs-acts{justify-content:center;margin-top:1rem}
+    .ra-binder{list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem}
+    .cs-slot{display:flex;flex-direction:column;gap:.35rem;width:100%;height:100%;padding:.45rem;border:var(--ra-px) solid #000;border-radius:8px;box-shadow:4px 4px 0 #000;
+      background:var(--ra-primary);color:var(--ra-text);font:inherit;text-align:center;cursor:pointer;position:relative;overflow:hidden}
+    .cs-slot.shiny{background:#e9b730}
+    .cs-slot .art{display:block;aspect-ratio:1;border:3px solid #000;background:linear-gradient(#cfe4ff,#eef6ff);overflow:hidden;line-height:0}
+    .cs-slot .art img{width:100%;height:100%;object-fit:cover}
+    .cs-slot .art .px,.cs-slot .art canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding:10%}
+    .cs-slot .nm{display:block;background:var(--ra-surface);border:2px solid #000;border-radius:4px;font-weight:800;padding:.2rem;line-height:1.25}
+    .cs-slot .no{font-size:.75rem;font-weight:800;color:var(--ra-on-primary)}
+    .cs-slot.shiny .no{color:#1b1b1b}
+    .cs-slot.locked{background:#3a3548;cursor:default;box-shadow:none;border-style:dashed}
+    .cs-slot.locked .art{background:#1d1a26;display:grid;place-items:center}
+    .cs-slot.locked .nm{background:#2a2636;color:#e9e6f5;border-color:#000}
+    .cs-slot.locked .no{color:#e9e6f5}
+    .cs-slot:not(.locked):hover,.cs-slot:not(.locked):focus-visible{outline:5px solid var(--ra-accent);outline-offset:3px}
+    .cs-progress{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+    .cs-progress .ra-bar{flex:1;min-width:140px}
+  </style>
 </head>
-<body data-page-title="Rescues">
+<body data-page-title="Pet Card Shop">
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
@@ -19,6 +48,7 @@
     <div class="ra-row" role="group" aria-label="Game" style="margin-top:.7rem">
       <button class="ra-btn" type="button" id="mode-cards" aria-pressed="true">🃏 Flash cards</button>
       <button class="ra-btn" type="button" id="mode-who" aria-pressed="false">❓ Who’s who?</button>
+      <button class="ra-btn" type="button" id="mode-binder" aria-pressed="false">📖 My binder</button>
       <label class="ra-check" style="margin:0 0 0 .5rem"><input type="checkbox" id="opt-pixel"> Show pixel portraits instead of photos</label>
     </div>
   </section>
@@ -31,18 +61,27 @@
       <li style="flex:1"><span class="ra-bar" aria-hidden="true" style="display:block"><span id="card-bar"></span></span></li>
       <li id="card-known"></li>
     </ul>
-    <div class="ra-card" id="card" role="group" aria-roledescription="flash card" aria-live="polite"></div>
+    <div class="cs-wrap" id="card" role="group" aria-roledescription="pet card" aria-live="polite"></div>
     <div class="ra-row" style="justify-content:center;margin-top:1rem">
       <button class="ra-btn" type="button" id="btn-prev">◀ Previous</button>
       <button class="ra-btn ra-btn-primary" type="button" id="btn-flip">↻ Flip card</button>
       <button class="ra-btn" type="button" id="btn-next">Next ▶</button>
     </div>
     <div class="ra-row" style="justify-content:center;margin-top:.7rem">
-      <button class="ra-btn ra-btn-accent" type="button" id="btn-know">✓ I know them</button>
+      <button class="ra-btn ra-btn-accent" type="button" id="btn-know">★ I know them: collect</button>
       <button class="ra-btn" type="button" id="btn-learn">✎ Still learning</button>
     </div>
+    <p class="ra-muted" style="text-align:center">Flip each card to learn about the pet. When you know them, collect the card for your binder. Right answers in Who’s who? collect cards too.</p>
     <p class="ra-muted" style="text-align:center">Keys: Space flips · ← → move · K “I know them” · L “Still learning”</p>
     <div id="cards-done" hidden></div>
+  </section>
+
+  <!-- BINDER -->
+  <section id="binder" class="ra-screen" aria-labelledby="binder-h" hidden>
+    <h2 id="binder-h">My binder</h2>
+    <div class="cs-progress"><p id="binder-count" style="margin:0;font-weight:800"></p><span class="ra-bar" aria-hidden="true"><span id="binder-bar"></span></span></div>
+    <p class="ra-muted" id="binder-sub"></p>
+    <ul class="ra-binder" id="binder-list"></ul>
   </section>
 
   <!-- WHO'S WHO -->
@@ -95,38 +134,65 @@
     return el('dl', { class: 'ra-facts' }, rows.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v.charAt(0).toUpperCase() + v.slice(1) })]));
   }
 
-  /* ── Flash cards ── */
-  function showCard() {
+  /* ── Card numbers: every pet has one, waiting-for-a-home first, then Happy Tails ── */
+  function allCards() { return RA.adoptable().concat(RA.adopted()); }
+  function cardNo(p) { return allCards().findIndex(o => o.id === p.id) + 1; }
+  function collect(p) {
+    if (!RA.collect(p.id)) return false;
+    const n = RA.collected().length, total = allCards().length;
+    RA.toast('★ New card: ' + p.name + '!');
+    RA.say('New card for your binder: ' + p.name + '. You have ' + n + ' of ' + total + '.');
+    RA.beep('power');
+    updateBinderButton();
+    return true;
+  }
+  function updateBinderButton() {
+    const have = RA.collected().filter(id => allCards().some(p => p.id === id)).length;
+    $('mode-binder').textContent = '📖 My binder (' + have + ' of ' + allCards().length + ')';
+  }
+
+  /* ── Flash cards: the front shows who; flip for the whole trading card ── */
+  function frontCard(p) {
+    const shiny = p.status === 'adopted';
+    return el('article', { class: 'ra-pcard cs-front' + (shiny ? ' ra-pcard-shiny' : ''), 'aria-label': p.name + ', front of card' }, [
+      el('div', { class: 'ra-pcard-top' }, [el('h3', { class: 'ra-pcard-name', text: p.name }), el('span', { class: 'ra-tag ra-tag-' + p.status, text: shiny ? '★ Happy Tail' : RA.statusLabel(p.status) })]),
+      el('div', { class: 'ra-pcard-art' }, [petPicture(p)]),
+      el('p', { class: 'cs-hint', text: RA.collected().includes(p.id) ? '★ In your binder · flip to read' : 'Flip the card to meet ' + p.name.split(' (')[0] }),
+      el('p', { class: 'ra-pcard-no', text: 'No. ' + cardNo(p) + ' of ' + allCards().length })
+    ]);
+  }
+  function showCard(anim) {
     const card = $('card'); card.replaceChildren();
     $('cards-done').hidden = true; card.hidden = false;
-    if (!deck.length) { card.append(el('p', { text: deckName === 'adopted' ? 'No happy tails in the list yet.' : 'Everyone has found a home right now!' })); return; }
+    if (!deck.length) { card.append(el('p', { class: 'ra-screen', text: deckName === 'adopted' ? 'No happy tails in the list yet.' : 'Everyone has found a home right now!' })); return; }
     const p = deck[i];
     card.setAttribute('aria-label', 'Card ' + (i + 1) + ' of ' + deck.length + ': ' + p.name + (flipped ? ', back' : ', front'));
     $('card-count').textContent = 'Card ' + (i + 1) + ' of ' + deck.length;
     $('card-bar').style.width = Math.round(((i + 1) / deck.length) * 100) + '%';
-    $('card-known').textContent = '✓ ' + Object.values(known).filter(v => v === 'know').length + ' known';
-    if (!flipped) {
-      card.append(petPicture(p), el('h3', { style: 'margin-top:.8rem', text: p.name }), el('span', { class: 'ra-tag ra-tag-' + p.status, text: RA.statusLabel(p.status) }),
-        el('p', { class: 'ra-muted', text: 'Flip the card to read about ' + p.name + '.' }));
-    } else {
+    $('card-known').textContent = '★ ' + deck.filter(o => RA.collected().includes(o.id)).length + ' collected';
+    let face;
+    if (!flipped) face = frontCard(p);
+    else {
       const L = cfg.links || {};
-      card.append(el('h3', { text: p.name }), el('span', { class: 'ra-tag ra-tag-' + p.status, text: RA.statusLabel(p.status) }),
-        p.tagline ? el('p', { style: 'font-size:1.15rem;font-weight:700', text: p.tagline }) : null,
-        details(p), p.story ? el('p', { text: p.story }) : null,
-        el('div', { class: 'ra-row' }, [
+      face = el('div', {}, [RA.petCard(p, { pixel: $('opt-pixel').checked, number: cardNo(p), total: allCards().length }),
+        p.story ? el('p', { class: 'ra-screen', style: 'margin-top:1rem', text: p.story }) : null,
+        el('div', { class: 'ra-row cs-acts' }, [
           p.profileUrl ? el('a', { class: 'ra-btn ra-btn-sm', href: p.profileUrl, text: 'Meet ' + p.name.split(' (')[0] }) : null,
           p.status !== 'adopted' && L.apply ? el('a', { class: 'ra-btn ra-btn-sm ra-btn-accent', href: L.apply, text: 'Apply to adopt' }) : null,
           p.status === 'adopted' && L.happyTails ? el('a', { class: 'ra-btn ra-btn-sm', href: L.happyTails, text: 'More happy tails' }) : null
-        ]));
+        ])]);
     }
+    card.append(face);
+    if (anim) { card.classList.remove('cs-flip'); void card.offsetWidth; card.classList.add('cs-flip'); }
     $('btn-prev').disabled = i === 0;
     $('btn-flip').textContent = flipped ? '↻ Show front' : '↻ Flip card';
   }
-  function flip() { if (!deck.length) return; flipped = !flipped; RA.beep('flip'); showCard(); }
+  function flip() { if (!deck.length) return; flipped = !flipped; RA.beep('flip'); showCard(true); }
   function go(d) { if (!deck.length) return; const n = i + d; if (n < 0) return; if (n >= deck.length) return finishCards(); i = n; flipped = false; showCard(); }
   function mark(v) {
     if (!deck.length) return;
-    known[deck[i].id] = v; RA.say(deck[i].name + (v === 'know' ? ': you know them.' : ': still learning.'));
+    known[deck[i].id] = v;
+    if (v !== 'know' || !collect(deck[i])) RA.say(deck[i].name + (v === 'know' ? ': already in your binder.' : ': still learning.'));
     go(1);
   }
   function finishCards() {
@@ -138,7 +204,8 @@
       el('div', { class: 'ra-row' }, [
         learn.length ? el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { deck = learn; i = 0; flipped = false; showCard(); $('btn-flip').focus(); }, text: 'Study the still-learning cards' }) : null,
         el('button', { class: 'ra-btn', type: 'button', onclick: () => { loadDeck(); $('btn-flip').focus(); }, text: 'Start over' }),
-        el('button', { class: 'ra-btn', type: 'button', onclick: () => setMode('who'), text: 'Play Who’s who?' })
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => setMode('who'), text: 'Play Who’s who?' }),
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => setMode('binder'), text: 'Open my binder' })
       ]));
     RA.beep('win');
     $('cards-done-h').focus();
@@ -182,7 +249,8 @@
       else if (b === btn) { b.classList.add('ra-choice-wrong'); b.textContent += ' ✗ your pick'; }
     });
     if (right) { streak++; score += 100 + 25 * (streak - 1); RA.beep('right'); } else { streak = 0; RA.beep('wrong'); }
-    const msg = (right ? '✓ Yes! That’s ' : '✗ Not quite. That’s ') + p.name + '.';
+    const fresh = right && RA.collect(p.id); if (fresh) { RA.toast('★ New card: ' + p.name + '!'); updateBinderButton(); }
+    const msg = (right ? '✓ Yes! That’s ' : '✗ Not quite. That’s ') + p.name + '.' + (fresh ? ' New card for your binder!' : '');
     $('who-feedback').replaceChildren(el('div', { class: 'ra-feedback ' + (right ? 'ra-feedback-good' : 'ra-feedback-bad') }, [el('strong', { text: msg }), p.tagline ? ' ' + p.tagline : '']));
     RA.say(msg);
     $('who-score').textContent = '★ ' + score; $('who-streak').textContent = '🔥 Streak ' + streak;
@@ -208,11 +276,37 @@
     RA.beep('win'); $('who-done-h').focus();
   }
 
+  /* ── Binder: every card, collected or still to find ── */
+  function showBinder() {
+    const all = allCards(), have = RA.collected();
+    const n = all.filter(p => have.includes(p.id)).length;
+    $('binder-count').textContent = n + ' of ' + all.length + ' cards collected';
+    $('binder-bar').style.width = Math.round((n / Math.max(1, all.length)) * 100) + '%';
+    $('binder-sub').textContent = n === all.length && all.length
+      ? '★ You collected every card! You know the whole crew.'
+      : 'Learn a pet in the flash cards, or name them in Who’s who?, to collect their card. Gold cards are Happy Tails: pets who found their families.';
+    $('binder-list').replaceChildren(...all.map((p, k) => {
+      const got = have.includes(p.id), shiny = p.status === 'adopted';
+      if (!got) {
+        const sil = SP.canvas(p.species === 'cat' ? 'cat' : 'dog', 6, { coat: '#14101c', pal: { w: '#14101c', e: '#14101c', p: '#14101c', k: '#000000' } });
+        sil.setAttribute('aria-hidden', 'true');
+        return el('li', {}, [el('div', { class: 'cs-slot locked' }, [el('span', { class: 'art' }, [sil]), el('span', { class: 'nm', text: '? ? ?' }), el('span', { class: 'no', text: 'No. ' + (k + 1) + ' · not collected yet' })])]);
+      }
+      const pix = RA.petPixel(p);
+      const pic = ($('opt-pixel').checked && pix) ? el('img', { class: 'px', src: pix.src, alt: '' }) : p.photo ? el('img', { src: p.photo, alt: '', loading: 'lazy' }) : (() => { const c = SP.canvas(p.species === 'cat' ? 'cat' : 'dog', 6, { coat: RA.petCoat(p) }); return c; })();
+      const b = el('button', { class: 'cs-slot' + (shiny ? ' shiny' : ''), type: 'button', 'aria-haspopup': 'dialog' }, [
+        el('span', { class: 'art', 'aria-hidden': 'true' }, [pic]), el('span', { class: 'nm', text: p.name }),
+        el('span', { class: 'no', text: 'No. ' + (k + 1) + (shiny ? ' · Happy Tail' : '') })]);
+      b.addEventListener('click', () => RA.meet(p));
+      return el('li', {}, [b]);
+    }));
+  }
   function setMode(m) {
     mode = m;
-    $('mode-cards').setAttribute('aria-pressed', m === 'cards'); $('mode-who').setAttribute('aria-pressed', m === 'who');
-    $('cards').hidden = m !== 'cards'; $('who').hidden = m !== 'who';
-    if (m === 'who') { startWho(); $('who-h').setAttribute('tabindex', '-1'); $('who-h').focus(); } else { showCard(); }
+    ['cards', 'who', 'binder'].forEach(k => { $('mode-' + k).setAttribute('aria-pressed', m === k); $(k).hidden = m !== k; });
+    if (m === 'who') { startWho(); $('who-h').setAttribute('tabindex', '-1'); $('who-h').focus(); }
+    else if (m === 'binder') { showBinder(); $('binder-h').setAttribute('tabindex', '-1'); $('binder-h').focus(); }
+    else { showCard(); }
   }
   function loadDeck() {
     deck = (deckName === 'adopted' ? RA.adopted() : RA.adoptable());
@@ -223,18 +317,19 @@
   RA.start(function (data) {
     cfg = data.rescue;
     deckName = RA.params.get('deck') === 'adopted' ? 'adopted' : 'adoptable';
-    const title = deckName === 'adopted' ? 'Happy Tails' : 'Rescues';
+    const title = deckName === 'adopted' ? 'Happy Tails cards' : 'Pet Card Shop';
     document.title = title + ' · ' + RA.arcadeTitle;
     $('deck-h').textContent = title;
     $('deck-sub').textContent = deckName === 'adopted'
-      ? 'These animals found their families. Flip through their stories.'
-      : 'Meet the animals waiting for a home at ' + (cfg.shortName || cfg.name) + '.';
+      ? 'These animals found their families. Their cards are gold. Flip through their stories and collect them all.'
+      : 'Collect a card for every animal waiting for a home at ' + (cfg.shortName || cfg.name) + '. Flip to learn their story.';
     $('deck-nav').append(
       el('a', { class: 'ra-btn ra-btn-sm', href: RA.link('rescues.html', { deck: 'adoptable' }), 'aria-current': deckName === 'adoptable' ? 'page' : null, text: '🐾 Waiting for a home (' + RA.adoptable().length + ')' }),
       el('a', { class: 'ra-btn ra-btn-sm', href: RA.link('rescues.html', { deck: 'adopted' }), 'aria-current': deckName === 'adopted' ? 'page' : null, text: '🏡 Happy Tails (' + RA.adopted().length + ')' }));
     $('opt-pixel').checked = !!RA.LS.get('ra-cards-pixel', false);
-    $('opt-pixel').addEventListener('change', e => { RA.LS.set('ra-cards-pixel', e.target.checked); mode === 'cards' ? showCard() : wq.length && showWho(); });
-    $('mode-cards').onclick = () => setMode('cards'); $('mode-who').onclick = () => setMode('who');
+    $('opt-pixel').addEventListener('change', e => { RA.LS.set('ra-cards-pixel', e.target.checked); mode === 'cards' ? showCard() : mode === 'binder' ? showBinder() : wq.length && showWho(); });
+    $('mode-cards').onclick = () => setMode('cards'); $('mode-who').onclick = () => setMode('who'); $('mode-binder').onclick = () => setMode('binder');
+    updateBinderButton();
     $('btn-flip').onclick = flip; $('btn-prev').onclick = () => go(-1); $('btn-next').onclick = () => go(1);
     $('btn-know').onclick = () => mark('know'); $('btn-learn').onclick = () => mark('learn');
     $('who-next').onclick = nextWho;
@@ -247,6 +342,7 @@
       else if (e.key === 'k' || e.key === 'K') mark('know'); else if (e.key === 'l' || e.key === 'L') mark('learn');
     });
     loadDeck();
+    if (RA.params.get('view') === 'binder') setMode('binder');
   });
 })();
 </script>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f6fb3">
+  <title>Foster Home · Rescue Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8F%A0</text></svg>">
+  <link rel="stylesheet" href="shared/arcade.css">
+  <style>
+    .fh-play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}
+    @media (max-width:800px){.fh-play{grid-template-columns:1fr}}
+    .fh-room{position:relative;border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;line-height:0;background:#8a5f8f}
+    .fh-room canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+    .fh-pop{position:absolute;left:44%;top:28%;font-size:2rem;line-height:1;pointer-events:none;animation:fh-pop 1.2s forwards}
+    @keyframes fh-pop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+    html.ra-motion-off .fh-pop{animation:none;opacity:0}
+    .fh-panel{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;padding:.8rem;margin-top:1rem}
+    .fh-panel h3{margin:0 0 .5rem;font-size:.95rem}
+    .fh-meters{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+    .fh-meters li{display:grid;grid-template-columns:5.4rem 1fr 2.8rem;gap:.4rem;align-items:center;font-weight:700}
+    .fh-meter{height:16px;border:3px solid #000;background:#2b2635;position:relative}
+    .fh-meter>span{position:absolute;inset:0 auto 0 0;background:var(--c);transition:width .4s}
+    .fh-meter>span::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.45)}
+    html.ra-motion-off .fh-meter>span{transition:none}
+    .fh-meters .pct{font-size:.85rem;text-align:right}
+    .fh-meters li.low{color:var(--ra-bad)}
+    .fh-trust{font-size:1.15rem;letter-spacing:.08em;margin:.6rem 0 0;font-weight:800}
+    .fh-traits{margin:.4rem 0 0}
+    .fh-event{border-left:12px solid var(--ra-accent);background:#fff;color:#111;padding:.7rem .9rem;margin:0 0 1rem;border-top:3px solid #000;border-right:3px solid #000;border-bottom:3px solid #000}
+    .fh-event p{margin:0}
+    .fh-acts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:.6rem}
+    .fh-act{width:100%;display:grid;gap:.15rem;text-align:left;padding:.6rem .7rem}
+    .fh-act b{font-size:1.05rem}
+    .fh-act small{font-weight:400;line-height:1.3}
+    .fh-act[aria-disabled="true"]{opacity:.55}
+    .fh-turns{font-weight:800}
+    .fh-log{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.3rem}
+    .fh-log li{padding:.35rem .5rem;border:2px solid var(--ra-border);background:#fff;color:#111}
+    .fh-log li:first-child{font-weight:700}
+    .fh-night{max-width:42rem}
+    .fh-end .ra-pcard{margin:0 auto 1rem}
+  </style>
+</head>
+<body data-page-title="Foster Home">
+<header id="ra-head"></header>
+
+<main id="main" tabindex="-1">
+  <section id="fh-start" class="ra-screen" aria-labelledby="fh-h">
+    <h2 id="fh-h">🏠 Foster Home</h2>
+    <p>Foster a rescue pet for one week. Each day you get four turns to feed, play, brush, nap and cuddle. Keep the meters up and your pet learns to trust you. After a week, it’s adoption day!</p>
+    <p class="ra-muted">Nothing is timed. Take as long as you like on each turn, and your progress is saved on this device.</p>
+    <h3 id="fh-pick-h">Choose your foster pet</h3>
+    <ul class="ra-pets" id="fh-pets" aria-labelledby="fh-pick-h"></ul>
+    <div class="ra-row" style="margin-top:1rem">
+      <button class="ra-btn ra-btn-primary" type="button" id="fh-go">▶ Start fostering</button>
+      <button class="ra-btn" type="button" id="fh-restart" hidden>Start this pet’s week over</button>
+    </div>
+    <h3>High scores</h3>
+    <div id="fh-scores"></div>
+  </section>
+
+  <section id="fh-play" class="ra-screen" aria-labelledby="fh-day-h" hidden>
+    <div class="fh-play">
+      <div>
+        <div class="fh-room" id="fh-room">
+          <canvas id="fh-scene" width="160" height="96" role="img" aria-label=""></canvas>
+        </div>
+        <div class="fh-panel" aria-labelledby="fh-pet-h">
+          <h3 id="fh-pet-h"></h3>
+          <ul class="fh-meters" id="fh-meters" aria-label="Care meters"></ul>
+          <p class="fh-trust" id="fh-trust"></p>
+          <p class="fh-traits ra-muted" id="fh-traits"></p>
+        </div>
+      </div>
+      <div>
+        <h2 id="fh-day-h" tabindex="-1" style="margin-top:0"></h2>
+        <div class="fh-event" id="fh-event"></div>
+        <p class="fh-turns" id="fh-turns"></p>
+        <ul class="fh-acts" id="fh-acts" aria-label="Care actions"></ul>
+        <div class="ra-row" style="margin-top:1rem">
+          <button class="ra-btn ra-btn-primary" type="button" id="fh-end">🌙 End the day</button>
+          <button class="ra-btn" type="button" id="fh-quit">Pause and pick another pet</button>
+        </div>
+        <h3 style="font-size:.95rem;margin-top:1rem">What happened</h3>
+        <ol class="fh-log" id="fh-log" aria-label="What happened, newest first"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="fh-night" class="ra-screen fh-night" aria-labelledby="fh-night-h" hidden></section>
+  <section id="fh-over" class="ra-screen fh-end" aria-labelledby="fh-over-h" hidden></section>
+</main>
+
+<footer id="ra-foot"></footer>
+<noscript><p class="ra-screen">Foster Home needs JavaScript turned on.</p></noscript>
+<script src="../shared/player.js"></script>
+<script src="shared/arcade.js"></script>
+<script src="shared/sprites.js"></script>
+<script src="shared/street.js"></script>
+<script src="shared/facts.js"></script>
+<script src="shared/foster-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = RA.$, el = RA.el, FC = window.FC;
+  const KEY = 'ra-foster-v1', GAME = 'foster';
+  let pet = null, st = null, portrait = null, anim = 0;
+
+  /* ── Saving ── */
+  function saves() { const all = RA.LS.get(KEY, {}) || {}; return all[RA.rescueId] || {}; }
+  function save() { const all = RA.LS.get(KEY, {}) || {}; all[RA.rescueId] = Object.assign(saves(), { [pet.id]: st }); RA.LS.set(KEY, all); }
+  function drop(id) { const all = RA.LS.get(KEY, {}) || {}; if (all[RA.rescueId]) { delete all[RA.rescueId][id]; RA.LS.set(KEY, all); } }
+
+  function petPic(p, px) {
+    const pix = RA.petPixel(p);
+    if (pix) return el('img', { src: pix.src, alt: '' });
+    return SP.canvas(p.species === 'cat' ? 'cat' : 'dog', px, { coat: RA.petCoat(p) });
+  }
+  function fosterList() {
+    const l = RA.adoptable();
+    return l.length ? l : [{ id: 'fh-cat', name: 'Pixel', species: 'cat', status: 'adoptable', tagline: 'A playful, curious kitten' }, { id: 'fh-dog', name: 'Byte', species: 'dog', status: 'adoptable', tagline: 'A loving, energetic pup' }];
+  }
+
+  /* ── Start screen ── */
+  function buildPets() {
+    const list = fosterList(), want = RA.params.get('pet') || RA.LS.get('ra-foster-pet-' + RA.rescueId, '');
+    pet = list.find(p => p.id === want) || list[0];
+    const ul = $('fh-pets'); ul.replaceChildren();
+    list.forEach(p => {
+      const c = petPic(p, 6); c.setAttribute('aria-hidden', 'true'); c.style.width = '96px'; c.style.height = '96px'; c.style.imageRendering = 'pixelated';
+      const s = saves()[p.id];
+      const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pet ? 'true' : 'false' }, [c, el('span', { text: p.name }), s ? el('small', { text: 'Day ' + s.day + ' of ' + s.days }) : null]);
+      b.addEventListener('click', () => { pet = p; RA.LS.set('ra-foster-pet-' + RA.rescueId, p.id); ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b)); startButtons(); RA.say('You picked ' + p.name + '.'); });
+      ul.append(el('li', {}, [b]));
+    });
+    startButtons();
+  }
+  function startButtons() {
+    const s = saves()[pet.id];
+    $('fh-go').textContent = s ? '▶ Keep fostering ' + pet.name + ' (day ' + s.day + ')' : '▶ Start fostering ' + pet.name;
+    $('fh-restart').hidden = !s;
+  }
+
+  function begin(fresh) {
+    if (fresh) drop(pet.id);
+    st = saves()[pet.id] || FC.newState(pet);
+    portrait = null;
+    const pix = RA.petPixel(pet);
+    if (pix) { const im = new Image(); im.onload = () => { portrait = im; drawRoom(0); }; im.src = pix.src; }
+    $('fh-start').hidden = true; $('fh-over').hidden = true; $('fh-night').hidden = true; $('fh-play').hidden = false;
+    $('fh-pet-h').textContent = pet.name + ' · ' + (pet.species === 'cat' ? 'cat' : 'dog');
+    const tr = RA.traits(pet);
+    $('fh-traits').textContent = tr.length ? 'Personality: ' + tr.map(t => t.label).join(', ') + '. ' + FC.traitNote(st) : '';
+    save();
+    showDay();
+    loop();
+  }
+
+  /* ── The room ── */
+  function drawRoom(t) {
+    const cv = $('fh-scene');
+    ST.drawScene(cv, 'foster', { species: pet.species, coat: RA.petCoat(pet), time: st.turn >= FC.TURNS ? 'night' : FC.timeOf(st), sleep: st.last === 'nap', still: RA.settings.motionOff }, t);
+    if (portrait) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(portrait, 50, 46, 26, 26); }
+    cv.setAttribute('aria-label', pet.name + ' in your home, ' + FC.timeLabel(st).toLowerCase() + '. ' + FC.moodLine(st, pet.name));
+  }
+  function loop() {
+    cancelAnimationFrame(anim);
+    const tick = t => { if ($('fh-play').hidden) return; drawRoom(t); if (!RA.settings.motionOff && !document.hidden) anim = requestAnimationFrame(tick); };
+    tick(0);
+  }
+  function pop(icon) {
+    if (RA.settings.motionOff) return;
+    const p = el('span', { class: 'fh-pop', 'aria-hidden': 'true', text: icon });
+    $('fh-room').append(p); setTimeout(() => p.remove(), 1300);
+  }
+
+  /* ── One day ── */
+  function showDay() {
+    $('fh-day-h').textContent = 'Day ' + st.day + ' of ' + st.days + ' · ' + FC.timeLabel(st);
+    const ev = FC.event(st, pet);
+    $('fh-event').replaceChildren(el('p', {}, [el('strong', { text: ev.title + ' ' }), ev.text]));
+    drawMeters(); drawActs(); drawLog(); drawRoom(0);
+  }
+  function drawMeters() {
+    $('fh-meters').replaceChildren(...FC.NEEDS.map(n => {
+      const v = Math.round(st.m[n.id]);
+      return el('li', { class: v < 30 ? 'low' : '' }, [
+        el('span', { text: n.icon + ' ' + n.label }),
+        el('span', { class: 'fh-meter', role: 'progressbar', 'aria-label': n.label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v), 'aria-valuetext': v + '%' + (v < 30 ? ', low' : '') }, [el('span', { style: '--c:' + n.color + ';width:' + v + '%' })]),
+        el('span', { class: 'pct', text: v + '%' })
+      ]);
+    }));
+    const h = Math.round(st.trust);
+    $('fh-trust').replaceChildren(el('span', { role: 'img', 'aria-label': 'Trust: ' + h + ' of ' + FC.MAX_TRUST + ' hearts', text: 'Trust ' + '♥'.repeat(h) + '♡'.repeat(FC.MAX_TRUST - h) }));
+  }
+  function drawActs() {
+    const left = FC.TURNS - st.turn;
+    $('fh-turns').textContent = left > 0 ? left + (left === 1 ? ' turn' : ' turns') + ' left today' : 'No turns left. Time to end the day.';
+    $('fh-acts').replaceChildren(...FC.actions(pet).map(a => {
+      const why = FC.blocked(st, a.id, pet);
+      const b = el('button', { class: 'ra-btn fh-act', type: 'button', 'data-act': a.id, 'aria-disabled': why ? 'true' : 'false', 'aria-describedby': 'fh-d-' + a.id }, [
+        el('b', { text: a.icon + ' ' + a.label }), el('small', { id: 'fh-d-' + a.id, text: why || a.hint })]);
+      b.addEventListener('click', () => act(a.id));
+      return el('li', {}, [b]);
+    }));
+    $('fh-end').classList.toggle('ra-btn-primary', left <= 0);
+  }
+  function drawLog() {
+    $('fh-log').replaceChildren(...st.log.slice(0, 5).map(t => el('li', { text: t })));
+  }
+  function act(id) {
+    const why = FC.blocked(st, id, pet);
+    if (why) { RA.say(why); RA.beep('wrong'); return; }
+    const r = FC.doAction(st, id, pet);
+    RA.beep(r.sound); pop(r.icon);
+    save(); showDay();
+    RA.say(r.text + (st.turn >= FC.TURNS ? ' That was the last turn today.' : ''));
+    const next = $('fh-acts').querySelector('[data-act="' + id + '"]');
+    if (st.turn >= FC.TURNS) $('fh-end').focus(); else if (next) next.focus();
+  }
+
+  /* ── Night ── */
+  function endDay() {
+    const r = FC.endDay(st, pet);
+    save();
+    $('fh-play').hidden = true;
+    const box = $('fh-night'); box.hidden = false; box.replaceChildren();
+    const tip = FC.tip(r.low, FACTS);
+    box.append(el('h2', { id: 'fh-night-h', tabindex: '-1', text: '🌙 Good night, day ' + r.day + ' is done' }),
+      el('p', { text: r.text }),
+      el('p', { class: 'fh-trust' }, [el('span', { role: 'img', 'aria-label': 'Trust: ' + Math.round(st.trust) + ' of ' + FC.MAX_TRUST + ' hearts', text: 'Trust ' + '♥'.repeat(Math.round(st.trust)) + '♡'.repeat(FC.MAX_TRUST - Math.round(st.trust)) })]));
+    if (tip) box.append(el('div', { class: 'ra-feedback ra-feedback-good' }, [
+      el('p', { style: 'margin:0 0 .4rem' }, [el('strong', { text: '💡 Foster tip: ' })]), el('p', { style: 'margin:0 0 .4rem', text: tip.explain }),
+      el('p', { style: 'margin:0', class: 'ra-muted' }, ['Source: ', el('a', { href: tip.source.url, text: tip.source.name })])]));
+    const go = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', text: r.adopt ? '🎉 It’s adoption day!' : '☀ Start day ' + st.day });
+    go.addEventListener('click', () => { box.hidden = true; if (r.adopt) adoption(); else { $('fh-play').hidden = false; showDay(); loop(); $('fh-day-h').focus(); } });
+    box.append(el('div', { class: 'ra-row' }, [go]));
+    RA.beep(r.adopt ? 'win' : 'power');
+    $('fh-night-h').focus();
+  }
+
+  /* ── Adoption day ── */
+  function adoption() {
+    const score = FC.score(st);
+    const box = $('fh-over'); box.hidden = false; box.replaceChildren();
+    const real = RA.pets.find(p => p.id === pet.id);
+    box.append(el('h2', { id: 'fh-over-h', tabindex: '-1', text: '🎉 Adoption day: ' + pet.name + ' found a forever home!' }),
+      el('p', { text: 'You fostered ' + pet.name + ' for ' + (st.day - 1) + ' days. Because you cared for them so well, ' + pet.name + ' learned to trust people and went home with a family who loves them.' }),
+      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score }));
+    if (real) {
+      box.append(RA.petCard(real),
+        el('p', { text: real.status === 'adopted' ? 'In real life, ' + real.name + ' already found a family!' : 'In real life, ' + real.name + ' is still waiting for a family, or a foster home like yours.' }));
+      const L = RA.rescue.links || {};
+      box.append(el('div', { class: 'ra-row' }, [
+        real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl, text: 'Meet ' + real.name }) : null,
+        real.status === 'adoptable' && L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null,
+        L.foster ? el('a', { class: 'ra-btn', href: L.foster, text: '🏠 Foster for real' }) : null]));
+    }
+    let list = RA.scoreList(GAME);
+    if (RA.isHighScore(GAME, score)) {
+      const ini = el('input', { type: 'text', id: 'fh-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
+      const sv = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });
+      sv.addEventListener('click', () => { RA.addScore(GAME, ini.value, score, { pet: pet.name }); sv.disabled = true; const n = RA.scoreList(GAME); list.replaceWith(n); list = n; RA.say('Score saved.'); });
+      box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'fh-ini', text: 'Your initials' }), ini, sv]));
+    }
+    box.append(RA.online(GAME, score, { days: st.day - 1 }) || '', el('h3', { text: 'High scores on this device' }), list,
+      el('div', { class: 'ra-row' }, [
+        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { box.hidden = true; $('fh-start').hidden = false; buildPets(); $('fh-go').focus(); }, text: '🏠 Foster another pet' }),
+        el('a', { class: 'ra-btn', href: RA.link('index.html'), text: 'Back to the street' })]));
+    drop(pet.id);
+    RA.collect && RA.collect(pet.id);
+    RA.beep('win');
+    $('fh-over-h').focus();
+  }
+
+  RA.start(function () {
+    buildPets();
+    $('fh-scores').replaceChildren(RA.scoreList(GAME));
+    $('fh-go').addEventListener('click', () => begin(false));
+    $('fh-restart').addEventListener('click', () => { begin(true); RA.say('Starting ' + pet.name + '’s week over.'); });
+    $('fh-end').addEventListener('click', endDay);
+    $('fh-quit').addEventListener('click', () => { cancelAnimationFrame(anim); $('fh-play').hidden = true; $('fh-start').hidden = false; buildPets(); $('fh-go').focus(); RA.say('Saved. You can keep going any time.'); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('fh-play').hidden) loop(); });
+    window.addEventListener('ra-settings', () => { if (!$('fh-play').hidden) loop(); });
+    if (RA.params.get('pet')) { /* came from a "Foster" link: the picker already chose that pet */ $('fh-go').focus(); }
+  });
+})();
+</script>
+</body>
+</html>

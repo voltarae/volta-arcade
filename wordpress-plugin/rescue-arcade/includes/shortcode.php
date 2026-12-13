@@ -3,11 +3,12 @@
  * [rescue_arcade] puts the arcade on a page, in a frame that grows to fit it.
  *
  *   [rescue_arcade]                    the arcade home with every game
- *   [rescue_arcade game="cards"]       Rescues flash cards of adoptable animals
- *   [rescue_arcade game="happy-tails"] flash cards of adopted animals
+ *   [rescue_arcade game="cards"]       Pet Card Shop: collectible cards of adoptable animals
+ *   [rescue_arcade game="happy-tails"] Happy Tails cards of adopted animals
  *   [rescue_arcade game="maze"]        Rescue Run, the maze game
- *   [rescue_arcade game="quiz"]        the pet facts quiz
- *   [rescue_arcade game="builder"]     Pet Pixel Builder (photo to 16-bit portrait)
+ *   [rescue_arcade game="quiz"]        Foster School, the pet care quiz
+ *   [rescue_arcade game="builder"]     Pixel Studio (photo to 16-bit portrait)
+ *   [rescue_arcade game="foster"]      Foster Home, the pet care game
  *   height="700"                       starting height in pixels, before the arcade measures itself
  */
 
@@ -15,11 +16,12 @@ defined( 'ABSPATH' ) || exit;
 
 const VRA_GAMES = array(
 	'home'        => array( 'index.html', array(), 'Arcade' ),
-	'cards'       => array( 'rescues.html', array( 'deck' => 'adoptable' ), 'Rescues flash cards' ),
-	'happy-tails' => array( 'rescues.html', array( 'deck' => 'adopted' ), 'Happy Tails flash cards' ),
+	'cards'       => array( 'rescues.html', array( 'deck' => 'adoptable' ), 'Pet Card Shop' ),
+	'happy-tails' => array( 'rescues.html', array( 'deck' => 'adopted' ), 'Happy Tails cards' ),
 	'maze'        => array( 'maze.html', array(), 'Rescue Run maze game' ),
-	'quiz'        => array( 'quiz.html', array(), 'Pet facts quiz' ),
-	'builder'     => array( 'builder.html', array(), 'Pet Pixel Builder' ),
+	'quiz'        => array( 'quiz.html', array(), 'Foster School quiz' ),
+	'builder'     => array( 'builder.html', array(), 'Pixel Studio' ),
+	'foster'      => array( 'foster.html', array(), 'Foster Home care game' ),
 );
 
 /** Address of an arcade page inside the plugin, set to read this site's rescue. */
