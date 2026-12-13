@@ -1,6 +1,6 @@
 # Rescue Arcade
 
-A 16-bit, fully accessible arcade for animal rescues, built from the same ideas as the Flannel Bush Gardens arcade. Flash cards of the rescue's adoptable and adopted animals, a maze game, a pet-care quiz and a photo-to-pixel-art builder, all in the rescue's own name, logo and colors.
+A 16-bit, fully accessible arcade for animal rescues, built from the same ideas as the Flannel Bush Gardens arcade. Flash cards of the rescue's adoptable and adopted animals, a maze game, a pet facts game show, a pet-care quiz and a photo-to-pixel-art builder, all in the rescue's own name, logo and colors.
 
 The first rescue is **Sandy & the Crew Animal Rescue** (Pomona, CA). It lives at **arcade.voltarae.com/pets/**, as the Pet Game in [Volta's Arcade](arcade/hub/README.md), the front page of **arcade.voltarae.com** where all of Volta Rae's games stand in their own 16-bit cabinets.
 
@@ -26,7 +26,8 @@ There are two ways to use it, and both are free under the GNU AGPL (see [License
 | `[rescue_arcade game="cards"]` | Pet Card Shop: collectible cards of adoptable animals |
 | `[rescue_arcade game="happy-tails"]` | Happy Tails cards of adopted animals |
 | `[rescue_arcade game="maze"]` | Rescue Run, the maze game |
-| `[rescue_arcade game="quiz"]` | Foster School, the pet care quiz |
+| `[rescue_arcade game="quiz"]` | Paws & Facts, the pet facts game show |
+| `[rescue_arcade game="school"]` | Foster School, the pet care quiz |
 | `[rescue_arcade game="builder"]` | Pixel Studio, photo to 16-bit portrait |
 | `[rescue_arcade game="foster"]` | Foster Home, the pet care game |
 
@@ -52,7 +53,8 @@ These pages are in `arcade/pets/`.
 | `index.html` | **The street**: a 16-bit street in the rescue’s colors with a shop for each game, and an adoption center whose windows show the adoptable pets (tap one to meet them) |
 | `rescues.html` | **Pet Card Shop**: collectible trading cards made from the rescue’s animal list, with traits taken from each pet’s own description, a binder to fill, and a “Who’s who?” matching game. Adopted pets are shiny **Happy Tails** cards. `?deck=adoptable` (includes adoption pending), `?deck=adopted`, `?view=binder` |
 | `maze.html` | **Rescue Run**: play as an adoptable pet and race home through five neighborhoods, each with a short story, then a “meet me” screen with the real pet’s card. Find every treat, then reach the forever home. Animal control takes a life and sends you back to the start; the thief takes half the points you’ve earned that level and drops you somewhere else in the maze. A golden collar lets you chase both off. Bonus rounds after chapter 5 |
-| `quiz.html` | **Foster School**: a day of fostering a pet. 10 of 38 questions on cats, dogs and rescue, and each right answer fills a care meter (food, play, vet, home). Each answer has an explanation and a link to its source (ASPCA, Shelter Animals Count, AVMA, Cornell Feline Health Center, FDA, PBS NOVA) |
+| `quiz.html` | **Paws & Facts**: the pet facts game show, hosted by an adoptable pet. 10 or 20 of 96 questions on cats, dogs and rescue, with streak bonuses, two “sniff out a wrong answer” helps per show, and a Fact Book that keeps every fact you’ve answered right on this device. Each answer has an explanation and a link to its source (ASPCA, Shelter Animals Count, AVMA, Cornell Feline Health Center, CDC, FDA, PBS NOVA) |
+| `school.html` | **Foster School**: a day of fostering a pet. 10 questions from the same facts, and each right answer fills a care meter (food, play, vet, home) |
 | `builder.html` | **Pixel Studio**: turn a pet’s photo into a 16-bit portrait in three steps (photo, erase, style) with six ready-made looks. “Fine-tune” keeps every slider: colors, brightness, contrast, color strength, color shift, outline, dither, and every color editable. Saves to a pet on this device or downloads a PNG |
 | `foster.html` | **Foster Home**: foster an adoptable pet for a week, four turns a day (feed, water, play, brush, nap, cuddle, vet visit). Good care builds trust, and the week ends on adoption day with the real pet’s card and links. Turn-based, no timers, saved on this device. Each night gives a care tip from the sourced facts |
 | `setup.html` | **Rescue Setup** (standalone only): name, logo, colors with a readability check, links and the animal list (import a CSV or JSON export, change statuses). Preview, then download the files |
@@ -134,7 +136,7 @@ arcade/                 arcade.voltarae.com (everything here but tests/ folders 
   rescues.html  maze.html  quiz.html  builder.html  setup.html
                         forward old links to the same page in pets/
   pets/                 the Rescue Arcade (the Pet Game), at arcade.voltarae.com/pets/
-    index.html  rescues.html  maze.html  quiz.html  builder.html  foster.html  setup.html
+    index.html  rescues.html  maze.html  quiz.html  school.html  builder.html  foster.html  setup.html
     shared/arcade.js    rescue loading, branding, settings, sounds, scores, saved portraits
     shared/arcade.css   the 16-bit look
     shared/pixel.js     photo → pixel art

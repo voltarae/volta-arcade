@@ -105,7 +105,8 @@ function vra_settings_page() {
 			<li><code>[rescue_arcade game="cards"]</code> <?php esc_html_e( 'Pet Card Shop: collectible cards of adoptable animals', 'rescue-arcade' ); ?></li>
 			<li><code>[rescue_arcade game="happy-tails"]</code> <?php esc_html_e( 'Happy Tails cards of adopted animals', 'rescue-arcade' ); ?></li>
 			<li><code>[rescue_arcade game="maze"]</code> <?php esc_html_e( 'Rescue Run, the maze game', 'rescue-arcade' ); ?></li>
-			<li><code>[rescue_arcade game="quiz"]</code> <?php esc_html_e( 'Foster School, the pet care quiz', 'rescue-arcade' ); ?></li>
+			<li><code>[rescue_arcade game="quiz"]</code> <?php esc_html_e( 'Paws & Facts, the pet facts game show', 'rescue-arcade' ); ?></li>
+			<li><code>[rescue_arcade game="school"]</code> <?php esc_html_e( 'Foster School, the pet care quiz', 'rescue-arcade' ); ?></li>
 			<li><code>[rescue_arcade game="builder"]</code> <?php esc_html_e( 'Pixel Studio, photo to 16-bit portrait', 'rescue-arcade' ); ?></li>
 			<li><code>[rescue_arcade game="foster"]</code> <?php esc_html_e( 'Foster Home, the pet care game', 'rescue-arcade' ); ?></li>
 		</ul>

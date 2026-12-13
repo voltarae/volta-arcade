@@ -4,71 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2f6fb3">
-  <title>Foster School · Rescue Arcade</title>
+  <title>Paws &amp; Facts Quiz · Rescue Arcade</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%9D%93</text></svg>">
   <link rel="stylesheet" href="shared/arcade.css">
   <style>
-    .fq-play{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:1rem;align-items:start}
-    @media (max-width:760px){.fq-play{grid-template-columns:1fr}}
-    .fq-pet{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;padding:.8rem}
-    .fq-pet-pic{display:grid;place-items:center;background:linear-gradient(#e9d8b8 70%,#9c6b45 70%);border:3px solid #000;aspect-ratio:4/3;margin-bottom:.6rem;line-height:0}
-    .fq-pet-pic canvas,.fq-pet-pic img{width:44%;height:auto;image-rendering:pixelated}
-    .fq-pet h3{margin:0 0 .2rem;font-size:.9rem}
-    .fq-clock{margin:0 0 .6rem;font-weight:800}
-    .fq-meters{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
-    .fq-meters li{display:grid;grid-template-columns:5.2rem 1fr 2.6rem;gap:.4rem;align-items:center;font-weight:700}
-    .fq-meter{height:16px;border:3px solid #000;background:#2b2635;position:relative}
-    .fq-meter>span{position:absolute;inset:0 auto 0 0;background:var(--c);transition:width .4s}
-    .fq-meter>span::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.45)}
-    html.ra-motion-off .fq-meter>span{transition:none}
-    .fq-meters .pct{font-size:.85rem;text-align:right}
-    .fq-meters li.up{animation:fq-up .6s}
-    @keyframes fq-up{50%{transform:scale(1.04)}}
-    html.ra-motion-off .fq-meters li.up{animation:none}
-    .fq-mood{margin:.6rem 0 0;font-weight:700}
+    .pf-stage{display:block;width:100%;max-width:520px;margin:0 auto 1rem;height:auto;image-rendering:pixelated;border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;background:#1d1440}
+    .pf-host{text-align:center;font-weight:800;margin:-.4rem 0 1rem}
+    .pf-book{border:3px solid #000;background:var(--ra-surface);color:var(--ra-text);padding:.7rem .9rem;box-shadow:4px 4px 0 #000;margin:1rem 0}
+    .pf-book h3{margin:0 0 .4rem;font-size:.95rem}
+    .pf-book-bar{height:14px;border:3px solid #000;background:#2b2635;position:relative;margin:.3rem 0 .5rem}
+    .pf-book-bar>span{position:absolute;inset:0 auto 0 0;background:#f5c842}
+    .pf-book-bar>span::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.5)}
+    .pf-book ul{margin:.4rem 0 0;padding-left:1.2rem}
+    .pf-book li{margin:.25rem 0}
+    .pf-sniff{margin:.2rem auto .8rem;display:block}
+    .ra-choices button.pf-out{opacity:.45;text-decoration:line-through}
+    .pf-rank{font-size:1.1rem;font-weight:800}
+    .pf-learned{list-style:none;padding:0;margin:.6rem 0}
+    .pf-learned li{border-left:5px solid #f5c842;padding:.3rem .6rem;margin:.4rem 0;background:rgba(0,0,0,.08)}
   </style>
 </head>
-<body data-page-title="Foster School">
+<body data-page-title="Paws &amp; Facts Quiz">
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
   <section id="qz-start" class="ra-screen" aria-labelledby="qz-h">
-    <h2 id="qz-h">Foster School</h2>
-    <p>Foster a pet for one day. Ten questions about cats, dogs and rescue come up as the day goes on, and every right answer fills one of your foster pet’s care meters: food, play, vet care and home. Every answer comes from a trusted source like the ASPCA, the American Veterinary Medical Association and the Cornell Feline Health Center, with a link so you can read more.</p>
-    <h3 id="qz-pick-h">Choose your foster pet</h3>
-    <ul class="ra-pets" id="qz-pets" aria-labelledby="qz-pick-h"></ul>
-    <fieldset class="ra-screen" style="margin:1rem 0">
+    <h2 id="qz-h">Paws &amp; Facts</h2>
+    <canvas class="pf-stage" id="pf-stage-start" aria-hidden="true"></canvas>
+    <p class="pf-host" id="pf-host"></p>
+    <p id="pf-intro"></p>
+    <fieldset class="ra-screen" style="margin:0 0 1rem">
       <legend>Pick a topic</legend>
       <div class="ra-row" role="radiogroup" aria-label="Topic" id="qz-topics"></div>
     </fieldset>
-    <button class="ra-btn ra-btn-primary" type="button" id="qz-go">▶ Start the day</button>
+    <fieldset class="ra-screen" style="margin:0 0 1rem">
+      <legend>How long a show?</legend>
+      <div class="ra-row" role="radiogroup" aria-label="Number of questions" id="pf-lengths"></div>
+    </fieldset>
+    <button class="ra-btn ra-btn-primary" type="button" id="qz-go">▶ Start the show</button>
+    <div class="pf-book" id="pf-book"></div>
     <h3>High scores</h3>
     <div id="qz-scores"></div>
   </section>
+
   <section id="qz-play" class="ra-screen" aria-labelledby="qz-q" hidden>
     <ul class="ra-hud">
       <li id="qz-count"></li>
       <li style="flex:1"><span class="ra-bar" aria-hidden="true" style="display:block"><span id="qz-bar"></span></span></li>
       <li id="qz-score"></li><li id="qz-streak"></li>
     </ul>
-    <div class="fq-play">
-      <aside class="fq-pet" aria-labelledby="fq-name">
-        <div class="fq-pet-pic" id="fq-pic" aria-hidden="true"></div>
-        <h3 id="fq-name"></h3>
-        <p class="fq-clock" id="fq-clock"></p>
-        <ul class="fq-meters" id="fq-meters" aria-label="Care meters"></ul>
-        <p class="fq-mood" id="fq-mood"></p>
-      </aside>
-      <div>
-        <p class="ra-chip" id="qz-topic"></p>
-        <h2 id="qz-q" tabindex="-1" style="font-size:1.3rem"></h2>
-        <ul class="ra-choices" id="qz-choices" aria-labelledby="qz-q"></ul>
-        <div id="qz-feedback" role="status"></div>
-        <div class="ra-row" style="justify-content:center"><button class="ra-btn ra-btn-primary" type="button" id="qz-next" hidden>Next ▶</button></div>
-        <p class="ra-muted" style="text-align:center">Keys: 1 to 4 or A to D pick an answer.</p>
-      </div>
-    </div>
+    <canvas class="pf-stage" id="pf-stage" aria-hidden="true"></canvas>
+    <p class="ra-chip" id="qz-topic"></p>
+    <h2 id="qz-q" tabindex="-1" style="font-size:1.3rem"></h2>
+    <ul class="ra-choices" id="qz-choices" aria-labelledby="qz-q"></ul>
+    <button class="ra-btn pf-sniff" type="button" id="pf-sniff"></button>
+    <div id="qz-feedback" role="status"></div>
+    <div class="ra-row" style="justify-content:center"><button class="ra-btn ra-btn-primary" type="button" id="qz-next" hidden>Next ▶</button></div>
+    <p class="ra-muted" style="text-align:center">Keys: 1 to 4 or A to D pick an answer. S sniffs out a wrong answer.</p>
   </section>
+
   <section id="qz-over" class="ra-screen" aria-labelledby="qz-over-h" hidden></section>
 
   <section class="ra-screen" aria-labelledby="qz-src-h">
@@ -83,175 +77,188 @@
 <script src="../shared/player.js"></script>
 <script src="shared/arcade.js"></script>
 <script src="shared/sprites.js"></script>
+<script src="shared/street.js"></script>
 <script src="shared/facts.js"></script>
 <script>
 (function () {
   'use strict';
-  const $ = RA.$, el = RA.el, CARE = FACTS.CARE, KEYS = Object.keys(CARE);
+  const $ = RA.$, el = RA.el;
   const TOPICS = [['mixed', '🐾 Everything'], ['cat', '🐱 Cats'], ['dog', '🐶 Dogs'], ['rescue', '🏡 Rescue and adoption']];
+  const LENGTHS = [[10, '10 questions'], [20, '20 questions']];
   const NAMES = { cat: 'Cats', dog: 'Dogs', rescue: 'Rescue and adoption', pets: 'Cats and dogs' };
-  const COLORS = { food: '#f2a33a', play: '#5aa9e6', vet: '#6fd08c', home: '#f08cae' };
-  const HOURS = ['8 AM', '9 AM', '10 AM', '11 AM', 'Noon', '1 PM', '2 PM', '3 PM', '4 PM', '5 PM', '6 PM'];
-  let topic = 'mixed', qs = [], i = 0, score = 0, right = 0, streak = 0, best = 0, answered = false, order = [];
-  let pet = null, meters = {}, per = {};
+  const SNIFFS = 2, BOOK = 'ra-factbook-v1';
+  let topic = 'mixed', len = 10, qs = [], i = 0, score = 0, right = 0, streak = 0, best = 0, answered = false, order = [];
+  let sniffs = SNIFFS, sniffed = false, out = new Set(), fresh = [], host = null, art = {};
 
-  /* ── Choosing ── */
-  function pickTopic(t) {
-    topic = t;
-    $('qz-topics').querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-checked', b.dataset.t === t));
-    $('qz-scores').replaceChildren(RA.scoreList('quiz-' + t));
+  /* Each fact gets a short id from its question, so the Fact Book survives new facts being added */
+  function fid(q) { let h = 5381; for (const c of q.q) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); }
+  function book() { return RA.LS.get(BOOK, {}) || {}; }
+  function learn(q) { const b = book(); if (b[fid(q)]) return false; b[fid(q)] = 1; RA.LS.set(BOOK, b); return true; }
+
+  function stage(id, mood) {
+    const lights = qs.length ? Math.round(right / qs.length * 10) : 6;
+    ST.drawScene($(id), 'facts', Object.assign({ still: true, mood, lights }, art));
   }
-  function game() { return 'quiz-' + topic; }
+  function game() { return 'quiz-' + topic + (len === 10 ? '' : '-' + len); }
   function pool() {
     const all = FACTS.QUESTIONS;
     if (topic === 'mixed') return all;
     return all.filter(q => q.topic === topic || (q.topic === 'pets' && (topic === 'cat' || topic === 'dog')));
   }
-  function petPic(p, px) {
-    const pix = RA.petPixel(p);
-    if (pix) return el('img', { src: pix.src, alt: '' });
-    return SP.canvas(p.species === 'cat' ? 'cat' : 'dog', px, { coat: RA.petCoat(p) });
-  }
-  function fosterList() {
-    const l = RA.adoptable();
-    return l.length ? l : [{ id: 'fq-cat', name: 'Pixel', species: 'cat', status: 'adoptable' }, { id: 'fq-dog', name: 'Byte', species: 'dog', status: 'adoptable' }];
-  }
-  function buildPets() {
-    const list = fosterList(), want = RA.params.get('pet') || RA.LS.get('ra-foster-pet-' + RA.rescueId, '');
-    pet = list.find(p => p.id === want) || list[0];
-    const ul = $('qz-pets'); ul.replaceChildren();
-    list.forEach(p => {
-      const c = petPic(p, 6); c.setAttribute('aria-hidden', 'true'); c.style.width = '96px'; c.style.height = '96px'; c.style.imageRendering = 'pixelated';
-      const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pet ? 'true' : 'false' }, [c, el('span', { text: p.name })]);
-      b.addEventListener('click', () => { pet = p; RA.LS.set('ra-foster-pet-' + RA.rescueId, p.id); ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b)); RA.say('You’ll foster ' + p.name + '.'); });
-      ul.append(el('li', {}, [b]));
+  function radios(box, list, pick) {
+    list.forEach(([v, label]) => box.append(el('button', { class: 'ra-btn', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-v': v, onclick: () => pick(v), text: label })));
+    box.addEventListener('keydown', e => {
+      const btns = [...box.querySelectorAll('[data-v]')], n = btns.indexOf(document.activeElement);
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n < 0 || !d) return;
+      e.preventDefault(); const b = btns[(n + d + btns.length) % btns.length]; b.focus(); b.click();
     });
   }
+  function mark(box, v) { box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-checked', b.dataset.v === String(v))); }
+  function pickTopic(t) { topic = t; mark($('qz-topics'), t); $('qz-scores').replaceChildren(RA.scoreList(game())); }
+  function pickLen(n) { len = +n; mark($('pf-lengths'), n); $('qz-scores').replaceChildren(RA.scoreList(game())); }
 
-  /* Ten questions, shared out across the four kinds of care as evenly as the topic allows */
-  function deal() {
-    const byCare = {}; RA.shuffle(pool()).forEach(q => { (byCare[q.care] = byCare[q.care] || []).push(q); });
-    const out = []; let k = 0;
-    while (out.length < 10 && KEYS.some(c => (byCare[c] || []).length)) {
-      const c = KEYS[k++ % KEYS.length]; if ((byCare[c] || []).length) out.push(byCare[c].pop());
+  /* The Fact Book: every fact answered right on this device */
+  function drawBook() {
+    const b = book(), all = FACTS.QUESTIONS, got = all.filter(q => b[fid(q)]);
+    const pct = Math.round(got.length / all.length * 100);
+    const box = $('pf-book');
+    box.replaceChildren(
+      el('h3', { id: 'pf-book-h', text: '📖 Your Fact Book' }),
+      el('p', { style: 'margin:0', text: got.length + ' of ' + all.length + ' facts learned (' + pct + '%). Answer a question right to add its fact.' }),
+      el('div', { class: 'pf-book-bar', role: 'progressbar', 'aria-label': 'Facts learned', 'aria-valuemin': '0', 'aria-valuemax': String(all.length), 'aria-valuenow': String(got.length) }, [el('span', { style: 'width:' + pct + '%' })])
+    );
+    if (got.length) {
+      const groups = {};
+      got.forEach(q => { const g = NAMES[q.topic] || 'Pets'; (groups[g] = groups[g] || []).push(q); });
+      box.append(el('details', {}, [el('summary', { text: 'Read your facts' })].concat(Object.keys(groups).map(g =>
+        el('div', {}, [el('h4', { style: 'margin:.6rem 0 0', text: g + ' (' + groups[g].length + ')' }),
+          el('ul', {}, groups[g].map(q => el('li', {}, [q.explain + ' ', el('a', { href: q.source.url, text: '(' + q.source.name.split(':')[0] + ')' })])))])))));
     }
-    return RA.shuffle(out);
   }
 
-  /* ── The day ── */
   function start() {
-    qs = deal(); i = 0; score = 0; right = 0; streak = 0; best = 0;
-    per = {}; KEYS.forEach(c => { per[c] = qs.filter(q => q.care === c).length; meters[c] = per[c] ? 20 : 0; });
+    qs = RA.shuffle(pool()).slice(0, len); i = 0; score = 0; right = 0; streak = 0; best = 0; sniffs = SNIFFS; fresh = [];
     $('qz-start').hidden = true; $('qz-over').hidden = true; $('qz-play').hidden = false;
-    const pic = petPic(pet, 8); $('fq-pic').replaceChildren(pic);
-    $('fq-name').textContent = 'Fostering ' + pet.name;
-    drawMeters();
     show();
   }
-  function drawMeters(up) {
-    $('fq-meters').replaceChildren(...KEYS.filter(c => per[c]).map(c => {
-      const v = Math.round(meters[c]);
-      return el('li', { class: up === c ? 'up' : '' }, [
-        el('span', { text: CARE[c].icon + ' ' + CARE[c].label }),
-        el('span', { class: 'fq-meter', role: 'progressbar', 'aria-label': CARE[c].label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(v) }, [el('span', { style: '--c:' + COLORS[c] + ';width:' + v + '%' })]),
-        el('span', { class: 'pct', text: v + '%' })
-      ]);
-    }));
-    const avg = KEYS.filter(c => per[c]).reduce((a, c) => a + meters[c], 0) / Math.max(1, KEYS.filter(c => per[c]).length);
-    $('fq-mood').textContent = pet.name + (avg >= 85 ? ' is thriving! 💛' : avg >= 60 ? ' is happy and settling in.' : avg >= 40 ? ' is getting comfortable.' : ' is a little nervous in a new place.');
+  function hud() {
+    $('qz-score').textContent = '★ ' + score; $('qz-streak').textContent = '🔥 Streak ' + streak;
+    const s = $('pf-sniff');
+    s.textContent = '🐾 Sniff out a wrong answer (' + sniffs + ' left)';
+    const no = answered || sniffed || !sniffs;
+    s.setAttribute('aria-disabled', no ? 'true' : 'false');
+    s.title = !sniffs ? 'No sniffs left this show.' : sniffed ? 'You already sniffed this question.' : answered ? 'Pick Next for a new question.' : 'Takes away one wrong answer. That question is worth half points.';
   }
   function show() {
-    answered = false;
+    answered = false; sniffed = false; out = new Set();
     const q = qs[i];
     order = RA.shuffle(q.choices.map((c, k) => k));
     $('qz-count').textContent = 'Question ' + (i + 1) + ' of ' + qs.length;
     $('qz-bar').style.width = Math.round(((i + 1) / qs.length) * 100) + '%';
-    $('qz-score').textContent = '★ ' + score; $('qz-streak').textContent = '🔥 Streak ' + streak;
-    $('fq-clock').textContent = '🕗 ' + HOURS[Math.min(i, HOURS.length - 1)] + ' · a ' + CARE[q.care].label.toLowerCase() + ' question';
-    $('qz-topic').textContent = CARE[q.care].icon + ' ' + CARE[q.care].label + ' · ' + (NAMES[q.topic] || 'Pets');
+    $('qz-topic').textContent = NAMES[q.topic] || 'Pets';
     $('qz-q').textContent = q.q;
     $('qz-choices').replaceChildren(...order.map((k, n) => el('li', {}, [el('button', { class: 'ra-btn', type: 'button', 'data-k': k, onclick: () => answer(k), text: 'ABCD'[n] + '. ' + q.choices[k] })])));
     $('qz-feedback').replaceChildren(); $('qz-next').hidden = true;
+    stage('pf-stage', 'idle'); hud();
     $('qz-q').focus();
   }
+  function sniff() {
+    if (answered || sniffed || !sniffs) { RA.say($('pf-sniff').title); return; }
+    const q = qs[i], wrong = order.filter(k => k !== q.answer && !out.has(k));
+    if (!wrong.length) return;
+    const k = wrong[Math.floor(Math.random() * wrong.length)];
+    out.add(k); sniffs--; sniffed = true;
+    const b = $('qz-choices').querySelector('[data-k="' + k + '"]');
+    b.classList.add('pf-out'); b.setAttribute('aria-disabled', 'true'); b.textContent += ' (sniffed out)';
+    RA.beep('flip'); hud();
+    RA.say(host.name + ' sniffed out a wrong answer: ' + q.choices[k] + '. This question is worth half points.');
+  }
   function answer(k) {
-    if (answered) return; answered = true;
+    if (answered) return;
+    if (out.has(k)) { RA.say('That answer was sniffed out. Pick another.'); return; }
+    answered = true;
     const q = qs[i], ok = k === q.answer;
     $('qz-choices').querySelectorAll('button').forEach(b => {
       const bk = +b.dataset.k; b.setAttribute('aria-disabled', 'true');
       if (bk === q.answer) { b.classList.add('ra-choice-right'); b.textContent += ' ✓ right answer'; }
       else if (bk === k) { b.classList.add('ra-choice-wrong'); b.textContent += ' ✗ your answer'; }
     });
-    let care = '';
+    let gotNew = false;
     if (ok) {
-      right++; streak++; best = Math.max(best, streak); score += 100 + 20 * (streak - 1); RA.beep('right');
-      meters[q.care] = Math.min(100, meters[q.care] + 80 / per[q.care]);
-      care = ' ' + pet.name + '’s ' + CARE[q.care].label.toLowerCase() + ' meter is now ' + Math.round(meters[q.care]) + '%.';
-      drawMeters(q.care);
+      right++; streak++; best = Math.max(best, streak);
+      score += Math.round((100 + 20 * (streak - 1)) / (sniffed ? 2 : 1));
+      gotNew = learn(q); if (gotNew) fresh.push(q);
+      RA.beep('right');
     } else { streak = 0; RA.beep('wrong'); }
-    const head = ok ? '✓ Right!' + care : '✗ Not quite. The answer is: ' + q.choices[q.answer] + '.';
+    const head = ok ? '✓ Right!' + (gotNew ? ' New fact for your Fact Book.' : '') : '✗ Not quite. The answer is: ' + q.choices[q.answer] + '.';
     $('qz-feedback').replaceChildren(el('div', { class: 'ra-feedback ' + (ok ? 'ra-feedback-good' : 'ra-feedback-bad') }, [
       el('p', { style: 'margin:0 0 .4rem' }, [el('strong', { text: head })]),
       el('p', { style: 'margin:0 0 .4rem', text: q.explain }),
       el('p', { style: 'margin:0', class: 'ra-muted' }, ['Source: ', el('a', { href: q.source.url, text: q.source.name })])
     ]));
-    $('qz-score').textContent = '★ ' + score; $('qz-streak').textContent = '🔥 Streak ' + streak;
-    $('qz-next').hidden = false; $('qz-next').textContent = i + 1 < qs.length ? 'Next ▶' : 'End the day ▶';
+    stage('pf-stage', ok ? 'right' : 'wrong'); hud();
+    $('qz-next').hidden = false; $('qz-next').textContent = i + 1 < qs.length ? 'Next ▶' : 'See results ▶';
     $('qz-next').focus();
   }
   function next() { if (i + 1 < qs.length) { i++; show(); } else finish(); }
-
-  /* ── Report card at the end of the day ── */
+  function rank(r, n) {
+    const p = r / n;
+    return p === 1 ? 'Top Dog Professor' : p >= 0.8 ? 'Honor Roll Hound' : p >= 0.6 ? 'Clever Cat' : p >= 0.4 ? 'Curious Kitten' : 'Playful Puppy';
+  }
   function finish() {
     $('qz-play').hidden = true;
     const box = $('qz-over'); box.hidden = false; box.replaceChildren();
-    const used = KEYS.filter(c => per[c]);
-    const full = used.filter(c => meters[c] >= 99.5).length;
-    const line = right === qs.length ? pet.name + ' had a perfect day. Every meter is full!' : right >= 7 ? pet.name + ' had a great day with you.' : right >= 4 ? pet.name + ' had a good day. Foster again to learn more.' : 'Every foster day teaches you something new. ' + pet.name + ' is glad you came.';
-    const pic = petPic(pet, 8); pic.setAttribute('aria-hidden', 'true'); pic.style.width = '128px'; pic.style.imageRendering = 'pixelated';
-    box.append(el('h2', { id: 'qz-over-h', tabindex: '-1', text: 'End of the day: ' + right + ' of ' + qs.length + ' right' }), pic,
-      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · best streak ' + best + ' · ' + full + ' of ' + used.length + ' meters full' }), el('p', { text: line }),
-      el('ul', { class: 'fq-meters', style: 'max-width:28rem', 'aria-label': 'Care report' }, used.map(c => el('li', {}, [
-        el('span', { text: CARE[c].icon + ' ' + CARE[c].label }),
-        el('span', { class: 'fq-meter', role: 'progressbar', 'aria-label': CARE[c].label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(meters[c])) }, [el('span', { style: '--c:' + COLORS[c] + ';width:' + Math.round(meters[c]) + '%' })]),
-        el('span', { class: 'pct', text: Math.round(meters[c]) + '%' })]))));
-    const real = RA.pets.find(p => p.id === pet.id);
-    if (real) box.append(el('p', { text: 'In real life, ' + real.name + (real.status === 'adopted' ? ' already found a family!' : ' is waiting for a family, or a foster home.') }),
-      el('div', { class: 'ra-row' }, [
-        real.profileUrl ? el('a', { class: 'ra-btn ra-btn-accent', href: real.profileUrl, text: 'Meet ' + real.name }) : null,
-        el('a', { class: 'ra-btn', href: RA.link('foster.html', { pet: real.id }), text: '🏠 Foster ' + real.name + ' for a week' })]));
+    const line = right === qs.length ? 'A perfect show! You really know your pets.' : right >= qs.length * 0.7 ? 'Great job!' : right >= qs.length * 0.4 ? 'Nice work. Play again to learn more.' : 'Every show teaches you something new.';
+    const cv = el('canvas', { class: 'pf-stage', 'aria-hidden': 'true' });
+    box.append(el('h2', { id: 'qz-over-h', tabindex: '-1', text: 'You got ' + right + ' of ' + qs.length + ' right' }), cv,
+      el('p', { class: 'pf-rank', text: 'Your rank: ' + rank(right, qs.length) }),
+      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · best streak ' + best }), el('p', { text: line }));
+    ST.drawScene(cv, 'facts', Object.assign({ still: true, mood: right >= qs.length / 2 ? 'right' : 'idle', lights: Math.round(right / qs.length * 10) }, art));
+    if (fresh.length) {
+      box.append(el('h3', { text: '📖 ' + fresh.length + (fresh.length === 1 ? ' new fact' : ' new facts') + ' for your Fact Book' }),
+        el('ul', { class: 'pf-learned' }, fresh.map(q => el('li', { text: q.explain }))));
+    }
     let list = RA.scoreList(game());
     if (RA.isHighScore(game(), score)) {
       const ini = el('input', { type: 'text', id: 'qz-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
       const save = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });
-      save.addEventListener('click', () => { RA.addScore(game(), ini.value, score, { pet: pet.name }); save.disabled = true; const n = RA.scoreList(game()); list.replaceWith(n); list = n; RA.say('Score saved.'); });
+      save.addEventListener('click', () => { RA.addScore(game(), ini.value, score); save.disabled = true; const n = RA.scoreList(game()); list.replaceWith(n); list = n; RA.say('Score saved.'); });
       box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [el('label', { for: 'qz-ini', text: 'Your initials' }), ini, save]));
     }
     const L = RA.rescue.links || {};
+    const real = host && host.real;
     box.append(RA.online(game(), score, { right }) || '', el('h3', { text: 'High scores on this device' }), list,
+      real ? el('p', { text: 'Your host, ' + host.name + ', is a real pet looking for a home.' }) : '',
       el('div', { class: 'ra-row' }, [
-        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Foster another day' }),
-        el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; buildPets(); pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another pet or topic' }),
-        L.foster ? el('a', { class: 'ra-btn', href: L.foster, text: 'Foster for real' }) : null]));
+        el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Play again' }),
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; drawBook(); pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another topic' }),
+        real ? el('button', { class: 'ra-btn ra-btn-accent', type: 'button', onclick: () => RA.meet(host.pet), text: 'Meet ' + host.name }) : (L.adopt ? el('a', { class: 'ra-btn', href: L.adopt, text: 'Meet adoptable pets' }) : null),
+        el('a', { class: 'ra-btn', href: RA.link('school.html'), text: '🏫 Try Foster School' })]));
     RA.beep('win'); $('qz-over-h').focus();
   }
 
   RA.start(function () {
-    buildPets();
-    const tp = $('qz-topics');
-    TOPICS.forEach(([t, label]) => tp.append(el('button', { class: 'ra-btn', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-t': t, onclick: () => pickTopic(t), text: label })));
-    tp.addEventListener('keydown', e => {
-      const btns = [...tp.querySelectorAll('[data-t]')], n = btns.indexOf(document.activeElement);
-      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n < 0 || !d) return;
-      e.preventDefault(); const b = btns[(n + d + btns.length) % btns.length]; b.focus(); b.click();
-    });
-    const want = RA.params.get('topic'); pickTopic(TOPICS.some(t => t[0] === want) ? want : 'mixed');
+    const list = RA.adoptable(), want = RA.params.get('pet');
+    const p = list.find(x => x.id === want) || list[0];
+    host = p ? { name: p.name, pet: p, real: true } : { name: 'Pixel', real: false };
+    art = { species: p ? (p.species === 'cat' ? 'cat' : 'dog') : 'cat', coat: p ? RA.petCoat(p) : '#e08a3c', primary: getComputedStyle(document.documentElement).getPropertyValue('--ra-primary').trim() };
+    stage('pf-stage-start', 'idle');
+    $('pf-host').textContent = 'Your host: ' + host.name + (host.real ? ', who is looking for a home' : '');
+    $('pf-intro').textContent = 'A game show about cats, dogs and animal rescue. There are ' + FACTS.QUESTIONS.length + ' facts, and every answer comes from a trusted source like the ASPCA, the American Veterinary Medical Association, the Cornell Feline Health Center and the CDC, with a link so you can read more. Stuck? ' + host.name + ' can sniff out a wrong answer twice a show.';
+    radios($('qz-topics'), TOPICS, pickTopic);
+    radios($('pf-lengths'), LENGTHS, pickLen);
+    const wantT = RA.params.get('topic');
+    pickLen(10); pickTopic(TOPICS.some(t => t[0] === wantT) ? wantT : 'mixed');
+    drawBook();
     $('qz-go').addEventListener('click', start);
     $('qz-next').addEventListener('click', next);
+    $('pf-sniff').addEventListener('click', sniff);
     document.addEventListener('keydown', e => {
-      if ($('qz-play').hidden || answered || e.altKey || e.ctrlKey || e.metaKey) return;
+      if ($('qz-play').hidden || answered || e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key.toLowerCase() === 's') { e.preventDefault(); sniff(); return; }
       const n = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
-      if (n >= 0 && e.key.length === 1 && order[n] != null) { e.preventDefault(); answer(order[n]); }
+      if (n >= 0 && order[n] != null) { e.preventDefault(); answer(order[n]); }
     });
     const seen = new Set();
     FACTS.QUESTIONS.forEach(q => { if (!seen.has(q.source.url)) { seen.add(q.source.url); $('qz-sources').append(el('li', {}, [el('a', { href: q.source.url, text: q.source.name })])); } });

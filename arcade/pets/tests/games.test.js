@@ -105,3 +105,40 @@ test('the plugin and pages link to Foster Home', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'foster.html')));
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /foster\.html/);
 });
+
+test('Paws & Facts and Foster School each have their own page and shop', () => {
+  const lobby = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(lobby, /title: 'Paws & Facts', href: RA\.link\('quiz\.html'\)/);
+  assert.match(lobby, /title: 'Foster School', href: RA\.link\('school\.html'\)/);
+  const quiz = fs.readFileSync(path.join(ROOT, 'quiz.html'), 'utf8');
+  const school = fs.readFileSync(path.join(ROOT, 'school.html'), 'utf8');
+  assert.match(quiz, /<title>Paws &amp; Facts/);
+  assert.match(school, /<title>Foster School/);
+  // the two games keep separate high-score boards
+  assert.match(quiz, /'quiz-' \+ topic/);
+  assert.match(school, /'school-' \+ topic/);
+  const plugin = fs.readFileSync(path.join(ROOT, '..', '..', 'wordpress-plugin', 'rescue-arcade', 'includes', 'shortcode.php'), 'utf8');
+  assert.match(plugin, /'school'\s+=> array\( 'school\.html'/);
+});
+
+test('the Paws & Facts stage draws for every mood', () => {
+  for (const mood of ['idle', 'right', 'wrong']) {
+    const cv = fakeCanvas();
+    ST.drawScene(cv, 'facts', { species: 'dog', coat: '#a86b3c', mood, lights: 7, still: true });
+    assert.equal(cv.width, ST.W);
+    assert.ok(cv.calls > 50, mood);
+  }
+});
+
+test('there are plenty of facts, each sourced from a trusted page', () => {
+  const Q = FACTS.QUESTIONS;
+  assert.ok(Q.length >= 90, 'at least 90 facts');
+  const trusted = /^https:\/\/(www\.)?(aspca\.org|avma\.org|atwork\.avma\.org|vet\.cornell\.edu|cdc\.gov|fda\.gov|pbs\.org)\//;
+  const qs = new Set();
+  for (const q of Q) {
+    assert.match(q.source.url, trusted, q.q);
+    assert.ok(!qs.has(q.q), 'no repeated question: ' + q.q); qs.add(q.q);
+    assert.equal(new Set(q.choices).size, q.choices.length, q.q);
+  }
+  for (const t of ['cat', 'dog', 'rescue']) assert.ok(Q.filter(q => q.topic === t).length >= 10, t);
+});

@@ -6,7 +6,8 @@
  *   [rescue_arcade game="cards"]       Pet Card Shop: collectible cards of adoptable animals
  *   [rescue_arcade game="happy-tails"] Happy Tails cards of adopted animals
  *   [rescue_arcade game="maze"]        Rescue Run, the maze game
- *   [rescue_arcade game="quiz"]        Foster School, the pet care quiz
+ *   [rescue_arcade game="quiz"]        Paws & Facts, the pet facts game show
+ *   [rescue_arcade game="school"]      Foster School, the pet care quiz
  *   [rescue_arcade game="builder"]     Pixel Studio (photo to 16-bit portrait)
  *   [rescue_arcade game="foster"]      Foster Home, the pet care game
  *   height="700"                       starting height in pixels, before the arcade measures itself
@@ -19,7 +20,8 @@ const VRA_GAMES = array(
 	'cards'       => array( 'rescues.html', array( 'deck' => 'adoptable' ), 'Pet Card Shop' ),
 	'happy-tails' => array( 'rescues.html', array( 'deck' => 'adopted' ), 'Happy Tails cards' ),
 	'maze'        => array( 'maze.html', array(), 'Rescue Run maze game' ),
-	'quiz'        => array( 'quiz.html', array(), 'Foster School quiz' ),
+	'quiz'        => array( 'quiz.html', array(), 'Paws & Facts quiz' ),
+	'school'      => array( 'school.html', array(), 'Foster School quiz' ),
 	'builder'     => array( 'builder.html', array(), 'Pixel Studio' ),
 	'foster'      => array( 'foster.html', array(), 'Foster Home care game' ),
 );

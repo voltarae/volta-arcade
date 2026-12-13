@@ -548,7 +548,7 @@
   RA.online = function (game, score, extra) {
     const AP = typeof self !== 'undefined' && self.ArcadePlayer;
     if (!AP || RA.rescueId === 'local' || RA.rescueId === 'site') return null;
-    const m = /^(quiz|whoswho)-(.+)$/.exec(game);
+    const m = /^(quiz|whoswho|school)-(.+)$/.exec(game);
     const id = game === 'rescue-run' ? 'pets-rescue-run' : m ? 'pets-' + m[1] : null;
     if (!id) return null;
     return AP.scoreBox(id, RA.rescueId + (m ? ':' + m[2] : ''), Math.round(score) || 0, extra);

@@ -140,7 +140,8 @@ html.ra-motion-off .ra-btn:active{transform:none}
 
 /* ── Flash card ── */
 .ra-card{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid var(--ra-border);box-shadow:6px 6px 0 #000;padding:1rem;max-width:560px;margin:0 auto}
-.ra-card-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border:3px solid var(--ra-border);background:#ddd;display:block}
+/* Pet photos always show whole: never cropped, the rest of the frame is a plain backdrop */
+.ra-card-photo{width:100%;aspect-ratio:4/3;object-fit:contain;border:3px solid var(--ra-border);background:#2b2635;display:block}
 .ra-card-pixel{width:100%;aspect-ratio:1/1;image-rendering:pixelated;border:3px solid var(--ra-border);background:repeating-conic-gradient(#e6e1d6 0 25%,#f6f2ea 0 50%) 0 0/24px 24px;display:block}
 .ra-tag{display:inline-block;font-weight:700;font-size:.85rem;padding:.1rem .5rem;border:2px solid var(--ra-border);margin:.2rem .3rem .2rem 0}
 .ra-tag-adoptable{background:#d8f3dc;color:#0b3d1a}
@@ -231,7 +232,7 @@ html.ra-motion-off *{animation:none!important;transition:none!important}
 .st-shop:hover{transform:translateY(-3px)}
 .st-shop:focus-visible{outline:6px solid var(--ra-accent);outline-offset:4px}
 html.ra-motion-off .st-shop:hover{transform:none}
-.st-shop.w2{--wall:#2f7f7a}.st-shop.w3{--wall:#b8862d}.st-shop.w4{--wall:#6f5aa8}.st-shop.w5{--wall:#56804a}
+.st-shop.w2{--wall:#2f7f7a}.st-shop.w3{--wall:#b8862d}.st-shop.w4{--wall:#6f5aa8}.st-shop.w5{--wall:#56804a}.st-shop.w6{--wall:#3d5fa8}
 /* roof line and sign */
 .st-roof{height:12px;margin:0 -.7rem;background:#3a2e46;border-bottom:3px solid #000;
   background-image:linear-gradient(90deg,#4a3c58 6px,transparent 6px);background-size:12px 100%}
@@ -261,7 +262,7 @@ html.ra-easyread .st-sign{font-size:1.1rem}
 .st-panes{list-style:none;margin:.9rem 0 .7rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.8rem}
 .st-pane{display:flex;flex-direction:column;align-items:stretch;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:center}
 .st-pane-glass{display:block;border:6px solid #3b2a20;box-shadow:0 0 0 3px #000;background:#1b1446;aspect-ratio:1;overflow:hidden;position:relative;line-height:0}
-.st-pane-glass img,.st-pane-glass canvas{width:100%;height:100%;object-fit:cover}
+.st-pane-glass img,.st-pane-glass canvas{width:100%;height:100%;object-fit:contain}
 .st-pane-glass .px{image-rendering:pixelated;object-fit:contain;padding:12%}
 .st-pane-glass::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 0 20%,rgba(255,255,255,.2) 20% 27%,transparent 27%)}
 .st-pane-name{display:block;margin-top:.4rem;background:var(--ra-surface);color:var(--ra-text);border:3px solid #000;padding:.3rem .2rem;font-weight:800;line-height:1.25}
@@ -282,7 +283,7 @@ html.ra-hc .st-street>li::after{background:#fff}
 .ra-pcard-name{margin:0;font-size:clamp(.8rem,2.6vw,1rem);line-height:1.4}
 .ra-pcard-top .ra-tag{margin:0;white-space:nowrap}
 .ra-pcard-art{border:3px solid #000;background:linear-gradient(#cfe4ff,#eef6ff);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;line-height:0}
-.ra-pcard-photo{width:100%;height:100%;object-fit:cover}
+.ra-pcard-photo{width:100%;height:100%;object-fit:contain}
 .ra-pcard-pixel{width:62%;height:auto;max-height:92%;object-fit:contain;image-rendering:pixelated}
 .ra-pcard-type{margin:0;background:#14101c;color:#fff;font-weight:800;font-size:.85rem;padding:.2rem .5rem;border-radius:3px}
 .ra-pcard-traits{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3rem}
