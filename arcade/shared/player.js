@@ -69,9 +69,9 @@
     const h = { Accept: 'application/json' };
     if (body) h['Content-Type'] = 'application/json';
     if (s.nonce) h['X-WP-Nonce'] = s.nonce;
-    const r = await fetch(u, { method, credentials: 'same-origin', headers: h, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch(u, { method, credentials: 'same-origin', cache: 'no-store', headers: h, body: body ? JSON.stringify(body) : undefined });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.message || 'Something went wrong.'), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(j.message || 'Something went wrong.'), { status: r.status, code: j.code, body: j });
     return j;
   }
 
@@ -182,6 +182,9 @@
     get session() { return session; },
     saveScore: (game, board, score, extra) => api('POST', 'scores', { game, board: String(board || ''), score, extra: extra || {} }),
     board: (game, board) => api('GET', 'scores', null, { game, board: String(board || '') }).then(j => j.scores || []),
+    /* For games that keep their own saves in the account (the Virtual Foster Pet): a plain call to the arcade's
+       REST routes. Errors carry the HTTP status and the server's JSON as body. */
+    api,
     scoreBox
   };
 
