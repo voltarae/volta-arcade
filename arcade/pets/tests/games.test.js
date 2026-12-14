@@ -345,3 +345,25 @@ test('the quizzes share questions: fostering in Paws & Facts, every quiz topic i
   for (const t of ['rescue', 'foster', 'pets', 'dog']) assert.ok(all.some(q => q.topic === t), 'dogs get ' + t + ' facts');
   assert.ok(!all.some(q => q.topic === 'cat'), 'but not cat facts');
 });
+
+test('Virtual Foster Pet: a Home Screen app with its own icon, saved to the arcade account', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'foster.html'), 'utf8');
+  const js = fs.readFileSync(path.join(ROOT, 'shared', 'vpet.js'), 'utf8');
+  assert.match(page, /<link rel="manifest" href="foster-pet\.webmanifest">/);
+  assert.match(page, /<link rel="apple-touch-icon" href="shared\/foster-pet-180\.png">/);
+  assert.match(page, /name="apple-mobile-web-app-capable" content="yes"/);
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'foster-pet.webmanifest'), 'utf8'));
+  assert.equal(m.display, 'standalone', 'opens full screen');
+  assert.equal(m.start_url, undefined, 'opens the page it was added from, so the pet link stays');
+  for (const i of m.icons) {
+    const png = fs.readFileSync(path.join(ROOT, i.src));
+    assert.equal(png.subarray(1, 4).toString(), 'PNG', i.src);
+    assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), i.sizes, i.src + ' is the size it says');
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'shared', 'foster-pet-180.png')));
+  assert.match(js, /fn: 'cloud'/, 'Settings shows the arcade account');
+  assert.match(js, /fn: 'home'/, 'Settings shows how to add it to the Home Screen');
+  assert.match(page, /id="vp-cloud" role="status"/);
+  assert.match(js, /'pets\/' \+ RA\.rescueId/, 'pets save to the account');
+  assert.match(js, /'pets-book\/' \+ RA\.rescueId/, 'and the Memory Book too');
+});

@@ -22,19 +22,189 @@
   /* ── Saving ── */
   function store() { return RA.LS.get(KEY, {}) || {}; }
   function mine() { const r = store()[RA.rescueId] || {}; return r.pets || {}; }
-  function save() {
+  /* quiet: a save from time passing, sent to the arcade account less often than a save from play */
+  function save(quiet) {
     if (!st) return;
+    st.saved = Date.now();
     const a = store(), r = a[RA.rescueId] || {};
     r.pets = r.pets || {}; r.pets[st.petId] = st; r.active = st.petId; a[RA.rescueId] = r;
     RA.LS.set(KEY, a);
+    pushSoon(st.petId, quiet ? 60000 : 2500);
   }
-  function drop(id) { const a = store(), r = a[RA.rescueId]; if (r && r.pets) { delete r.pets[id]; if (r.active === id) r.active = null; RA.LS.set(KEY, a); } }
+  function putLocal(id, s) {
+    const a = store(), r = a[RA.rescueId] || {};
+    r.pets = r.pets || {};
+    if (s) r.pets[id] = s; else { delete r.pets[id]; if (r.active === id) r.active = null; }
+    a[RA.rescueId] = r; RA.LS.set(KEY, a);
+  }
+  function drop(id) {
+    putLocal(id, null);
+    const c = cl();
+    if (c.base[id]) { delete c.base[id]; c.gone[id] = Date.now(); setCl(c); sendGone(); }
+  }
   /* the shell look is a choice for this device, not for one pet: clear (see-through, parts inside) or solid */
   const SHELL = 'vp-shell';
   function shell() { return RA.LS.get(SHELL, 'clear') === 'solid' ? 'solid' : 'clear'; }
   function paintShell() { $('vp-device').classList.toggle('solid', shell() === 'solid'); }
   function book() { return (RA.LS.get(BOOK, {}) || {})[RA.rescueId] || []; }
   function setBook(list) { const a = RA.LS.get(BOOK, {}) || {}; a[RA.rescueId] = list; RA.LS.set(BOOK, a); }
+  const pageKey = e => e.petId + '|' + Math.round(Number(e.started) || 0);
+
+  /* ── The arcade account ──
+     Logged in to the arcade, every pet and Memory Book page is also kept in the account (pets.php), so the
+     same pet opens in Safari, in the Home Screen app and on any device. Each device remembers the saved time
+     it last had from the account (base); if another device saved since, the account sends its copy back. */
+  const CLOUD = 'ra-vpet-cloud-v1';
+  const cloudOk = () => !!(window.ArcadePlayer && window.ArcadePlayer.api) && /^[a-z0-9][a-z0-9-]{0,59}$/.test(RA.rescueId || '');
+  let who = null, arcade = null, pushT = 0, due = 0, pulling = null, lastPull = 0, bookT = 0;
+  const pending = new Set();
+  function cl() { const c = (RA.LS.get(CLOUD, {}) || {})[RA.rescueId] || {}; return { base: c.base || {}, gone: c.gone || {}, bookRemove: c.bookRemove || [] }; }
+  function setCl(c) { const a = RA.LS.get(CLOUD, {}) || {}; a[RA.rescueId] = c; RA.LS.set(CLOUD, a); }
+  const API = (m, path, body, params) => window.ArcadePlayer.api(m, path, body, params);
+  const idOk = id => /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(id);
+  function pushSoon(id, ms) {
+    if (!who || !idOk(id)) return;
+    pending.add(id);
+    const at = Date.now() + ms;
+    if (pushT && due <= at) return;
+    clearTimeout(pushT); due = at; pushT = setTimeout(flush, ms);
+  }
+  async function flush() {
+    clearTimeout(pushT); pushT = 0; due = 0;
+    if (!who) return;
+    const ids = Array.from(pending); pending.clear();
+    for (const id of ids) await pushPet(id);
+  }
+  async function pushPet(id) {
+    const s = mine()[id];
+    if (!VP.valid(s)) return;
+    const c = cl();
+    try {
+      const r = await API('PUT', 'pets/' + RA.rescueId + '/' + id, { state: s, saved: s.saved || Date.now(), base: c.base[id] || 0 });
+      const n = cl(); n.base[id] = r.saved; setCl(n); paintCloud();
+    } catch (e) {
+      if (e.status === 409 && e.body && e.body.newer && VP.valid(e.body.newer.state)) {
+        putLocal(id, e.body.newer.state); const n = cl(); n.base[id] = e.body.newer.saved; setCl(n);
+        reloadOpen([id], 'Updated from your other device!');
+      } else if (e.status === 410) {
+        putLocal(id, null); const n = cl(); delete n.base[id]; setCl(n);
+        cloudPull().then(() => reloadOpen([id]));
+      } else cloudTrouble(e);
+    }
+  }
+  async function sendGone() {
+    if (!who) return;
+    const c = cl();
+    for (const id of Object.keys(c.gone)) {
+      try { await API('DELETE', 'pets/' + RA.rescueId + '/' + id); const n = cl(); delete n.gone[id]; setCl(n); } catch (e) { cloudTrouble(e); return; }
+    }
+  }
+  /* Bring the account and this device together. Sends back the ids of pets that changed here. */
+  function cloudPull() {
+    if (!who) return Promise.resolve([]);
+    if (pulling) return pulling;
+    pulling = (async () => {
+      await sendGone();
+      let j;
+      try { j = await API('GET', 'pets', null, { rescue: RA.rescueId }); } catch (e) { cloudTrouble(e); return []; }
+      lastPull = Date.now();
+      const c = cl(), a = store(), r = a[RA.rescueId] || {}, pets = r.pets = r.pets || {};
+      const srv = j.pets || {}, gone = j.gone || {}, changed = [], push = [];
+      for (const id of Object.keys(pets)) {
+        const s = pets[id];
+        if (srv[id] || !VP.valid(s)) continue;
+        if (c.base[id] || (gone[id] && (Number(s.started) || 0) <= gone[id])) { delete pets[id]; if (r.active === id) r.active = null; delete c.base[id]; changed.push(id); }
+        else if (idOk(id)) push.push(id);   // played here before logging in: send it up
+      }
+      for (const id of Object.keys(srv)) {
+        const have = srv[id], s = pets[id];
+        if (!have || !VP.valid(have.state)) continue;
+        if (!VP.valid(s)) { pets[id] = have.state; c.base[id] = have.saved; changed.push(id); continue; }
+        if ((s.saved || 0) === have.saved) { c.base[id] = have.saved; continue; }
+        if (c.base[id] === have.saved) { push.push(id); continue; }   // only this device played since
+        if (have.saved > (s.saved || 0)) { pets[id] = have.state; changed.push(id); } else push.push(id);
+        c.base[id] = have.saved;
+      }
+      a[RA.rescueId] = r; RA.LS.set(KEY, a); setCl(c);
+      // the Memory Book: pages from both, less the ones removed anywhere
+      const sGone = new Set((j.bookGone || []).concat(c.bookRemove)), seen = new Map();
+      (j.book || []).forEach(e => { if (e && e.petId && !sGone.has(pageKey(e))) seen.set(pageKey(e), e); });
+      const add = book().filter(e => e && e.petId && !sGone.has(pageKey(e)) && !seen.has(pageKey(e)));
+      add.forEach(e => seen.set(pageKey(e), e));
+      const merged = Array.from(seen.values()).sort((x, y) => (y.adopted || 0) - (x.adopted || 0));
+      if (JSON.stringify(merged) !== JSON.stringify(book())) { setBook(merged); changed.push('book'); }
+      if (add.length || c.bookRemove.length) await sendBook(add.slice(0, 80));
+      push.forEach(id => pending.add(id));
+      if (push.length) await flush();
+      paintCloud();
+      return changed;
+    })().finally(() => { pulling = null; });
+    return pulling;
+  }
+  async function sendBook(add) {
+    if (!who) return;
+    const c = cl(), remove = c.bookRemove.slice(0, 80);
+    try {
+      const r = await API('PUT', 'pets-book/' + RA.rescueId, { add: add || [], remove });
+      const n = cl(); n.bookRemove = n.bookRemove.filter(k => !remove.includes(k)); setCl(n);
+      const g = new Set(n.bookRemove);
+      if (Array.isArray(r.book)) setBook(r.book.filter(e => !g.has(pageKey(e))));
+    } catch (e) { cloudTrouble(e); }
+  }
+  function bookSoon() { clearTimeout(bookT); bookT = setTimeout(() => sendBook([]), 1500); }
+  /* A pet changed in the account: show the new copy, or go back to the start if it was adopted. */
+  function reloadOpen(ids, note) {
+    if (!$('vp-start').hidden) { buildStart(); return; }
+    if (!st || !ids.includes(st.petId)) return;
+    const s = mine()[st.petId];
+    if (!VP.valid(s)) {
+      const n = N(); pet = null; st = null; stopTimer(); cancelAnimationFrame(anim);
+      try { history.replaceState(null, '', RA.link('foster.html')); } catch (e) { /* */ }
+      buildStart(); $('vp-h').focus(); RA.say(n + ' was adopted on your other device! See the Memory Book.');
+      return;
+    }
+    st = s; catchUp();
+    if (!$('vp-play').hidden) refresh();
+    if (note) { msg(note); RA.say(note); }
+  }
+  function cloudTrouble(e) {
+    const box = $('vp-cloud'); if (!box) return;
+    if (e && e.status === 401) { who = null; paintCloud(); return; }
+    box.hidden = false;
+    box.replaceChildren(ic('cloud'), ' ' + (e && e.status === 429 ? 'Lots of saving! Your account catches up in a little while.' : 'Saved on this device. Your account catches up when you’re back online.'));
+  }
+  function paintCloud() {
+    const box = $('vp-cloud'); if (!box) return;
+    if (!arcade) { box.hidden = true; return; }
+    box.hidden = false;
+    const name = pet ? pet.name : 'your pets';
+    if (who) box.replaceChildren(ic('cloud'), ' Saved to your arcade account' + (who.name ? ' as ' + who.name : '') + '.');
+    else box.replaceChildren(ic('right-to-bracket'), ' ', el('a', { href: arcade.links.login, text: 'Log in' }), ' to keep ' + name + ' on every device.');
+    if (sub && sub.items) paintSub();
+  }
+  async function cloudStart() {
+    if (!cloudOk()) return [];
+    let s = null;
+    try { s = await window.ArcadePlayer.ready; } catch (e) { s = null; }
+    arcade = s && s.links ? s : null;
+    who = s && s.in ? s : null;
+    paintCloud();
+    return who ? cloudPull() : [];
+  }
+
+  /* ── The Home Screen ── */
+  const standalone = () => window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  function paintHome() {
+    const h = $('vp-home-h'); if (!h) return;
+    h.replaceChildren(...lbl('mobile-screen', standalone() ? 'You’re on the Home Screen!' : 'Put ' + (pet ? pet.name : 'your pet') + ' on your Home Screen'));
+    const note = $('vp-home-note');
+    if (note) note.textContent = !arcade ? 'Your pet stays on the device you add it on.' : who ? 'On the Home Screen, log in once and your pet comes right over.' : 'Log in to your arcade account first, so the Home Screen app finds your pet.';
+  }
+  function openHome() {
+    const d = $('vp-homebox'); if (!d) return;
+    paintHome(); d.open = true; d.scrollIntoView({ block: 'nearest' });
+    $('vp-home-h').focus();
+  }
 
   /* ── Pets ── */
   const FALLBACK = [{ id: 'vp-cat', name: 'Pixel', species: 'cat', status: 'adoptable', tagline: 'A playful, curious kitten' }, { id: 'vp-dog', name: 'Byte', species: 'dog', status: 'adoptable', tagline: 'A loving, energetic pup' }];
@@ -94,7 +264,7 @@
       const text = 'While you were away (' + VP.when(r.hours).replace('in ', '') + '): ' + (lo.length ? VP.list(lo) + '.' : N() + ' did great!') + (st.bond < wasBond - 0.05 ? ' ' + N() + ' missed you.' : '');
       VP.addLog(st, text);
     } else if (st.messes > had) VP.addLog(st, 'Oops! ' + N() + ' made a mess.');
-    save();
+    save(true);
     return r;
   }
   function startTimer() {
@@ -114,6 +284,7 @@
     st = fresh ? VP.newState(p, Date.now()) : s;
     if (fresh) VP.addLog(st, p.name + ' came home with you. Welcome! First stop: a vet checkup.');
     catchUp(!fresh);
+    if (fresh) save();   // a new foster pet goes to the arcade account right away
     portrait = null;
     const pix = RA.petPixel(p);
     if (pix) { const im = new Image(); im.onload = () => { portrait = im; draw(0); }; im.src = pix.src; }
@@ -159,6 +330,8 @@
         { fn: 'pace', icon: 'sliders', label: 'Pace' },
         { fn: 'sitter', icon: 'clock', label: 'Pet sitter' },
         { fn: 'shell', icon: 'palette', label: 'Shell' },
+        { fn: 'cloud', icon: 'cloud', label: 'Arcade account' },
+        { fn: 'home', icon: 'mobile-screen', label: 'Home Screen' },
         { fn: 'book', icon: 'book-open', label: 'Memory Book' },
         { fn: 'all', icon: 'list', label: 'All my pets' }] }
     ];
@@ -198,6 +371,7 @@
     $('vp-adopt-h').replaceChildren(...lbl('house', 'Adoption day'));
     syncSettings();
     $('vp-url').value = petUrl();
+    paintCloud(); paintHome();
   }
   function syncSettings() {
     document.querySelectorAll('input[name="vp-pace"]').forEach(r => { r.checked = r.value === st.pace; });
@@ -247,6 +421,8 @@
     if (it.fn === 'pace') return { why: null, hint: st.pace === 'relaxed' ? 'Relaxed' : 'Normal' };
     if (it.fn === 'sitter') return { why: null, hint: st.paused ? 'On' : 'Off' };
     if (it.fn === 'shell') return { why: null, hint: shell() === 'solid' ? 'Solid' : 'Clear' };
+    if (it.fn === 'cloud') return { why: null, hint: who ? 'Saved' : arcade ? 'Log in' : 'Off' };
+    if (it.fn === 'home') return { why: null, hint: standalone() ? 'On' : 'Add' };
     return { why: null, hint: '' };
   }
   function openSub(m) {
@@ -302,6 +478,12 @@
     else if (f === 'pace') { catchUp(); st.pace = st.pace === 'relaxed' ? 'normal' : 'relaxed'; save(); syncSettings(); paintSub(); RA.say(st.pace === 'relaxed' ? 'Relaxed pace: half as needy.' : 'Normal pace.'); }
     else if (f === 'sitter') { setPaused(!st.paused); paintSub(); }
     else if (f === 'shell') { const to = shell() === 'solid' ? 'clear' : 'solid'; RA.LS.set(SHELL, to); paintShell(); paintSub(); RA.say(to === 'solid' ? 'Solid purple shell.' : 'Clear purple shell. You can see the parts inside!'); }
+    else if (f === 'cloud') {
+      if (who) { RA.say(N() + ' is saved to your arcade account.'); msg('Saved!'); flush(); }
+      else if (arcade) { save(); location.href = arcade.links.login; }
+      else RA.say('The arcade account isn’t on here, so ' + N() + ' saves on this device.');
+    }
+    else if (f === 'home') { closeSub(); openHome(); }
     else if (f === 'book') { closeSub(); openBook('vp-play'); }
     else if (f === 'all') { closeSub(); goAll(); }
   }
@@ -976,6 +1158,7 @@
     entry.coat = RA.petCoat(pet);
     setBook([entry].concat(book().filter(e => !(e.petId === entry.petId && e.started === entry.started))));
     drop(pet.id); RA.collect && RA.collect(pet.id);
+    if (who) sendBook([entry]);
     show('vp-adopt');
     const box = $('vp-adopt'), real = (RA.pets || []).find(p => p.id === pet.id);
     box.replaceChildren(el('h2', { id: 'vp-adopt2-h', tabindex: '-1' }, lbl('gift', how === 'real' ? 'Hooray! ' + N() + ' was adopted for real!' : 'Adoption day! ' + N() + ' is going home!')),
@@ -1030,7 +1213,9 @@
         el('dt', { text: 'Games played' }), el('dd', { text: String(games) })])]);
     if (opts && opts.remove) li.append(el('button', { class: 'ra-btn ra-btn-sm', type: 'button', onclick: () => {
       if (!confirm('Remove ' + e.name + '’s page? This can’t be undone.')) return;
-      setBook(book().filter(x => !(x.petId === e.petId && x.adopted === e.adopted))); openBook(bookBack); RA.say(e.name + '’s page was removed.');
+      setBook(book().filter(x => !(x.petId === e.petId && x.adopted === e.adopted)));
+      const c = cl(); c.bookRemove = c.bookRemove.concat(pageKey(e)).slice(-300); setCl(c); bookSoon();
+      openBook(bookBack); RA.say(e.name + '’s page was removed.');
     } }, lbl('trash', 'Remove page')));
     return li;
   }
@@ -1056,6 +1241,7 @@
     const have = mine()[s.petId];
     if (!confirm('Bring ' + s.name + ' here?' + (have ? ' This replaces the ' + s.name + ' saved on this device.' : ''))) return null;
     st = s; save(); st = null;
+    const c = cl(); delete c.base[s.petId]; setCl(c);   // the moved pet is the newest: it wins over the account's copy
     return s;
   }
 
@@ -1071,12 +1257,28 @@
     $('vp-move').addEventListener('click', () => { catchUp(); copy(petUrl() + '#vp=' + VP.pack(st), 'Moving link copied! Open it on your other device.'); });
     document.querySelectorAll('input[name="vp-pace"]').forEach(r => r.addEventListener('change', () => { catchUp(); st.pace = r.value; save(); RA.say(r.value === 'relaxed' ? 'Relaxed pace: half as needy.' : 'Normal pace.'); }));
     $('vp-pause').addEventListener('change', e => setPaused(e.target.checked));
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && st && !$('vp-play').hidden) { catchUp(); refresh(true); loop(); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (st) save(true); flush(); return; }
+      if (st && !$('vp-play').hidden) { catchUp(); refresh(true); loop(); }
+      if (who && Date.now() - lastPull > 10000) cloudPull().then(ch => { if (ch.length) reloadOpen(ch, 'Updated from your other device!'); });
+    });
+    window.addEventListener('pagehide', () => { flush(); });
     window.addEventListener('ra-settings', () => { if (st && !$('vp-play').hidden) loop(); });
     const moved = importFromHash();
-    const want = moved ? moved.petId : RA.params.get('pet');
-    const saved = want && mine()[want];
-    if (saved && VP.valid(saved)) begin(petFor(want, saved));
-    else { buildStart(); if (want) $('vp-go').focus(); }
+    const open = () => {
+      const want = moved ? moved.petId : RA.params.get('pet');
+      const saved = want && mine()[want];
+      if (saved && VP.valid(saved)) begin(petFor(want, saved));
+      else { buildStart(); if (want) $('vp-go').focus(); }
+    };
+    if (!cloudOk()) { open(); return; }
+    // wait a moment for the arcade account, so the newest copy of the pet opens; then carry on without it
+    let opened = false;
+    const t = setTimeout(() => { if (!opened) { opened = true; open(); } }, 2500);
+    cloudStart().then(ch => {
+      clearTimeout(t);
+      if (!opened) { opened = true; open(); } else if (ch.length) reloadOpen(ch, 'Updated from your other device!');
+      paintCloud(); paintHome();
+    }, () => { clearTimeout(t); if (!opened) { opened = true; open(); } });
   });
 })();

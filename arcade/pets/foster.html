@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7438d6">
+  <!-- On a phone or tablet's Home Screen it opens full screen, like its own app, with the pet icon -->
+  <link rel="manifest" href="foster-pet.webmanifest">
+  <link rel="apple-touch-icon" href="shared/foster-pet-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Foster Pet">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Virtual Foster Pet · Rescue Arcade</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='40' fill='%237438d6'/><circle cx='50' cy='52' r='22' fill='%23fbf7ee'/></svg>">
   <link rel="stylesheet" href="shared/arcade.css">
@@ -94,6 +101,8 @@
     html.ra-motion-off .vp-key{transition:none}
     .vp-key:focus-visible{outline:4px solid #fff;outline-offset:5px}
     .vp-keys span{font:400 8px/1 "Press Start 2P",monospace;color:#2a0d5e;background:#f4ecff;padding:3px 5px 2px;border-radius:5px;box-shadow:0 0 0 2px #2a0d5e;margin-top:8px}
+    .vp-steps{margin:.6rem 0 0;padding-left:1.4rem;display:grid;gap:.3rem}
+    .vp-cloud{margin:0 0 1rem;justify-content:center;font-weight:700;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
     .vp-help{text-align:center;margin:.9rem 0 0;font-size:.9rem}
     .vp-panel{background:var(--ra-surface);color:var(--ra-text);border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;padding:.9rem;margin-bottom:1rem}
     .vp-panel h3{margin:0 0 .5rem;font-size:1rem;display:flex;gap:.4rem;align-items:center}
@@ -253,6 +262,7 @@
           <h3 id="vp-adopt-h"></h3>
           <div id="vp-adoptbody"></div>
         </div>
+        <p class="vp-cloud" id="vp-cloud" role="status" hidden></p>
         <details class="vp-panel vp-more" id="vp-linkbox">
           <summary id="vp-link-h"></summary>
           <p style="margin:.6rem 0 .5rem">Bookmark it to visit your pet any time!</p>
@@ -263,6 +273,15 @@
           </div>
           <p style="margin:.7rem 0 .4rem">New phone or computer? Send your pet there with a moving link.</p>
           <button class="ra-btn ra-btn-sm" type="button" id="vp-move"></button>
+        </details>
+        <details class="vp-panel vp-more" id="vp-homebox">
+          <summary id="vp-home-h"></summary>
+          <ol class="vp-steps">
+            <li>Open your pet’s link in Safari (or Chrome on Android).</li>
+            <li>Tap <b>Share</b>, then <b>Add to Home Screen</b> (on Android: the menu, then <b>Add to Home screen</b>).</li>
+            <li>Open it from your Home Screen. It opens full screen, like its own app.</li>
+          </ol>
+          <p id="vp-home-note" style="margin:.5rem 0 0"></p>
         </details>
         <details class="vp-panel vp-more" id="vp-setbox">
           <summary id="vp-set-h"></summary>
