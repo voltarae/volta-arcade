@@ -181,6 +181,11 @@ What's different here: each game's end screen also saves to the player's arcade 
 (by plant deck), beside the game's own on-device board. The hooks are the short "VOLTA'S ARCADE" scripts at the end of each
 page, plus one line in `fbqShowScore`. The pages have no Google Analytics, and their images are local.
 
+The plants page wears the same stitched Volta's Gardens look as arcade.flannelbushgardens.com (flannel game cards,
+sewn patch icons in `plants/icons/`, square card-box decks). To bring a later flannelbush-arcade change here, start
+from its `index.html` and add back the three differences above: this site's title, `og:url` and `canonical`; the
+`fbqOnScore` line in `fbqShowScore`; and the "VOLTA'S ARCADE" block in place of the Google tag.
+
 ## Raeomatic on the arcade (arcade/starmatic/)
 
 Raeomatic, the learning game with Starla, is played at arcade.voltarae.com/starmatic/, and players keep their skies in their arcade accounts.
