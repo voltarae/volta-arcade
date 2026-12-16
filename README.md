@@ -183,8 +183,12 @@ page, plus one line in `fbqShowScore`. The pages have no Google Analytics, and t
 
 The plants page wears the same stitched Volta's Gardens look as arcade.flannelbushgardens.com (flannel game cards,
 sewn patch icons in `plants/icons/`, square card-box decks). To bring a later flannelbush-arcade change here, start
-from its `index.html` and add back the three differences above: this site's title, `og:url` and `canonical`; the
-`fbqOnScore` line in `fbqShowScore`; and the "VOLTA'S ARCADE" block in place of the Google tag.
+from its `index.html` and add back what's different here: this site's title, `og:url` and `canonical`; the
+`fbqOnScore` line in `fbqShowScore`; the "VOLTA'S ARCADE" block in place of the Google tag; one flannel header with
+the logo, the "Native Plant Arcade" title and a Menu (Arcade home, Buy plants, Buy decks, Share arcade, Share score,
+and the `data-arcade-player="compact"` Log in / Sign up), with Quit beside it only during a game, in place of the
+arcade's own title box; and the footer line about saving scores with a free login (players under 13 save in their
+browser). Buy decks opens the flannelbushgardens.com shop until there's a decks page.
 
 ## Raeomatic on the arcade (arcade/starmatic/)
 
