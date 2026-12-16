@@ -75,7 +75,9 @@
   .fbg-mark:focus-visible,.fbg-nav:focus-visible{outline:3px solid var(--vg-cream);outline-offset:3px}
   .fbg-nav .fbq-ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .fbg-hdr-in{flex-wrap:nowrap;justify-content:flex-start}
-  .fbg-title{flex:1 1 auto;margin:0;color:var(--vg-cream);font:600 clamp(1.25rem,3.6vw,2rem)/1.15 var(--fb-font-head);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .fbg-title{flex:0 1 auto;position:relative;margin:0;padding:10px 20px 11px;color:var(--vg-cream);background:var(--vg-wool);border-radius:12px;box-shadow:var(--vg-shadow);
+    font:600 clamp(1.25rem,3.6vw,2rem)/1.15 var(--fb-font-head)}
+  .fbg-title::after{content:"";position:absolute;inset:5px;border:2px dashed var(--vg-cream);border-radius:8px;opacity:.55;pointer-events:none}
   .fbg-tools{position:relative;display:flex;gap:10px;align-items:center;margin-left:auto}
   .fbg-menu-btn,.fbg-quit{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;border:0;border-radius:10px;box-shadow:var(--vg-shadow);
     font:800 .98rem/1.2 var(--fb-font-body);white-space:nowrap;cursor:pointer;background:var(--vg-label);color:var(--fb-ink)}
@@ -111,7 +113,7 @@
     .fbg-mark span{display:none}
     .fbg-mark::after{inset:4px;border-radius:8px}
     .fbg-hdr-in{flex-wrap:wrap}
-    .fbg-title{order:3;flex:1 1 100%;text-align:center;font-size:1.3rem}
+    .fbg-title{order:3;flex:1 1 100%;text-align:center;font-size:1.25rem;padding:8px 14px 9px}
     .fbg-menu-btn,.fbg-quit{padding:10px 13px}
   }
   .fbg-hdr-in .fbq-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -130,7 +132,8 @@
       <div class="fbg-menu" id="fbg-menu" hidden>
         <nav aria-label="Arcade menu">
           <a class="fbg-mi" href="../"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-home"/></svg> Arcade home</a>
-          <a class="fbg-mi" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cart"/></svg> Shop plants<span class="fbq-sr"> (opens in a new tab)</span></a>
+          <a class="fbg-mi" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cart"/></svg> Buy plants<span class="fbq-sr"> (opens in a new tab)</span></a>
+          <a class="fbg-mi" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cards"/></svg> Buy decks<span class="fbq-sr"> (opens in a new tab)</span></a>
           <button type="button" class="fbg-mi" onclick="fbqShareArcade()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-share"/></svg> Share arcade</button>
           <button type="button" class="fbg-mi" onclick="fbqShareScore()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-trophy"/></svg> Share score</button>
         </nav>
@@ -437,17 +440,7 @@
   .fbg-ftr-in{max-width:1080px;margin:0 auto}
   .fbg-ftr-brand{font:600 1.35rem/1.2 var(--fb-font-head);color:var(--fb-ink)}
   .fbg-ftr-tag{font-size:.95rem;color:var(--fb-muted);margin-top:2px}
-  .fbg-ftr-save{max-width:36rem;margin:14px auto 0;font-size:1rem;line-height:1.5;color:var(--fb-ink)}
-  .fbg-ftr-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0 18px}
-  .fbg-ftr-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:10px;box-shadow:var(--vg-shadow);
-    font:800 .98rem/1.2 var(--fb-font-body);text-decoration:none;white-space:nowrap;color:var(--vg-cream);background-color:var(--vg-teal);background-image:var(--vg-fl-heritage)}
-  .fbg-ftr-btn::after{content:"";position:absolute;inset:4px;border:2px dashed var(--vg-cream);border-radius:6px;opacity:.7;pointer-events:none}
-  .fbg-ftr-buy{color:var(--fb-ink);background:var(--vg-gold)}
-  .fbg-ftr-buy::after{border-color:var(--fb-ink);opacity:.55}
-  .fbg-ftr-btn:hover::after{opacity:1}
-  .fbg-ftr-btn:focus-visible{outline:3px solid var(--vg-teal);outline-offset:3px}
-  .fbg-ftr-btn .fbq-ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .fbg-sitefooter .fbq-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .fbg-ftr-save{max-width:36rem;margin:14px auto 12px;font-size:1rem;line-height:1.5;color:var(--fb-ink)}
   .fbg-ftr-copy{font-size:.88rem;color:var(--fb-muted);margin-top:10px}
   .fbg-ftr-attr{font-size:.84rem;color:var(--fb-muted);margin-top:4px}
   .fbg-ftr-links{font-size:.95rem;margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
@@ -459,10 +452,6 @@
     <div class="fbg-ftr-brand">Volta&rsquo;s Gardens &middot; Wrightwood, CA</div>
     <div class="fbg-ftr-tag">grow with what lives here</div>
     <p class="fbg-ftr-save">Save your scores in every game with a free arcade login. Players under 13 can play without one, and their scores save right here in this browser.</p>
-    <div class="fbg-ftr-cards">
-      <a class="fbg-ftr-btn" href="https://arcade.flannelbushgardens.com/FlannelBush-Plant-Label-Maker-v25b.html" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-tag"/></svg> Plant card maker<span class="fbq-sr"> (opens in a new tab)</span></a>
-      <a class="fbg-ftr-btn fbg-ftr-buy" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cards"/></svg> Buy real decks<span class="fbq-sr"> (opens in a new tab)</span></a>
-    </div>
     <div class="fbg-ftr-copy">&copy; 2026 FlannelBush Gardens LLC. All rights reserved.</div>
     <div class="fbg-ftr-attr">Plant photos courtesy of Wikimedia Commons &amp; iNaturalist (CC0 / CC&#8209;BY). Educational use. Patch icons and fabrics by Volta&rsquo;s Gardens.</div>
     <div class="fbg-ftr-links">
