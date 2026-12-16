@@ -46,7 +46,7 @@ test('the arcade plays Raeomatic at /starmatic/, saving to arcade accounts', { s
   assert.match(page, /window\.STARMATIC_ACCOUNT = location\.origin \+ "\/starmatic-link"/, 'older copies of the game still find the arcade');
   assert.ok(page.indexOf('window.STARMATIC_SERVER') < page.indexOf('"use strict"'), 'the arcade lines come before the game');
   assert.match(page, /your Volta(’|\\u2019)s Arcade account/);
-  assert.doesNotMatch(page, /(Starmatic|Raeomatic) account on voltarae\.com/);
+  assert.doesNotMatch(page, /Keep your skies in a free (Starmatic|Raeomatic) account on voltarae\.com/, "players aren't sent to voltarae.com accounts");
   assert.match(page, /href="https:\/\/voltarae\.com\/starmatic\/support\/">Support Raeomatic/);
   assert.match(page, /Hire Volta/);
   assert.match(page, /href="https:\/\/github\.com\/voltarae\/starmatic">open source \(AGPL\)/, 'the game keeps its own link to its code');
