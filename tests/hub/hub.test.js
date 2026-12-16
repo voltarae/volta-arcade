@@ -45,7 +45,7 @@ test('every game has what its cabinet needs', () => {
   for (const s of D.SECTIONS) assert.ok(D.GAMES.some(g => g.section === s.id), 'section ' + s.id + ' has games');
 });
 
-test('the brief: Starmatic, the Pet Game and every FlannelBush game are on the floor', () => {
+test('the brief: Raeomatic, the Pet Game and every FlannelBush game are on the floor', () => {
   const ids = D.GAMES.map(g => g.id);
   for (const id of ['starmatic', 'pets', 'pollinator-maze', 'right-plant', 'guess-the-guests', 'study-flip',
     'name-that-plant', 'sci-name-match', 'feature-quiz', 'what-blooms-next', 'odd-one-out',
@@ -265,7 +265,7 @@ test('keyboard tips can be closed, remembered, and brought back', () => {
   assert.doesNotMatch(html, /class="top-bar"/, 'the old panel is gone');
 });
 
-test('marquee art never mirrors words or objects, and Starmatic and the Pet Game each have their own look', () => {
+test('marquee art never mirrors words or objects, and Raeomatic and the Pet Game each have their own look', () => {
   for (const [id, m] of Object.entries(A.MARQUEES)) {
     if (m.flip) assert.ok(typeof m.right === 'object', id + ': only drawn animals are turned to face in');
     assert.notStrictEqual(m.right, 'question', id + ': no question block on the marquee');

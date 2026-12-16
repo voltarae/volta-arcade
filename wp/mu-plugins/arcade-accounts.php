@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Volta's Arcade accounts
- * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com, and Starmatic skies saved to arcade accounts. Users → Arcade users manages the players. Rescue requests holds rescues asking to join the Pet Game.
+ * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com, Raeomatic skies saved to arcade accounts, and each account's plan (everyone on Free for now). Users → Arcade users manages the players. Rescue requests holds rescues asking to join the Pet Game.
  * Author: Volta Rae
  * Author URI: https://voltarae.com
  * License: AGPL-3.0-or-later
@@ -16,6 +16,7 @@ define( 'ARC_LOADED', true );
 define( 'ARC_DIR', __DIR__ . '/arcade-accounts' );
 
 require_once ARC_DIR . '/core.php';
+require_once ARC_DIR . '/plans.php';
 require_once ARC_DIR . '/scores.php';
 require_once ARC_DIR . '/starmatic.php';
 require_once ARC_DIR . '/pages.php';
