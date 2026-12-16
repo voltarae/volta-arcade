@@ -2,7 +2,7 @@
 /**
  * Arcade accounts: the Arcade Player role, Settings → Arcade, sign-up and the account API.
  *
- * Built like the Starmatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com):
+ * Built like the Raeomatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com):
  *   - The Arcade Player role (capability arcade_play). Players never see wp-admin or the admin bar.
  *   - Sign-up: player name, email and the robot check, then a 6-digit code by email and a password.
  *   - Everything a player does goes through /wp-json/arcade/v1/ (cookie log-in, X-WP-Nonce), or through
@@ -95,7 +95,7 @@ add_action( 'init', function () {
 
 function arc_settings() {
     $s = get_option( 'arc_settings', array() );
-    return wp_parse_args( is_array( $s ) ? $s : array(), array( 'open' => '1', 'boards' => '1' ) );
+    return wp_parse_args( is_array( $s ) ? $s : array(), array( 'open' => '1', 'boards' => '1', 'games' => '' ) );
 }
 /** Cloudflare Turnstile keys {site, secret}, or null. */
 function arc_turnstile() {
@@ -122,7 +122,12 @@ function arc_settings_page() {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
     $msg = '';
     if ( isset( $_POST['arc_save'] ) && check_admin_referer( 'arc_settings' ) ) {
-        update_option( 'arc_settings', array( 'open' => empty( $_POST['open'] ) ? '0' : '1', 'boards' => empty( $_POST['boards'] ) ? '0' : '1' ) );
+        $games = array();
+        foreach ( preg_split( '/\s+/', (string) wp_unslash( $_POST['games'] ?? '' ) ) as $g ) {
+            $g = esc_url_raw( trim( $g ), array( 'https', 'http' ) );
+            if ( $g !== '' && preg_match( '#^(https://|http://(localhost|127\.0\.0\.1)[:/])#', $g ) ) { $games[] = rtrim( $g, '/' ) . '/'; }
+        }
+        update_option( 'arc_settings', array( 'open' => empty( $_POST['open'] ) ? '0' : '1', 'boards' => empty( $_POST['boards'] ) ? '0' : '1', 'games' => implode( "\n", array_unique( $games ) ) ) );
         $old = get_option( 'arc_turnstile', array() ); $old = is_array( $old ) ? $old : array();
         $site = sanitize_text_field( wp_unslash( $_POST['ts_site'] ?? '' ) );
         $secret = sanitize_text_field( wp_unslash( $_POST['ts_secret'] ?? '' ) );
@@ -144,6 +149,12 @@ function arc_settings_page() {
     echo '<tr><th>Sign-ups</th><td><label><input type="checkbox" name="open" value="1"' . checked( $s['open'], '1', false ) . '> Anyone can make a free arcade account</label></td></tr>';
     echo '<tr><th>High-score boards</th><td><label><input type="checkbox" name="boards" value="1"' . checked( $s['boards'], '1', false ) . '> Show the arcade high-score boards (player names and scores) on the games</label>'
        . '<p class="description">Scores are still saved to each player\'s account when the boards are off.</p></td></tr>';
+    if ( function_exists( 'arcstm_games' ) ) {
+        echo '<tr><th><label for="arc-games">Raeomatic copies that can save here</label></th><td>'
+           . '<p>Always: ' . implode( ', ', array_map( function ( $g ) { return '<code>' . esc_html( $g ) . '</code>'; }, arcstm_games( false ) ) ) . '</p>'
+           . '<textarea id="arc-games" name="games" rows="3" class="large-text code" placeholder="https://example.com/starmatic/">' . esc_textarea( $s['games'] ) . '</textarea>'
+           . '<p class="description">Other addresses where a copy of Raeomatic is played, one per line, that may connect to arcade accounts. Each needs https. Leave it empty unless you put Raeomatic somewhere else.</p></td></tr>';
+    }
     echo '<tr><th>Cloudflare Turnstile (the robot check)</th><td>'
        . '<p><label>Site key<br><input name="ts_site" class="regular-text code" value="' . esc_attr( $rc['site'] ?? '' ) . '"></label></p>'
        . '<p><label>Secret key<br><input name="ts_secret" class="regular-text code" value="" placeholder="' . ( ! empty( $rc['secret'] ) ? 'saved (leave blank to keep it)' : '' ) . '" autocomplete="off"></label></p>'
@@ -193,7 +204,7 @@ function arc_account_routes() {
     register_rest_route( $ns, '/me', $mine + array( 'methods' => 'GET', 'callback' => function () {
         $u = wp_get_current_user();
         return array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'onBoards' => ! get_user_meta( $u->ID, 'arc_hide', true ),
-            'playerOnly' => arc_player_only( $u->ID ), 'scores' => arc_my_scores( $u->ID ) );
+            'playerOnly' => arc_player_only( $u->ID ), 'plan' => arc_plan_info( $u->ID ), 'scores' => arc_my_scores( $u->ID ) );
     } ) );
 
     // player name, on the boards or not, email, password
@@ -233,7 +244,7 @@ function arc_account_routes() {
         $u = wp_get_current_user();
         $out = array( 'voltasArcade' => 1, 'made' => gmdate( 'c' ), 'player' => $u->display_name, 'email' => $u->user_email,
             'joined' => $u->user_registered, 'onBoards' => ! get_user_meta( $u->ID, 'arc_hide', true ), 'scores' => arc_my_scores( $u->ID ) );
-        return apply_filters( 'arc_export', $out, $u->ID );   // starmatic.php adds the player's Starmatic skies
+        return apply_filters( 'arc_export', $out, $u->ID );   // starmatic.php adds the player's Raeomatic skies
     } ) );
 
     // delete the account (arcade-only accounts), or only the saved scores (administrators and other accounts)

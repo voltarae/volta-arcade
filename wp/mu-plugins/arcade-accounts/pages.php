@@ -231,6 +231,7 @@ function arc_page_account() {
     $adminHid = get_user_meta( $u->ID, 'arc_hide', true ) === 'admin';
     $body = '<div class="card"><h1>Hi, ' . esc_html( $u->display_name ) . '!</h1>'
         . '<div class="msg" role="status" aria-live="polite" id="msg"></div>'
+        . arc_plan_html( $u->ID )
         . '<h2>Your scores</h2>' . $scoreHtml
         . '<h2>Player name</h2><form id="f-name"><label for="name">Shown on the high-score boards</label><input type="text" id="name" maxlength="24" value="' . esc_attr( $u->display_name ) . '">'
         . '<label class="check"><input type="checkbox" id="boards"' . checked( $onBoards, true, false ) . ( $adminHid ? ' disabled' : '' ) . '> Show my best scores on the arcade high-score boards</label>'
@@ -240,9 +241,9 @@ function arc_page_account() {
         . '<label for="newpass">New password</label><input type="password" id="newpass" autocomplete="new-password" minlength="8" aria-describedby="np-hint"><p class="hint" id="np-hint">Leave it empty to keep your password.</p>'
         . '<label for="cur">Current password</label><input type="password" id="cur" autocomplete="current-password" required aria-describedby="cur-hint"><p class="hint" id="cur-hint">Needed to change your email or password.</p>'
         . '<button class="go" type="submit">Save changes</button></form>'
-        . apply_filters( 'arc_account_sections', '', $u )   // starmatic.php adds the player's Starmatic skies and devices
+        . apply_filters( 'arc_account_sections', '', $u )   // starmatic.php adds the player's Raeomatic skies and devices
         . '<h2>Your data</h2><p><button type="button" id="export">Download my data</button></p>'
-        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account, all your scores and your Starmatic skies for good.' : 'Delete all your saved scores for good.' ) . '</p>'
+        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account, all your scores and your Raeomatic skies for good.' : 'Delete all your saved scores for good.' ) . '</p>'
         . '<label for="delpass">Your password</label><input type="password" id="delpass" autocomplete="current-password" required>'
         . '<button class="danger" type="submit">' . ( $cfg['playerOnly'] ? 'Delete my account' : 'Delete my scores' ) . '</button></form>'
         . '<p><a class="btn" href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ) ) ) ) . '">Log out</a> <a class="btn" href="' . esc_url( arc_home() ) . '">Back to the arcade</a></p></div>'
@@ -268,6 +269,8 @@ function arc_page_privacy() {
         . '<p>You can play every game in Volta\'s Arcade without an account. Without one, your scores stay in your own browser.</p>'
         . '<h2>With an arcade account</h2><ul>'
         . '<li>We keep your email, your player name, your password (scrambled, never readable) and your saved scores.</li>'
+        . '<li>If you connect Raeomatic, we keep your skies (your goal, galaxies, classes, study log, snacks, pictures you add and your star bot) and the last 15 versions of each, so you can open them on any device. Each device you connect gets its own pass. We keep only a scrambled copy of it, with the kind of device and when it was last used, and you can sign any device out from your account page.</li>'
+        . '<li>We note which plan your account is on. Every account is on the free plan for now.</li>'
         . '<li>Your player name and your best scores show on the arcade high-score boards, unless you turn that off on your account page.</li>'
         . '<li>Your email is only used to send you a sign-up code or a password reset. It\'s never shown or shared.</li>'
         . '<li>A log-in cookie keeps you logged in. The arcade has no ads and no trackers.</li>' . $ts

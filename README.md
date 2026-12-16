@@ -181,18 +181,20 @@ What's different here: each game's end screen also saves to the player's arcade 
 (by plant deck), beside the game's own on-device board. The hooks are the short "VOLTA'S ARCADE" scripts at the end of each
 page, plus one line in `fbqShowScore`. The pages have no Google Analytics, and their images are local.
 
-## Starmatic on the arcade (arcade/starmatic/)
+## Raeomatic on the arcade (arcade/starmatic/)
 
-Starmatic, the learning game with Starla, is played at arcade.voltarae.com/starmatic/, and players keep their skies in their arcade accounts.
+Raeomatic, the learning game with Starla, is played at arcade.voltarae.com/starmatic/, and players keep their skies in their arcade accounts.
 
-- **The game isn't kept here.** It's built and tested in its own repo, voltarae/starmatic. Each upload to the arcade copies Starmatic's latest main into `arcade/starmatic/` with `tools/build_starmatic.py` (that folder is in `.gitignore`). To bring a Starmatic change to the arcade without merging anything here: Actions → "Deploy to DreamHost" → Run workflow, with "Preview only" unticked.
-- **What the arcade's copy adds:** a few lines at the top of the page that save skies to this site instead of voltarae.com, links under the game's introduction and in its footer (back to Volta's Arcade, Support Starmatic, Hire Volta), the account wording, and a link to this copy's code for the AGPL. Nothing else in the game changes.
-- **Accounts:** `wp/mu-plugins/arcade-accounts/starmatic.php`. Every arcade account (and administrators) can keep up to 12 skies, with the last 15 versions of each. They're saved in `~/arcade-starmatic-saves` on the server, beside the web folder, never inside it. Connecting the game goes through `/starmatic-link/starmatic/connect/`, which hands on to the arcade's log-in and a "Connect Starmatic?" page; the game then gets a device pass. The account page lists the skies and the connected devices, and can sign a device out. Deleting an arcade account deletes its skies, and "Download my data" includes them.
-- **Donations** go through Starmatic's own "Support Starmatic" page on voltarae.com. No payment code is on the arcade.
+- **The game isn't kept here.** It's built and tested in its own repo, voltarae/starmatic. Each upload to the arcade copies Raeomatic's latest main into `arcade/starmatic/` with `tools/build_starmatic.py` (that folder is in `.gitignore`). To bring a Raeomatic change to the arcade without merging anything here: Actions → "Deploy to DreamHost" → Run workflow, with "Preview only" unticked.
+- **What the arcade's copy adds:** a few lines at the top of the page that save skies to this site (the game's own default is this site too, since December 2026), links under the game's introduction and in its footer (back to Volta's Arcade, Support Raeomatic, Hire Volta), the account wording, and a link to this copy's code for the AGPL. Nothing else in the game changes.
+- **Accounts:** `wp/mu-plugins/arcade-accounts/starmatic.php`. Raeomatic accounts live here only (voltarae.com's old account pages forward here). Every arcade account (and administrators) can keep up to 12 skies on the Free plan, with the last 15 versions of each. They're saved in `~/arcade-starmatic-saves` on the server, beside the web folder, never inside it. Connecting the game goes through `/starmatic-link/starmatic/connect/`, which hands on to the arcade's log-in and a "Connect Raeomatic?" page; the game then gets a device pass. The account page lists the skies and the connected devices, and can sign a device out. Deleting an arcade account deletes its skies, and "Download my data" includes them.
+- **Who may connect:** the arcade's own copy, the game on GitHub Pages (voltarae.github.io/starmatic/), and any address listed under Settings → Arcade accounts → "Raeomatic copies that can save here".
+- **Plans:** `wp/mu-plugins/arcade-accounts/plans.php`. Every account is marked with a plan (`arc_plan` user meta, Free for everyone now). `arc_plans()` lists them, with a Plus plan ready but switched off; a plan sets how many skies an account keeps. A paid plan later only has to call `arc_set_plan()` from the payment step. You can set an account's plan by hand on its profile page.
+- **Donations** go through Raeomatic's own "Support Raeomatic" page on voltarae.com. No payment code is on the arcade.
 
 ## Arcade accounts (arcade.voltarae.com)
 
-arcade.voltarae.com runs WordPress beside the games, the same way the Starmatic accounts work on voltarae.com:
+arcade.voltarae.com runs WordPress beside the games:
 
 - **Arcade users** have the role **Arcade Player**. They sign up on the arcade's own page (`/join/`): a player name,
   an email, Cloudflare's person check, then a 6-digit code sent by email and a password. They log in at `/login/`
@@ -248,6 +250,6 @@ Shelter Animals Count publishes new national numbers every year. When it does, u
 
 Copyright © 2026 Volta Rae.
 
-Rescue Arcade is free and open source under the **GNU Affero General Public License, version 3 or later** ([LICENSE](LICENSE)), the same license as Starmatic. Any rescue may use it, study it, change it and share it. If you share a changed version, or run one for other people (on a website included), you must give them its full source code under the same license, so nobody can turn it into a closed, paid copy.
+Rescue Arcade is free and open source under the **GNU Affero General Public License, version 3 or later** ([LICENSE](LICENSE)), the same license as Raeomatic. Any rescue may use it, study it, change it and share it. If you share a changed version, or run one for other people (on a website included), you must give them its full source code under the same license, so nobody can turn it into a closed, paid copy.
 
 Each rescue's name, logo, photos and animal stories belong to that rescue and are not part of the license, and a changed version shouldn't be presented as Volta Rae's ([NOTICE.md](NOTICE.md)). The fonts in `arcade/fonts/` keep their own license, the SIL Open Font License 1.1 (see NOTICE.md).
