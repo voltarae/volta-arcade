@@ -22,7 +22,11 @@ Usage:
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 
-REPO = "https://github.com/voltarae/starmatic.git"
+# The game's repo is being renamed from starmatic to raeomatic, and a small "starmatic" repo may then only forward
+# visitors to the new address. So try raeomatic first, and use a copy only if it is the game (it keeps skies under
+# goal-galaxy-v1), never the forwarding page.
+REPOS = ["https://github.com/voltarae/raeomatic.git", "https://github.com/voltarae/starmatic.git"]
+REPO = REPOS[0]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "arcade", "starmatic")
 FILES = ["index.html", "sw.js", "manifest.webmanifest", "LICENSE", "NOTICE.md"]
@@ -132,7 +136,14 @@ def main():
     if not src:
         work = tempfile.mkdtemp()
         src = os.path.join(work, "starmatic")
-        subprocess.run(["git", "clone", "-q", "--depth", "1", REPO, src], check=True)
+        for url in REPOS:
+            shutil.rmtree(src, ignore_errors=True)
+            got = subprocess.run(["git", "clone", "-q", "--depth", "1", url, src], capture_output=True, text=True)
+            page = os.path.join(src, "index.html")
+            if got.returncode == 0 and os.path.exists(page) and "goal-galaxy-v1" in open(page, encoding="utf-8").read():
+                break
+        else:
+            sys.exit("Raeomatic couldn't be downloaded from " + " or ".join(REPOS))
     try:
         commit = subprocess.run(["git", "-C", src, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     except OSError:

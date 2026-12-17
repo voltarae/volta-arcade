@@ -31,11 +31,12 @@ const ARCSTM_MAX_DEVICES   = 20;                 // device passes per player
 /** Where the game is played: arcade.voltarae.com/starmatic/ */
 function arcstm_game_url() { return home_url( '/starmatic/' ); }
 /**
- * Copies of the game that may connect to arcade accounts: the arcade's own, the stand-alone one on GitHub Pages,
+ * Copies of the game that may connect to arcade accounts: the arcade's own, the stand-alone one on GitHub Pages
+ * (voltarae.github.io/raeomatic/, and its old address voltarae.github.io/starmatic/ while it still forwards),
  * and any listed in Settings → Arcade. $all false leaves out the Settings list.
  */
 function arcstm_games( $all = true ) {
-    $games = array( arcstm_game_url(), 'https://voltarae.github.io/starmatic/' );
+    $games = array( arcstm_game_url(), 'https://voltarae.github.io/raeomatic/', 'https://voltarae.github.io/starmatic/' );
     if ( $all ) { $games = array_merge( $games, array_filter( explode( "\n", (string) arc_settings()['games'] ) ) ); }
     return array_values( array_unique( apply_filters( 'arcstm_games', $games ) ) );
 }
