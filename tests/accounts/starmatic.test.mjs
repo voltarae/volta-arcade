@@ -92,6 +92,9 @@ test('connecting hands the game a device pass only after the arcade player logs 
   // the stand-alone game on GitHub Pages can connect too
   r = await stella.go('/index.php?arcade=skylink&' + new URLSearchParams({ return: 'https://voltarae.github.io/starmatic/', state: 'abc123', device: 'Laptop' }));
   assert.match(await r.text(), /Connect Raeomatic\?/);
+  // and at its new address, once the repo is called raeomatic
+  r = await stella.go('/index.php?arcade=skylink&' + new URLSearchParams({ return: 'https://voltarae.github.io/raeomatic/', state: 'abc123', device: 'Laptop' }));
+  assert.match(await r.text(), /Connect Raeomatic\?/);
   // logged out: off to the arcade's log-in page, which comes back here
   r = await browser().go('/index.php?arcade=skylink&' + q);
   assert.equal(r.status, 302);
