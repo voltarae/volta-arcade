@@ -95,6 +95,9 @@ test('connecting hands the game a device pass only after the arcade player logs 
   // and at its new address, once the repo is called raeomatic
   r = await stella.go('/index.php?arcade=skylink&' + new URLSearchParams({ return: 'https://voltarae.github.io/raeomatic/', state: 'abc123', device: 'Laptop' }));
   assert.match(await r.text(), /Connect Raeomatic\?/);
+  // and at its own home, raeomatic.com
+  r = await stella.go('/index.php?arcade=skylink&' + new URLSearchParams({ return: 'https://raeomatic.com/', state: 'abc123', device: 'Laptop' }));
+  assert.match(await r.text(), /Connect Raeomatic\?/);
   // logged out: off to the arcade's log-in page, which comes back here
   r = await browser().go('/index.php?arcade=skylink&' + q);
   assert.equal(r.status, 302);

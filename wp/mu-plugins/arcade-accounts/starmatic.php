@@ -36,7 +36,7 @@ function arcstm_game_url() { return home_url( '/starmatic/' ); }
  * and any listed in Settings → Arcade. $all false leaves out the Settings list.
  */
 function arcstm_games( $all = true ) {
-    $games = array( arcstm_game_url(), 'https://voltarae.github.io/raeomatic/', 'https://voltarae.github.io/starmatic/' );
+    $games = array( arcstm_game_url(), 'https://raeomatic.com/', 'https://www.raeomatic.com/', 'https://voltarae.github.io/raeomatic/', 'https://voltarae.github.io/starmatic/' );
     if ( $all ) { $games = array_merge( $games, array_filter( explode( "\n", (string) arc_settings()['games'] ) ) ); }
     return array_values( array_unique( apply_filters( 'arcstm_games', $games ) ) );
 }
