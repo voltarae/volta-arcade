@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
-import { SITE, MAIL, browser } from './lib.mjs';
+import { SITE, MAIL, browser, agePass } from './lib.mjs';
 
 const file = p => readFileSync(fileURLToPath(new URL('../../arcade/' + p, import.meta.url)), 'utf8');
 const PLAYER = file('shared/player.js');
@@ -48,7 +48,7 @@ test('the plant pages load player.js and keep no outside tracking', () => {
 });
 
 test('a plant game\'s end screen saves to the arcade account, with the deck as its board', async () => {
-  const r = await lee.json('POST', 'join/start', { name: 'Lee', email: 'lee@example.com', took: 4000, captcha: 'person' });
+  const r = await lee.json('POST', 'join/start', { agePass: await agePass(lee), name: 'Lee', email: 'lee@example.com', took: 4000, captcha: 'person' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const code = /\b(\d{6})\b/.exec(readFileSync(MAIL + 'lee@example.com.txt', 'utf8'))[1];
   assert.equal((await lee.json('POST', 'join/finish', { pending: r.body.pending, code, password: 'lee-secret-1' })).status, 200);

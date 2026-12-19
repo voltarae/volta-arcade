@@ -8,7 +8,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 
-import { SITE, MAIL, browser } from './lib.mjs';
+import { SITE, MAIL, browser, agePass } from './lib.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const GAME = ROOT + 'arcade/starmatic/index.html';
@@ -17,7 +17,7 @@ const GAME_URL = SITE + '/starmatic/';
 const decode = s => s.replace(/&amp;/g, '&').replace(/&#038;/g, '&');
 
 async function join(b, name, email, pass) {
-  let r = await b.json('POST', 'join/start', { name, email, took: 4000, captcha: 'person' });
+  let r = await b.json('POST', 'join/start', { agePass: await agePass(b), name, email, took: 4000, captcha: 'person' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const code = /\b(\d{6})\b/.exec(readFileSync(MAIL + email + '.txt', 'utf8'))[1];
   r = await b.json('POST', 'join/finish', { pending: r.body.pending, code, password: pass });
