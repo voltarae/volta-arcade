@@ -4,13 +4,17 @@
  *
  * Built like the Raeomatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com):
  *   - The Arcade Player role (capability arcade_play). Players never see wp-admin or the admin bar.
- *   - Sign-up: player name, email and the robot check, then a 6-digit code by email and a password.
+ *   - Sign-up: first the player's birth month and year (an age check that hints at no answer). Players 13 and
+ *     older go on to a player name, email and the robot check, then a 6-digit code by email and a password.
+ *     Players under 13 get no account for now and keep playing without one; nothing they type is kept.
+ *     arc_kids() is the place for a parent's permission later.
  *   - Everything a player does goes through /wp-json/arcade/v1/ (cookie log-in, X-WP-Nonce), or through
  *     /index.php?rest_route=/arcade/v1/… which works whatever the permalink setting.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 const ARC_ROLES_V = '1';
+const ARC_MIN_AGE = 13;
 
 /* ------------------------------------------------------------------ */
 /* the Arcade Player role                                              */
@@ -175,6 +179,19 @@ function arc_limit( $key, $max, $window ) {
     set_transient( $k, $n + 1, $window );
     return true;
 }
+/**
+ * Players under 13. "none": they play without an account (scores stay on their device). This is the only choice
+ * for now. A later round can add "parent": a parent's email gets a request to say yes before the account keeps
+ * anything. Laws like COPPA in the US set what that check needs, so it waits until it's built and checked.
+ */
+function arc_kids() { return 'none'; }
+/** 13 or older, from the birth month and year chosen (counted as the youngest they could be). null: not a real month and year. Never kept. */
+function arc_old_enough( $month, $year ) {
+    $m = (int) $month; $y = (int) $year; $now = (int) gmdate( 'Y' );
+    if ( $m < 1 || $m > 12 || $y < $now - 120 || $y > $now ) { return null; }
+    $age = $now - $y - ( (int) gmdate( 'n' ) <= $m ? 1 : 0 );
+    return $age >= ARC_MIN_AGE;
+}
 function arc_err( $code, $msg, $status ) { return new WP_Error( $code, $msg, array( 'status' => $status ) ); }
 /** A player name for the boards: letters, numbers, spaces and a little punctuation, at most 24 characters. */
 function arc_clean_name( $s ) {
@@ -261,7 +278,8 @@ function arc_account_routes() {
         return array( 'deleted' => 'scores' );
     } ) );
 
-    // sign-up: 1) player name, email and the robot check → a code by email; 2) the code and a password → the account
+    // sign-up: 0) birth month and year; 1) player name, email and the robot check → a code by email; 2) the code and a password → the account
+    register_rest_route( $ns, '/join/age', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_age' ) );
     register_rest_route( $ns, '/join/start', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_start' ) );
     register_rest_route( $ns, '/join/finish', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_finish' ) );
 }
@@ -270,8 +288,22 @@ function arc_account_routes() {
 /* sign-up with a real-person check                                    */
 /* ------------------------------------------------------------------ */
 
+/** Step 0: 13 or older gets a pass for the next step (good for 30 minutes); under 13 gets none. Nothing is stored. */
+function arc_join_age( WP_REST_Request $r ) {
+    if ( arc_settings()['open'] !== '1' ) { return arc_err( 'arc_closed', 'Sign-ups are closed for now.', 403 ); }
+    $ok = arc_old_enough( $r->get_param( 'month' ), $r->get_param( 'year' ) );
+    if ( $ok === null ) { return arc_err( 'arc_age', 'Pick your birth month and year.', 400 ); }
+    if ( ! $ok ) { return array( 'kid' => true, 'kids' => arc_kids() ); }
+    $t = time();
+    return array( 'kid' => false, 'agePass' => $t . '.' . wp_hash( 'arc_age|' . $t ) );
+}
+function arc_age_pass_ok( $pass ) {
+    if ( ! is_string( $pass ) || ! preg_match( '/^(\d{9,11})\.([a-f0-9]{32,64})$/', $pass, $m ) ) { return false; }
+    return (int) $m[1] > time() - 30 * MINUTE_IN_SECONDS && hash_equals( wp_hash( 'arc_age|' . $m[1] ), $m[2] );
+}
 function arc_join_start( WP_REST_Request $r ) {
     if ( arc_settings()['open'] !== '1' ) { return arc_err( 'arc_closed', 'Sign-ups are closed for now.', 403 ); }
+    if ( ! arc_age_pass_ok( $r->get_param( 'agePass' ) ) ) { return arc_err( 'arc_age', 'Start again from the first step.', 400 ); }
     $ip = arc_ip();
     // a robot fills the hidden "website" box, or sends the form the moment it opens
     if ( (string) $r->get_param( 'website' ) !== '' || (int) $r->get_param( 'took' ) < 2500 ) { return arc_err( 'arc_bot', 'That didn\'t go through. Wait a moment and try again.', 400 ); }
@@ -312,6 +344,7 @@ function arc_join_finish( WP_REST_Request $r ) {
     if ( is_wp_error( $uid ) ) { return arc_err( 'arc_acct', $uid->get_error_message(), 400 ); }
     delete_transient( 'arc_join_' . $id );
     update_user_meta( $uid, 'arc_joined', time() );
+    update_user_meta( $uid, 'arc_13plus', 1 );   // they said they were 13 or older; their birth month and year aren't kept
     wp_set_current_user( $uid );
     wp_set_auth_cookie( $uid, true, is_ssl() );
     $next = (string) $r->get_param( 'next' );

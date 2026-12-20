@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { SITE, MAIL, browser } from './lib.mjs';
+import { SITE, MAIL, browser, agePass } from './lib.mjs';
 
 const PLAYER = readFileSync(fileURLToPath(new URL('../../arcade/shared/player.js', import.meta.url)), 'utf8');
 const PAGE = '<!doctype html><html><head></head><body><a class="skip" href="#game">Skip to the game</a><main id="game"><h1>A game</h1></main></body></html>';
@@ -79,7 +79,7 @@ test('a visitor\'s end screen offers to save the score once they log in', async 
 
 test('after signing up, the score they just played is saved for them', async () => {
   // make Kim's account
-  const r = await kim.json('POST', 'join/start', { name: 'Kim', email: 'kim@example.com', took: 4000, captcha: 'person' });
+  const r = await kim.json('POST', 'join/start', { agePass: await agePass(kim), name: 'Kim', email: 'kim@example.com', took: 4000, captcha: 'person' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const code = /\b(\d{6})\b/.exec(readFileSync(MAIL + 'kim@example.com.txt', 'utf8'))[1];
   assert.equal((await kim.json('POST', 'join/finish', { pending: r.body.pending, code, password: 'kim-secret-1' })).status, 200);
