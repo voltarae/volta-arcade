@@ -49,7 +49,7 @@ test('the arcade plays Raeomatic at /starmatic/, saving to arcade accounts', { s
   assert.doesNotMatch(page, /Keep your skies in a free (Starmatic|Raeomatic) account on voltarae\.com/, "players aren't sent to voltarae.com accounts");
   assert.match(page, /href="https:\/\/voltarae\.com\/starmatic\/support\/">Support Raeomatic/);
   assert.match(page, /Hire Volta/);
-  assert.match(page, /href="https:\/\/github\.com\/voltarae\/starmatic">open source \(AGPL\)/, 'the game keeps its own link to its code');
+  assert.match(page, /href="https:\/\/github\.com\/voltarae\/(raeomatic|starmatic)">open source \(AGPL\)/, 'the game keeps its own link to its code (voltarae/raeomatic since the rename)');
   assert.match(page, /github\.com\/voltarae\/volta-arcade">this copy&rsquo;s code/);
   for (const f of ['sw.js', 'manifest.webmanifest', 'icons/icon-192.png']) assert.equal((await fetch(GAME_URL + f)).status, 200, f);
 });
