@@ -46,8 +46,8 @@ function arc_users_page() {
     echo '<form method="get"><input type="hidden" name="page" value="arcade-users"><p class="search-box"><label class="screen-reader-text" for="arc-s">Search arcade users</label>'
        . '<input type="search" id="arc-s" name="s" value="' . esc_attr( $s ) . '"> <button class="button">Search arcade users</button></p></form>';
     echo '<p>' . esc_html( sprintf( _n( '%s arcade user', '%s arcade users', $total ), number_format_i18n( $total ) ) ) . '</p>';
-    echo '<table class="wp-list-table widefat fixed striped"><thead><tr><th scope="col">Player name</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Saved scores</th><th scope="col">On the boards</th><th scope="col">Manage</th></tr></thead><tbody>';
-    if ( ! $users ) { echo '<tr><td colspan="6">' . ( $s ? 'No arcade users match that search.' : 'No arcade users yet. They\'ll show here once people sign up.' ) . '</td></tr>'; }
+    echo '<table class="wp-list-table widefat fixed striped"><thead><tr><th scope="col">Player name</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Plan</th><th scope="col">Saved scores</th><th scope="col">On the boards</th><th scope="col">Manage</th></tr></thead><tbody>';
+    if ( ! $users ) { echo '<tr><td colspan="7">' . ( $s ? 'No arcade users match that search.' : 'No arcade users yet. They\'ll show here once people sign up.' ) . '</td></tr>'; }
     foreach ( $users as $u ) {
         $hide = get_user_meta( $u->ID, 'arc_hide', true );
         $board = ! $hide ? 'Yes' : ( $hide === 'admin' ? 'No (you took them off)' : 'No (their choice)' );
@@ -64,7 +64,7 @@ function arc_users_page() {
             $links[] = '<a class="submitdelete" href="' . esc_url( add_query_arg( array( 'action' => 'delete', 'user' => $u->ID, '_wpnonce' => $bulk ), admin_url( 'users.php' ) ) ) . '">Delete<span class="screen-reader-text"> ' . esc_html( $u->display_name ) . '</span></a>';
         }
         echo '<tr><td><strong>' . esc_html( $u->display_name ) . '</strong></td><td><a href="mailto:' . esc_attr( $u->user_email ) . '">' . esc_html( $u->user_email ) . '</a></td>'
-           . '<td>' . esc_html( mysql2date( get_option( 'date_format' ), $u->user_registered ) ) . '</td><td>' . intval( arc_score_count( $u->ID ) ) . '</td><td>' . esc_html( $board ) . '</td>'
+           . '<td>' . esc_html( mysql2date( get_option( 'date_format' ), $u->user_registered ) ) . '</td><td>' . esc_html( arc_plan_label( $u->ID ) ) . '</td><td>' . intval( arc_score_count( $u->ID ) ) . '</td><td>' . esc_html( $board ) . '</td>'
            . '<td>' . implode( ' | ', array_filter( $links ) ) . '</td></tr>';
     }
     echo '</tbody></table>';
@@ -85,6 +85,7 @@ function arc_profile_section( $user ) {
     $hide = get_user_meta( $user->ID, 'arc_hide', true );
     wp_nonce_field( 'arc_profile', '_arcprofile' );
     echo '<h2>Volta\'s Arcade</h2><table class="form-table" role="presentation">'
+       . '<tr><th><label for="arc-plan">Plan</label></th><td>' . arc_plan_select( $user->ID ) . '</td></tr>'
        . '<tr><th>Saved scores</th><td>' . intval( arc_score_count( $user->ID ) ) . '</td></tr>'
        . '<tr><th>High-score boards</th><td><label><input type="checkbox" name="arc_hide_admin" value="1"' . checked( $hide === 'admin', true, false ) . '> Take this player off the high-score boards</label>'
        . ( $hide === 'self' ? '<p class="description">The player chose to stay off the boards.</p>' : '' ) . '</td></tr></table>';
@@ -94,6 +95,7 @@ add_action( 'show_user_profile', 'arc_profile_section' );
 function arc_profile_save( $uid ) {
     if ( ! isset( $_POST['_arcprofile'] ) || ! wp_verify_nonce( $_POST['_arcprofile'], 'arc_profile' ) || ! current_user_can( 'edit_user', $uid ) ) { return; }
     $hide = get_user_meta( $uid, 'arc_hide', true );
+    arc_plan_save_from_profile( $uid );
     if ( ! empty( $_POST['arc_hide_admin'] ) ) { update_user_meta( $uid, 'arc_hide', 'admin' ); }
     elseif ( $hide === 'admin' ) { delete_user_meta( $uid, 'arc_hide' ); }
 }

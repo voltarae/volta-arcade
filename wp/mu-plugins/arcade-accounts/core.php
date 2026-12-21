@@ -2,15 +2,19 @@
 /**
  * Arcade accounts: the Arcade Player role, Settings → Arcade, sign-up and the account API.
  *
- * Built like the Starmatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com):
+ * Built like the Raeomatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com):
  *   - The Arcade Player role (capability arcade_play). Players never see wp-admin or the admin bar.
- *   - Sign-up: player name, email and the robot check, then a 6-digit code by email and a password.
+ *   - Sign-up: first the player's birth month and year (an age check that hints at no answer). Players 13 and
+ *     older go on to a player name, email and the robot check, then a 6-digit code by email and a password.
+ *     Players under 13 get no account for now and keep playing without one; nothing they type is kept.
+ *     arc_kids() is the place for a parent's permission later.
  *   - Everything a player does goes through /wp-json/arcade/v1/ (cookie log-in, X-WP-Nonce), or through
  *     /index.php?rest_route=/arcade/v1/… which works whatever the permalink setting.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 const ARC_ROLES_V = '1';
+const ARC_MIN_AGE = 13;
 
 /* ------------------------------------------------------------------ */
 /* the Arcade Player role                                              */
@@ -95,7 +99,7 @@ add_action( 'init', function () {
 
 function arc_settings() {
     $s = get_option( 'arc_settings', array() );
-    return wp_parse_args( is_array( $s ) ? $s : array(), array( 'open' => '1', 'boards' => '1' ) );
+    return wp_parse_args( is_array( $s ) ? $s : array(), array( 'open' => '1', 'boards' => '1', 'games' => '' ) );
 }
 /** Cloudflare Turnstile keys {site, secret}, or null. */
 function arc_turnstile() {
@@ -122,7 +126,12 @@ function arc_settings_page() {
     if ( ! current_user_can( 'manage_options' ) ) { return; }
     $msg = '';
     if ( isset( $_POST['arc_save'] ) && check_admin_referer( 'arc_settings' ) ) {
-        update_option( 'arc_settings', array( 'open' => empty( $_POST['open'] ) ? '0' : '1', 'boards' => empty( $_POST['boards'] ) ? '0' : '1' ) );
+        $games = array();
+        foreach ( preg_split( '/\s+/', (string) wp_unslash( $_POST['games'] ?? '' ) ) as $g ) {
+            $g = esc_url_raw( trim( $g ), array( 'https', 'http' ) );
+            if ( $g !== '' && preg_match( '#^(https://|http://(localhost|127\.0\.0\.1)[:/])#', $g ) ) { $games[] = rtrim( $g, '/' ) . '/'; }
+        }
+        update_option( 'arc_settings', array( 'open' => empty( $_POST['open'] ) ? '0' : '1', 'boards' => empty( $_POST['boards'] ) ? '0' : '1', 'games' => implode( "\n", array_unique( $games ) ) ) );
         $old = get_option( 'arc_turnstile', array() ); $old = is_array( $old ) ? $old : array();
         $site = sanitize_text_field( wp_unslash( $_POST['ts_site'] ?? '' ) );
         $secret = sanitize_text_field( wp_unslash( $_POST['ts_secret'] ?? '' ) );
@@ -144,6 +153,12 @@ function arc_settings_page() {
     echo '<tr><th>Sign-ups</th><td><label><input type="checkbox" name="open" value="1"' . checked( $s['open'], '1', false ) . '> Anyone can make a free arcade account</label></td></tr>';
     echo '<tr><th>High-score boards</th><td><label><input type="checkbox" name="boards" value="1"' . checked( $s['boards'], '1', false ) . '> Show the arcade high-score boards (player names and scores) on the games</label>'
        . '<p class="description">Scores are still saved to each player\'s account when the boards are off.</p></td></tr>';
+    if ( function_exists( 'arcstm_games' ) ) {
+        echo '<tr><th><label for="arc-games">Raeomatic copies that can save here</label></th><td>'
+           . '<p>Always: ' . implode( ', ', array_map( function ( $g ) { return '<code>' . esc_html( $g ) . '</code>'; }, arcstm_games( false ) ) ) . '</p>'
+           . '<textarea id="arc-games" name="games" rows="3" class="large-text code" placeholder="https://example.com/starmatic/">' . esc_textarea( $s['games'] ) . '</textarea>'
+           . '<p class="description">Other addresses where a copy of Raeomatic is played, one per line, that may connect to arcade accounts. Each needs https. Leave it empty unless you put Raeomatic somewhere else.</p></td></tr>';
+    }
     echo '<tr><th>Cloudflare Turnstile (the robot check)</th><td>'
        . '<p><label>Site key<br><input name="ts_site" class="regular-text code" value="' . esc_attr( $rc['site'] ?? '' ) . '"></label></p>'
        . '<p><label>Secret key<br><input name="ts_secret" class="regular-text code" value="" placeholder="' . ( ! empty( $rc['secret'] ) ? 'saved (leave blank to keep it)' : '' ) . '" autocomplete="off"></label></p>'
@@ -163,6 +178,19 @@ function arc_limit( $key, $max, $window ) {
     if ( $n >= $max ) { return false; }
     set_transient( $k, $n + 1, $window );
     return true;
+}
+/**
+ * Players under 13. "none": they play without an account (scores stay on their device). This is the only choice
+ * for now. A later round can add "parent": a parent's email gets a request to say yes before the account keeps
+ * anything. Laws like COPPA in the US set what that check needs, so it waits until it's built and checked.
+ */
+function arc_kids() { return 'none'; }
+/** 13 or older, from the birth month and year chosen (counted as the youngest they could be). null: not a real month and year. Never kept. */
+function arc_old_enough( $month, $year ) {
+    $m = (int) $month; $y = (int) $year; $now = (int) gmdate( 'Y' );
+    if ( $m < 1 || $m > 12 || $y < $now - 120 || $y > $now ) { return null; }
+    $age = $now - $y - ( (int) gmdate( 'n' ) <= $m ? 1 : 0 );
+    return $age >= ARC_MIN_AGE;
 }
 function arc_err( $code, $msg, $status ) { return new WP_Error( $code, $msg, array( 'status' => $status ) ); }
 /** A player name for the boards: letters, numbers, spaces and a little punctuation, at most 24 characters. */
@@ -193,7 +221,7 @@ function arc_account_routes() {
     register_rest_route( $ns, '/me', $mine + array( 'methods' => 'GET', 'callback' => function () {
         $u = wp_get_current_user();
         return array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'onBoards' => ! get_user_meta( $u->ID, 'arc_hide', true ),
-            'playerOnly' => arc_player_only( $u->ID ), 'scores' => arc_my_scores( $u->ID ) );
+            'playerOnly' => arc_player_only( $u->ID ), 'plan' => arc_plan_info( $u->ID ), 'scores' => arc_my_scores( $u->ID ) );
     } ) );
 
     // player name, on the boards or not, email, password
@@ -233,7 +261,7 @@ function arc_account_routes() {
         $u = wp_get_current_user();
         $out = array( 'voltasArcade' => 1, 'made' => gmdate( 'c' ), 'player' => $u->display_name, 'email' => $u->user_email,
             'joined' => $u->user_registered, 'onBoards' => ! get_user_meta( $u->ID, 'arc_hide', true ), 'scores' => arc_my_scores( $u->ID ) );
-        return apply_filters( 'arc_export', $out, $u->ID );   // starmatic.php adds the player's Starmatic skies
+        return apply_filters( 'arc_export', $out, $u->ID );   // starmatic.php adds the player's Raeomatic skies
     } ) );
 
     // delete the account (arcade-only accounts), or only the saved scores (administrators and other accounts)
@@ -250,7 +278,8 @@ function arc_account_routes() {
         return array( 'deleted' => 'scores' );
     } ) );
 
-    // sign-up: 1) player name, email and the robot check → a code by email; 2) the code and a password → the account
+    // sign-up: 0) birth month and year; 1) player name, email and the robot check → a code by email; 2) the code and a password → the account
+    register_rest_route( $ns, '/join/age', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_age' ) );
     register_rest_route( $ns, '/join/start', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_start' ) );
     register_rest_route( $ns, '/join/finish', $open + array( 'methods' => 'POST', 'callback' => 'arc_join_finish' ) );
 }
@@ -259,8 +288,22 @@ function arc_account_routes() {
 /* sign-up with a real-person check                                    */
 /* ------------------------------------------------------------------ */
 
+/** Step 0: 13 or older gets a pass for the next step (good for 30 minutes); under 13 gets none. Nothing is stored. */
+function arc_join_age( WP_REST_Request $r ) {
+    if ( arc_settings()['open'] !== '1' ) { return arc_err( 'arc_closed', 'Sign-ups are closed for now.', 403 ); }
+    $ok = arc_old_enough( $r->get_param( 'month' ), $r->get_param( 'year' ) );
+    if ( $ok === null ) { return arc_err( 'arc_age', 'Pick your birth month and year.', 400 ); }
+    if ( ! $ok ) { return array( 'kid' => true, 'kids' => arc_kids() ); }
+    $t = time();
+    return array( 'kid' => false, 'agePass' => $t . '.' . wp_hash( 'arc_age|' . $t ) );
+}
+function arc_age_pass_ok( $pass ) {
+    if ( ! is_string( $pass ) || ! preg_match( '/^(\d{9,11})\.([a-f0-9]{32,64})$/', $pass, $m ) ) { return false; }
+    return (int) $m[1] > time() - 30 * MINUTE_IN_SECONDS && hash_equals( wp_hash( 'arc_age|' . $m[1] ), $m[2] );
+}
 function arc_join_start( WP_REST_Request $r ) {
     if ( arc_settings()['open'] !== '1' ) { return arc_err( 'arc_closed', 'Sign-ups are closed for now.', 403 ); }
+    if ( ! arc_age_pass_ok( $r->get_param( 'agePass' ) ) ) { return arc_err( 'arc_age', 'Start again from the first step.', 400 ); }
     $ip = arc_ip();
     // a robot fills the hidden "website" box, or sends the form the moment it opens
     if ( (string) $r->get_param( 'website' ) !== '' || (int) $r->get_param( 'took' ) < 2500 ) { return arc_err( 'arc_bot', 'That didn\'t go through. Wait a moment and try again.', 400 ); }
@@ -301,6 +344,7 @@ function arc_join_finish( WP_REST_Request $r ) {
     if ( is_wp_error( $uid ) ) { return arc_err( 'arc_acct', $uid->get_error_message(), 400 ); }
     delete_transient( 'arc_join_' . $id );
     update_user_meta( $uid, 'arc_joined', time() );
+    update_user_meta( $uid, 'arc_13plus', 1 );   // they said they were 13 or older; their birth month and year aren't kept
     wp_set_current_user( $uid );
     wp_set_auth_cookie( $uid, true, is_ssl() );
     $next = (string) $r->get_param( 'next' );

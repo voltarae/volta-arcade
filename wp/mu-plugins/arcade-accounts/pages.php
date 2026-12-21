@@ -91,6 +91,10 @@ button:disabled{opacity:.6;cursor:wait}
 .msg.bad{background:var(--bad);color:#2a0000}.msg.good{background:var(--good);color:#002a12}
 .msg:empty{display:none}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;margin:.9rem 0 .3rem;padding:0}
+select{width:100%;font:inherit;padding:.65rem .75rem;border:3px solid #000;background:#fff;color:#111;border-radius:0}
+.row{display:grid;grid-template-columns:3fr 2fr;gap:.6rem}.row label{margin-top:0;font-weight:400}
+.kid{text-align:center}
 table{width:100%;border-collapse:collapse;margin:.5rem 0}th,td{text-align:left;padding:.45rem .5rem;border-bottom:2px solid var(--line)}td.n,th.n{text-align:right}
 .links{text-align:center;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 1rem 2rem}
@@ -170,11 +174,18 @@ function arc_page_join() {
     }
     $keys = arc_turnstile();
     $cfg = array( 'api' => arc_api_base(), 'next' => arc_next(), 'login' => arc_url( 'login', array( 'next' => arc_next() ) ) );
-    $body = '<div class="card"><h1>Make an arcade account</h1>'
+    $months = array( 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' );
+    $mo = '<option value="">Month</option>'; foreach ( $months as $i => $m ) { $mo .= '<option value="' . ( $i + 1 ) . '">' . $m . '</option>'; }
+    $yr = '<option value="">Year</option>'; for ( $y = (int) gmdate( 'Y' ); $y >= (int) gmdate( 'Y' ) - 100; $y-- ) { $yr .= '<option>' . $y . '</option>'; }
+    $body = '<div class="card" id="join"><h1>Make an arcade account</h1>'
         . '<p>It\'s free. Your scores save to your account, and your best ones can go on the arcade high-score boards.</p>'
-        . '<p class="hint">Accounts are for people 13 and older.</p>'
         . '<div class="msg" role="status" aria-live="polite" id="msg"></div>'
-        . '<form id="step1" novalidate>'
+        . '<form id="step0" novalidate><fieldset><legend>When were you born?</legend>'
+        . '<div class="row"><div><label for="bm">Month</label><select id="bm" required>' . $mo . '</select></div>'
+        . '<div><label for="by">Year</label><select id="by" required>' . $yr . '</select></div></div></fieldset>'
+        . '<p class="hint">We ask everyone. Your birth month and year aren\'t kept.</p>'
+        . '<button class="go" type="submit">Next</button></form>'
+        . '<form id="step1" hidden novalidate>'
         . '<label for="name">Player name</label><input type="text" id="name" maxlength="24" autocomplete="nickname" required aria-describedby="name-hint">'
         . '<p class="hint" id="name-hint">Shown on the high-score boards. A nickname is great.</p>'
         . '<label for="email">Email</label><input type="email" id="email" autocomplete="email" required aria-describedby="email-hint">'
@@ -188,16 +199,24 @@ function arc_page_join() {
         . '<label for="pass">Choose a password</label><input type="password" id="pass" autocomplete="new-password" minlength="8" required aria-describedby="pass-hint">'
         . '<p class="hint" id="pass-hint">At least 8 characters.</p>'
         . '<button class="go" type="submit">Make my account</button> <button type="button" id="again">Start over</button></form></div>'
-        . '<p class="links">Already have an account? <a href="' . esc_url( $cfg['login'] ) . '">Log in</a>.</p>'
+        . '<div class="card kid" id="kid" tabindex="-1" hidden><h1>Keep playing!</h1><p>Arcade accounts are for players 13 and older for now.</p>'
+        . '<p>You can still play every game. Your scores save on this device.</p><p><a class="btn go" href="' . esc_url( arc_home() ) . '">Back to the arcade</a></p></div>'
+        . '<p class="links" id="have">Already have an account? <a href="' . esc_url( $cfg['login'] ) . '">Log in</a>.</p>'
         . ( $keys ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : '' )
-        . '<script>(function(){var C=' . wp_json_encode( $cfg ) . ',t0=Date.now(),pending="",$=function(i){return document.getElementById(i)};'
+        . '<script>(function(){var C=' . wp_json_encode( $cfg ) . ',t0=Date.now(),pass="",pending="",KID="arcade-u13",$=function(i){return document.getElementById(i)};'
         . 'function say(m,k){var e=$("msg");e.className="msg "+(k||"");e.textContent=m;}'
         . 'function api(p,b){return fetch(C.api+p.replace(/^\//,""),{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j&&j.message||"Something went wrong. Try again.");return j;});});}'
         . 'function busy(f,on){Array.prototype.forEach.call(f.querySelectorAll("button"),function(b){b.disabled=on;});}'
+        . 'function kid(){$("join").hidden=true;$("have").hidden=true;$("kid").hidden=false;$("kid").focus();}'
+        . 'try{if(+localStorage.getItem(KID)>Date.now()-864e5)kid();}catch(_){}'
+        . '$("step0").addEventListener("submit",function(e){e.preventDefault();var f=e.target,m=$("bm").value,y=$("by").value;'
+        . 'if(!m){say("Pick your birth month.","bad");$("bm").focus();return;}if(!y){say("Pick your birth year.","bad");$("by").focus();return;}'
+        . 'busy(f,true);say("");api("join/age",{month:+m,year:+y}).then(function(j){if(j.kid){try{localStorage.setItem(KID,String(Date.now()));}catch(_){}kid();return;}'
+        . 'pass=j.agePass;f.hidden=true;$("step1").hidden=false;$("name").focus();}).catch(function(x){say(x.message,"bad");}).then(function(){busy(f,false);});});'
         . '$("step1").addEventListener("submit",function(e){e.preventDefault();var f=e.target,n=$("name").value.trim(),m=$("email").value.trim();'
         . 'if(!n){say("Add a player name.","bad");$("name").focus();return;}if(!/^\S+@\S+\.\S+$/.test(m)){say("Add your email address.","bad");$("email").focus();return;}'
         . 'var cap=(f.querySelector("[name=cf-turnstile-response]")||{}).value||"";busy(f,true);say("Sending your code…");'
-        . 'api("join/start",{name:n,email:m,website:$("website").value,took:Date.now()-t0,captcha:cap}).then(function(j){pending=j.pending;f.hidden=true;$("step2").hidden=false;say("");'
+        . 'api("join/start",{agePass:pass,name:n,email:m,website:$("website").value,took:Date.now()-t0,captcha:cap}).then(function(j){pending=j.pending;f.hidden=true;$("step2").hidden=false;say("");'
         . '$("sent").textContent="We sent a 6-digit code to "+j.email+". It can take a minute; check your spam folder too.";$("code").focus();})'
         . '.catch(function(x){say(x.message,"bad");if(window.turnstile)try{turnstile.reset();}catch(_){}}).then(function(){busy(f,false);});});'
         . '$("step2").addEventListener("submit",function(e){e.preventDefault();var f=e.target;if($("pass").value.length<8){say("Make your password at least 8 characters.","bad");$("pass").focus();return;}'
@@ -231,6 +250,7 @@ function arc_page_account() {
     $adminHid = get_user_meta( $u->ID, 'arc_hide', true ) === 'admin';
     $body = '<div class="card"><h1>Hi, ' . esc_html( $u->display_name ) . '!</h1>'
         . '<div class="msg" role="status" aria-live="polite" id="msg"></div>'
+        . arc_plan_html( $u->ID )
         . '<h2>Your scores</h2>' . $scoreHtml
         . '<h2>Player name</h2><form id="f-name"><label for="name">Shown on the high-score boards</label><input type="text" id="name" maxlength="24" value="' . esc_attr( $u->display_name ) . '">'
         . '<label class="check"><input type="checkbox" id="boards"' . checked( $onBoards, true, false ) . ( $adminHid ? ' disabled' : '' ) . '> Show my best scores on the arcade high-score boards</label>'
@@ -240,9 +260,9 @@ function arc_page_account() {
         . '<label for="newpass">New password</label><input type="password" id="newpass" autocomplete="new-password" minlength="8" aria-describedby="np-hint"><p class="hint" id="np-hint">Leave it empty to keep your password.</p>'
         . '<label for="cur">Current password</label><input type="password" id="cur" autocomplete="current-password" required aria-describedby="cur-hint"><p class="hint" id="cur-hint">Needed to change your email or password.</p>'
         . '<button class="go" type="submit">Save changes</button></form>'
-        . apply_filters( 'arc_account_sections', '', $u )   // starmatic.php adds the player's Starmatic skies and devices
+        . apply_filters( 'arc_account_sections', '', $u )   // starmatic.php adds the player's Raeomatic skies and devices
         . '<h2>Your data</h2><p><button type="button" id="export">Download my data</button></p>'
-        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account, all your scores and your Starmatic skies for good.' : 'Delete all your saved scores for good.' ) . '</p>'
+        . '<form id="f-del"><p>' . ( $cfg['playerOnly'] ? 'Delete your account, all your scores and your Raeomatic skies for good.' : 'Delete all your saved scores for good.' ) . '</p>'
         . '<label for="delpass">Your password</label><input type="password" id="delpass" autocomplete="current-password" required>'
         . '<button class="danger" type="submit">' . ( $cfg['playerOnly'] ? 'Delete my account' : 'Delete my scores' ) . '</button></form>'
         . '<p><a class="btn" href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ) ) ) ) . '">Log out</a> <a class="btn" href="' . esc_url( arc_home() ) . '">Back to the arcade</a></p></div>'
@@ -268,10 +288,12 @@ function arc_page_privacy() {
         . '<p>You can play every game in Volta\'s Arcade without an account. Without one, your scores stay in your own browser.</p>'
         . '<h2>With an arcade account</h2><ul>'
         . '<li>We keep your email, your player name, your password (scrambled, never readable) and your saved scores.</li>'
+        . '<li>If you connect Raeomatic, we keep your skies (your goal, galaxies, classes, study log, snacks, pictures you add and your star bot) and the last 15 versions of each, so you can open them on any device. Each device you connect gets its own pass. We keep only a scrambled copy of it, with the kind of device and when it was last used, and you can sign any device out from your account page.</li>'
+        . '<li>We note which plan your account is on. Every account is on the free plan for now.</li>'
         . '<li>Your player name and your best scores show on the arcade high-score boards, unless you turn that off on your account page.</li>'
         . '<li>Your email is only used to send you a sign-up code or a password reset. It\'s never shown or shared.</li>'
         . '<li>A log-in cookie keeps you logged in. The arcade has no ads and no trackers.</li>' . $ts
-        . '<li>Accounts are for people 13 and older.</li></ul>'
+        . '<li>Accounts are for people 13 and older. Sign-up asks for your birth month and year to check; they aren\'t kept. Players under 13 play without an account.</li></ul>'
         . '<h2>If you ask to add your rescue</h2><p>The <a href="' . esc_url( arr_url() ) . '">Add your rescue</a> page sends what you type to Volta: your rescue\'s details and the name and email of the person to write to. '
         . 'It\'s kept privately and only used to set your rescue up in the arcade and write to you about it. Ask Volta any time to delete it.</p>'
         . '<h2>Your choices</h2><p>On <a href="' . esc_url( arc_url( 'account' ) ) . '">your account page</a> you can change your name, take your scores off the boards, download everything we keep, or delete your account and scores for good.</p>'

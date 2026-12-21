@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Native Plant Arcade — Volta's Arcade</title>
-  <meta name="description" content="Eight free games for learning California native plants: flashcards, name quizzes, scientific-name matching, bloom order, pollinators and more. Load your own plant decks.">
+  <title>Volta's Gardens Native Plant Arcade · Volta's Arcade</title>
+  <meta name="description" content="Free games for learning California native plants: flash cards, name quizzes, science-name matching, bloom order, pollinators and more. Load your own plant decks.">
 
 <!-- ============================================================= -->
 <!--  Thank you for visiting! Please support me by sharing this    -->
@@ -14,21 +14,29 @@
 <!-- ============================================================= -->
 
 
-  <meta name="theme-color" content="#1e5260">
+  <meta name="theme-color" content="#2b707d">
 
-  <!-- Emoji favicon, no extra file needed -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8C%B8</text></svg>">
+  <!-- Sewn patch favicon, no extra file needed -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b707d'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23fbf6ec' stroke-width='3' stroke-dasharray='3 4'/%3E%3Cg fill='%23d99a8f'%3E%3Ccircle cx='32' cy='21' r='7'/%3E%3Ccircle cx='43' cy='29' r='7'/%3E%3Ccircle cx='39' cy='42' r='7'/%3E%3Ccircle cx='25' cy='42' r='7'/%3E%3Ccircle cx='21' cy='29' r='7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='6' fill='%23e0a32e'/%3E%3C/svg%3E">
 
   <!-- Link previews for the Share Arcade / Share Score buttons -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="FlannelBush Gardens">
-  <meta property="og:title" content="FlannelBush Native Plant Arcade">
-  <meta property="og:description" content="Eight free games for learning California native plants. Pick a game, load a plant deck, and go.">
+  <meta property="og:site_name" content="Volta's Gardens">
+  <meta property="og:title" content="Volta's Gardens Native Plant Arcade">
+  <meta property="og:description" content="Free games for learning California native plants. Pick a game, pick a deck, and play!">
   <meta property="og:url" content="https://arcade.voltarae.com/plants/">
   <meta property="og:image" content="https://arcade.flannelbushgardens.com/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Volta's Gardens Native Plant Arcade: learn California native plants">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://arcade.voltarae.com/plants/">
+
+  <!-- Volta's Gardens type: Baskervville (titles, science names) + Mulish (reading text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&family=Mulish:wght@400..900&display=swap">
 
   <style>
 
@@ -37,62 +45,111 @@
 
 
 <!-- ============================================================= -->
-<!--  FlannelBush Arcade — HEADER block   -->
+<!--  ICONS: one inline SVG sprite, used as <svg class="fbq-ic"><use href="#fbqi-NAME"/></svg>.
+      Line icons from Tabler Icons (MIT, tabler.io/icons) and Lucide (ISC, lucide.dev),
+      plus a hand-drawn bee in the same style. In scripts, fbqIc('NAME') writes one.
+      Keep this block when pasting the arcade into another page.          -->
+<!-- ============================================================= -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><symbol id="fbqi-bat" viewBox="0 0 24 24"><path d="M17 16c.74 -2.286 2.778 -3.762 5 -3c-.173 -2.595 .13 -5.314 -2 -7.5c-1.708 2.648 -3.358 2.557 -5 2.5v-4l-3 2l-3 -2v4c-1.642 .057 -3.292 .148 -5 -2.5c-2.13 2.186 -1.827 4.905 -2 7.5c2.222 -.762 4.26 .714 5 3c2.593 0 3.889 .952 5 4c1.111 -3.048 2.407 -4 5 -4" /> <path d="M9 8a3 3 0 0 0 6 0" /></symbol><symbol id="fbqi-bird" viewBox="0 0 24 24"><path d="M16 7h.01" /> <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20" /> <path d="m20 7 2 .5-2 .5" /> <path d="M10 18v3" /> <path d="M14 17.75V21" /> <path d="M7 18a6 6 0 0 0 3.84-10.61" /></symbol><symbol id="fbqi-book" viewBox="0 0 24 24"><path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12" /> <path d="M19 16h-12a2 2 0 0 0 -2 2" /> <path d="M9 8h6" /></symbol><symbol id="fbqi-bug" viewBox="0 0 24 24"><path d="M9 9v-1a3 3 0 0 1 6 0v1" /> <path d="M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3" /> <path d="M3 13l4 0" /> <path d="M17 13l4 0" /> <path d="M12 20l0 -6" /> <path d="M4 19l3.35 -2" /> <path d="M20 19l-3.35 -2" /> <path d="M4 7l3.75 2.4" /> <path d="M20 7l-3.75 2.4" /></symbol><symbol id="fbqi-butterfly" viewBox="0 0 24 24"><path d="M12 18.176a3 3 0 1 1 -4.953 -2.449l-.025 .023a4.502 4.502 0 0 1 1.483 -8.75c1.414 0 2.675 .652 3.5 1.671a4.5 4.5 0 1 1 4.983 7.079a3 3 0 1 1 -4.983 2.25l-.005 .176" /> <path d="M12 19v-10" /> <path d="M9 3l3 2l3 -2" /></symbol><symbol id="fbqi-cactus" viewBox="0 0 24 24"><path d="M6 9v1a3 3 0 0 0 3 3h1" /> <path d="M18 8v5a3 3 0 0 1 -3 3h-1" /> <path d="M10 21v-16a2 2 0 1 1 4 0v16" /> <path d="M7 21h10" /></symbol><symbol id="fbqi-calendar" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12" /> <path d="M16 3v4" /> <path d="M8 3v4" /> <path d="M4 11h16" /></symbol><symbol id="fbqi-cards" viewBox="0 0 24 24"><path d="M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304l0 .001" /> <path d="M15 4h1a1 1 0 0 1 1 1v3.5" /> <path d="M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374" /></symbol><symbol id="fbqi-cart" viewBox="0 0 24 24"><path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M17 17h-11v-14h-2" /> <path d="M6 5l14 1l-1 7h-13" /></symbol><symbol id="fbqi-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol><symbol id="fbqi-chev" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol><symbol id="fbqi-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="fbqi-deer" viewBox="0 0 24 24"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3" /> <path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3" /> <path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6" /> <path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0" /> <path d="M17 3c0 1.333 -.333 2.333 -1 3" /> <path d="M7 3c0 1.333 .333 2.333 1 3" /> <path d="M7 6c-2.667 .667 -4.333 1.667 -5 3" /> <path d="M17 6c2.667 .667 4.333 1.667 5 3" /> <path d="M8.5 10l-1.5 -1" /> <path d="M15.5 10l1.5 -1" /> <path d="M12 15h.01" /></symbol><symbol id="fbqi-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol><symbol id="fbqi-drop" viewBox="0 0 24 24"><path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" /></symbol><symbol id="fbqi-drophalf" viewBox="0 0 24 24"><path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546" /> <path d="M5 14h14" /></symbol><symbol id="fbqi-drops" viewBox="0 0 24 24"><path d="M4.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798" /> <path d="M16.072 20.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798" /> <path d="M10.072 10.3a2.999 2.999 0 0 0 3.856 0a3.002 3.002 0 0 0 .67 -3.798l-2.095 -3.227a.6 .6 0 0 0 -1.005 0l-2.098 3.227a3.003 3.003 0 0 0 .671 3.798l.001 0" /></symbol><symbol id="fbqi-dry" viewBox="0 0 24 24"><path d="M18.963 14.938a6.54 6.54 0 0 0 -.899 -4.06l-4.89 -7.26c-.42 -.626 -1.287 -.804 -1.936 -.398a1.376 1.376 0 0 0 -.41 .397l-1.282 1.9m-1.625 2.415l-1.986 2.946c-1.695 2.837 -1.035 6.44 1.567 8.545c2.602 2.105 6.395 2.105 8.996 0a6.83 6.83 0 0 0 1.376 -1.499" /> <path d="M3 3l18 18" /></symbol><symbol id="fbqi-eject" viewBox="0 0 24 24"><path d="M5 12h14l-7 -8l-7 8" /> <path d="M5 17a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -2" /></symbol><symbol id="fbqi-external" viewBox="0 0 24 24"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /> <path d="M11 13l9 -9" /> <path d="M15 4h5v5" /></symbol><symbol id="fbqi-fence" viewBox="0 0 24 24"><path d="M4 12v4h16v-4l-16 0" /> <path d="M6 16v4h4v-4m0 -4v-6l-2 -2l-2 2v6" /> <path d="M14 16v4h4v-4m0 -4v-6l-2 -2l-2 2v6" /></symbol><symbol id="fbqi-flame" viewBox="0 0 24 24"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" /></symbol><symbol id="fbqi-flip" viewBox="0 0 24 24"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></symbol><symbol id="fbqi-flower" viewBox="0 0 24 24"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M12 2a3 3 0 0 1 3 3c0 .562 -.259 1.442 -.776 2.64l-.724 1.36l1.76 -1.893c.499 -.6 .922 -1 1.27 -1.205a2.968 2.968 0 0 1 4.07 1.099a3.011 3.011 0 0 1 -1.09 4.098c-.374 .217 -.99 .396 -1.846 .535l-2.664 .366l2.4 .326c1 .145 1.698 .337 2.11 .576a3.011 3.011 0 0 1 1.09 4.098a2.968 2.968 0 0 1 -4.07 1.098c-.348 -.202 -.771 -.604 -1.27 -1.205l-1.76 -1.893l.724 1.36c.516 1.199 .776 2.079 .776 2.64a3 3 0 0 1 -6 0c0 -.562 .259 -1.442 .776 -2.64l.724 -1.36l-1.76 1.893c-.499 .601 -.922 1 -1.27 1.205a2.968 2.968 0 0 1 -4.07 -1.098a3.011 3.011 0 0 1 1.09 -4.098c.374 -.218 .99 -.396 1.846 -.536l2.664 -.366l-2.4 -.325c-1 -.145 -1.698 -.337 -2.11 -.576a3.011 3.011 0 0 1 -1.09 -4.099a2.968 2.968 0 0 1 4.07 -1.099c.348 .203 .771 .604 1.27 1.205l1.76 1.894c-1 -2.292 -1.5 -3.625 -1.5 -4a3 3 0 0 1 3 -3" /></symbol><symbol id="fbqi-folder" viewBox="0 0 24 24"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></symbol><symbol id="fbqi-height" viewBox="0 0 24 24"><path d="M8 7l4 -4l4 4" /> <path d="M8 17l4 4l4 -4" /> <path d="M12 3l0 18" /></symbol><symbol id="fbqi-home" viewBox="0 0 24 24"><path d="M5 12l-2 0l9 -9l9 9l-2 0" /> <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /> <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></symbol><symbol id="fbqi-import" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3" /></symbol><symbol id="fbqi-info" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol><symbol id="fbqi-keyboard" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2l0 -8" /> <path d="M6 10l0 .01" /> <path d="M10 10l0 .01" /> <path d="M14 10l0 .01" /> <path d="M18 10l0 .01" /> <path d="M6 14l0 .01" /> <path d="M18 14l0 .01" /> <path d="M10 14l4 .01" /></symbol><symbol id="fbqi-leaf" viewBox="0 0 24 24"><path d="M5 21c.5 -4.5 2.5 -8 7 -10" /> <path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0" /></symbol><symbol id="fbqi-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol><symbol id="fbqi-list" viewBox="0 0 24 24"><path d="M13 5h8" /> <path d="M13 9h5" /> <path d="M13 15h8" /> <path d="M13 19h5" /> <path d="M3 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /> <path d="M3 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></symbol><symbol id="fbqi-mail" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /> <path d="M3 7l9 6l9 -6" /></symbol><symbol id="fbqi-medal" viewBox="0 0 24 24"><path d="M12 4v3m-4 -3v6m8 -6v6" /> <path d="M12 18.5l-3 1.5l.5 -3.5l-2 -2l3 -.5l1.5 -3l1.5 3l3 .5l-2 2l.5 3.5l-3 -1.5" /></symbol><symbol id="fbqi-microscope" viewBox="0 0 24 24"><path d="M5 21h14" /> <path d="M6 18h2" /> <path d="M7 18v3" /> <path d="M9 11l3 3l6 -6l-3 -3l-6 6" /> <path d="M10.5 12.5l-1.5 1.5" /> <path d="M17 3l3 3" /> <path d="M12 21a6 6 0 0 0 3.715 -10.712" /></symbol><symbol id="fbqi-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" /></symbol><symbol id="fbqi-palette" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /> <path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol><symbol id="fbqi-partsun" viewBox="0 0 24 24"><path d="M12 2v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="M20 12h2" /> <path d="m19.07 4.93-1.41 1.41" /> <path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /> <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6" /></symbol><symbol id="fbqi-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></symbol><symbol id="fbqi-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" /></symbol><symbol id="fbqi-photo" viewBox="0 0 24 24"><path d="M15 8h.01" /> <path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12" /> <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /> <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" /></symbol><symbol id="fbqi-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" /></symbol><symbol id="fbqi-plant" viewBox="0 0 24 24"><path d="M2 9a10 10 0 1 0 20 0" /> <path d="M12 19a10 10 0 0 1 10 -10" /> <path d="M2 9a10 10 0 0 1 10 10" /> <path d="M12 4a9.7 9.7 0 0 1 2.99 7.5" /> <path d="M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5" /></symbol><symbol id="fbqi-question" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /> <path d="M10 13l0 .01" /> <path d="M10 10a1.5 1.5 0 1 0 -1.14 -2.474" /></symbol><symbol id="fbqi-reset" viewBox="0 0 24 24"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5" /></symbol><symbol id="fbqi-save" viewBox="0 0 24 24"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /> <path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M14 4l0 4l-6 0l0 -4" /></symbol><symbol id="fbqi-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></symbol><symbol id="fbqi-seedling" viewBox="0 0 24 24"><path d="M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3" /> <path d="M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3" /> <path d="M12 20l0 -10" /></symbol><symbol id="fbqi-settings" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 6l8 0" /> <path d="M16 6l4 0" /> <path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 12l2 0" /> <path d="M10 12l10 0" /> <path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M4 18l11 0" /> <path d="M19 18l1 0" /></symbol><symbol id="fbqi-shade" viewBox="0 0 24 24"><path d="M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878" /></symbol><symbol id="fbqi-share" viewBox="0 0 24 24"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M8.7 10.7l6.6 -3.4" /> <path d="M8.7 13.3l6.6 3.4" /></symbol><symbol id="fbqi-snow" viewBox="0 0 24 24"><path d="M10 4l2 1l2 -1" /> <path d="M12 2v6.5l3 1.72" /> <path d="M17.928 6.268l.134 2.232l1.866 1.232" /> <path d="M20.66 7l-5.629 3.25l.01 3.458" /> <path d="M19.928 14.268l-1.866 1.232l-.134 2.232" /> <path d="M20.66 17l-5.629 -3.25l-2.99 1.738" /> <path d="M14 20l-2 -1l-2 1" /> <path d="M12 22v-6.5l-3 -1.72" /> <path d="M6.072 17.732l-.134 -2.232l-1.866 -1.232" /> <path d="M3.34 17l5.629 -3.25l-.01 -3.458" /> <path d="M4.072 9.732l1.866 -1.232l.134 -2.232" /> <path d="M3.34 7l5.629 3.25l2.99 -1.738" /></symbol><symbol id="fbqi-spread" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4" /> <path d="M17 8l4 4l-4 4" /> <path d="M3 12l18 0" /></symbol><symbol id="fbqi-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245" /></symbol><symbol id="fbqi-stone" viewBox="0 0 24 24"><path d="M11.264 2.205A4 4 0 0 0 6.42 4.211l-4 8a4 4 0 0 0 1.359 5.117l6 4a4 4 0 0 0 4.438 0l6-4a4 4 0 0 0 1.576-4.592l-2-6a4 4 0 0 0-2.53-2.53z" /> <path d="M11.99 22 14 12l7.822 3.184" /> <path d="M14 12 8.47 2.302" /></symbol><symbol id="fbqi-sun" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol><symbol id="fbqi-sunset" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /> <path d="M3 21l18 0" /> <path d="M12 3v6l3 -3m-6 0l3 3" /></symbol><symbol id="fbqi-tag" viewBox="0 0 24 24"><path d="M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3" /></symbol><symbol id="fbqi-trees" viewBox="0 0 24 24"><path d="M16 5l3 3l-2 1l4 4l-3 1l4 4h-9" /> <path d="M15 21l0 -3" /> <path d="M8 13l-2 -2" /> <path d="M8 12l2 -2" /> <path d="M8 21v-13" /> <path d="M5.824 16a3 3 0 0 1 -2.743 -3.69a3 3 0 0 1 .304 -4.833a3 3 0 0 1 4.615 -3.707a3 3 0 0 1 4.614 3.707a3 3 0 0 1 .305 4.833a3 3 0 0 1 -2.919 3.695h-4l-.176 -.005" /></symbol><symbol id="fbqi-trophy" viewBox="0 0 24 24"><path d="M8 21l8 0" /> <path d="M12 17l0 4" /> <path d="M7 4l10 0" /> <path d="M17 4v8a5 5 0 0 1 -10 0v-8" /> <path d="M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></symbol><symbol id="fbqi-up" viewBox="0 0 24 24"><path d="M6 15l6 -6l6 6" /></symbol><symbol id="fbqi-worm" viewBox="0 0 24 24"><path d="m19 12-1.5 3" /> <path d="M19.63 18.81 22 20" /> <path d="M6.47 8.23a1.68 1.68 0 0 1 2.44 1.93l-.64 2.08a6.76 6.76 0 0 0 10.16 7.67l.42-.27a1 1 0 1 0-2.73-4.21l-.42.27a1.76 1.76 0 0 1-2.63-1.99l.64-2.08A6.66 6.66 0 0 0 3.94 3.9l-.7.4a1 1 0 1 0 2.55 4.34z" /></symbol><symbol id="fbqi-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></symbol><symbol id="fbqi-bee" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M7.5 12h9M7.2 15.5h9.6M9 19h6"/><path d="M12 8c-1.5-2.5-4.5-4-6.5-3S4 8.5 7.5 10"/><path d="M12 8c1.5-2.5 4.5-4 6.5-3s1.5 3.5-2 5"/><path d="M10.5 5.5 9.5 3.5M13.5 5.5l1-2"/></symbol></svg>
+
+<!-- ============================================================= -->
+<!--  Volta's Gardens Arcade — HEADER block   -->
 <!-- ============================================================= -->
 <div class="fbg-siteheader">
   <style>
   .fbg-siteheader,.fbg-siteheader *{box-sizing:border-box}
-  .fbg-siteheader{
-    background:linear-gradient(180deg,#e7eddc 0%,#d6e0c6 100%);
-    border-bottom:3px solid #c9962e;
-    padding:16px 20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
-  .fbg-hdr-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between}
-  .fbg-brand{display:flex;align-items:center;gap:14px;min-width:0}
-  .fbg-logolink{flex:none;display:block;line-height:0}
-  .fbg-logo{height:66px;width:auto;display:block}
-  .fbg-brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
-  .fbg-name{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;font-weight:bold;color:#1e5260;text-decoration:none}
-  .fbg-name:hover{text-decoration:underline}
-  .fbg-tag{font-size:.8rem;color:#5c6b50;margin-top:1px}
-  .fbg-contact{font-size:.82rem;margin-top:4px;color:#5c6b50}
-  .fbg-contact a{color:#2b707d;text-decoration:none;font-weight:600}
-  .fbg-contact a:hover{text-decoration:underline}
-  .fbg-contact .fbg-dot{margin:0 7px;color:#9aab90}
+  .fbg-siteheader{position:relative;padding:22px 20px 34px;font-family:var(--fb-font-body);color:var(--fb-ink);
+    background-color:var(--vg-teal);background-image:var(--vg-fl-heritage)}
+  .fbg-siteheader::after{content:"";position:absolute;left:0;right:0;bottom:11px;border-top:2px dashed var(--vg-cream);opacity:.85;pointer-events:none}
+  .fbg-hdr-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;justify-content:space-between}
+  .fbg-mark{position:relative;display:inline-flex;flex-direction:column;gap:2px;padding:13px 22px 14px;background:var(--vg-label);color:var(--fb-ink);
+    border-radius:16px;box-shadow:var(--vg-shadow);text-decoration:none}
+  .fbg-mark::after,.fbg-nav::after{content:"";position:absolute;inset:6px;border:2px dashed var(--fb-muted);border-radius:10px;opacity:.6;pointer-events:none}
+  .fbg-mark b{font:600 clamp(1.6rem,5vw,2rem)/1.05 var(--fb-font-head)}
+  .fbg-mark span{font-size:.95rem;color:var(--fb-muted)}
   .fbg-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  /* buttons styled like the arcade's "Share Arcade" button */
-  .fbg-btn{
-    display:inline-flex;align-items:center;gap:7px;
-    background:#fff;border:1.5px solid #fff;color:#1e5260;
-    font-size:.92rem;font-weight:bold;padding:.6rem 1.2rem;border-radius:8px;
-    box-shadow:0 1px 4px rgba(0,0,0,.18);text-decoration:none;cursor:pointer;
-    transition:background .15s,border-color .15s,transform .1s;white-space:nowrap;
+  .fbg-nav{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;background:var(--vg-label);color:var(--fb-ink);
+    border-radius:10px;box-shadow:var(--vg-shadow);font:800 .98rem/1.2 var(--fb-font-body);text-decoration:none;white-space:nowrap}
+  .fbg-nav::after{inset:4px;border-radius:6px}
+  .fbg-nav:hover::after,.fbg-mark:hover::after{opacity:1}
+  .fbg-mark:focus-visible,.fbg-nav:focus-visible{outline:3px solid var(--vg-cream);outline-offset:3px}
+  .fbg-nav .fbq-ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .fbg-hdr-in{flex-wrap:nowrap;justify-content:flex-start}
+  .fbg-title{flex:0 1 auto;position:relative;margin:0;padding:10px 20px 11px;color:var(--vg-cream);background:var(--vg-wool);border-radius:12px;box-shadow:var(--vg-shadow);
+    font:600 clamp(1.25rem,3.6vw,2rem)/1.15 var(--fb-font-head)}
+  .fbg-title::after{content:"";position:absolute;inset:5px;border:2px dashed var(--vg-cream);border-radius:8px;opacity:.55;pointer-events:none}
+  .fbg-tools{position:relative;display:flex;gap:10px;align-items:center;margin-left:auto}
+  .fbg-menu-btn,.fbg-quit{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;border:0;border-radius:10px;box-shadow:var(--vg-shadow);
+    font:800 .98rem/1.2 var(--fb-font-body);white-space:nowrap;cursor:pointer;background:var(--vg-label);color:var(--fb-ink)}
+  .fbg-quit{background:var(--vg-gold)}
+  .fbg-quit[hidden]{display:none}
+  .fbg-menu-btn::after,.fbg-quit::after{content:"";position:absolute;inset:4px;border:2px dashed var(--fb-muted);border-radius:6px;opacity:.6;pointer-events:none}
+  .fbg-quit::after{border-color:var(--fb-ink);opacity:.55}
+  .fbg-menu-btn[aria-expanded="true"]::after,.fbg-menu-btn:hover::after,.fbg-quit:hover::after{opacity:1}
+  .fbg-menu-btn:focus-visible,.fbg-quit:focus-visible{outline:3px solid var(--vg-cream);outline-offset:3px}
+  .fbg-tools .fbq-ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .fbg-menu{position:absolute;right:0;top:calc(100% + 12px);z-index:30;width:min(290px,88vw);padding:12px;background:var(--vg-label);color:var(--fb-ink);
+    border-radius:14px;box-shadow:var(--vg-shadow),0 14px 30px -12px rgba(42,34,28,.5)}
+  .fbg-menu::after{content:"";position:absolute;inset:6px;border:2px dashed var(--fb-muted);border-radius:9px;opacity:.45;pointer-events:none}
+  .fbg-menu[hidden]{display:none}
+  .fbg-menu nav,.fbg-account,.fbg-account .ap-mini{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px}
+  .fbg-account{margin-top:8px;padding-top:10px;border-top:2px dashed var(--fb-hair)}
+  .fbg-mi,.fbg-account .ap-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--fb-ink);
+    font:700 1rem/1.2 var(--fb-font-body);text-align:left;text-decoration:none;cursor:pointer}
+  .fbg-mi:hover,.fbg-account .ap-btn:hover{background:var(--vg-muslin)}
+  .fbg-mi:focus-visible,.fbg-account .ap-btn:focus-visible{outline:3px solid var(--vg-teal);outline-offset:1px}
+  .fbg-mi.fbg-signin,.fbg-account .ap-btn{background:var(--vg-gold);font-weight:800;justify-content:center}
+  .fbg-account .ap-mini{gap:8px}
+  .fbg-account .ap-who{padding:4px 12px;font-weight:700}
+  .fbg-account .ap-pop{padding:10px 12px;font-size:.92rem;line-height:1.45}
+  .fbg-account .ap-pop[hidden]{display:none}
+  .fbg-account .ap-pop p{margin:0 0 .5rem}.fbg-account .ap-pop p:last-child{margin:0}
+  .fbg-account .ap-pop a{color:var(--vg-teal-text);font-weight:800}
+  @media(max-width:560px){
+    .fbg-siteheader{padding:14px 12px 28px}
+    .fbg-hdr-in{gap:10px}
+    .fbg-mark{padding:9px 13px 10px;border-radius:12px}
+    .fbg-mark b{font-size:1.15rem}
+    .fbg-mark span{display:none}
+    .fbg-mark::after{inset:4px;border-radius:8px}
+    .fbg-hdr-in{flex-wrap:wrap}
+    .fbg-title{order:3;flex:1 1 100%;text-align:center;font-size:1.25rem;padding:8px 14px 9px}
+    .fbg-menu-btn,.fbg-quit{padding:10px 13px}
   }
-  .fbg-btn:hover{background:#e0f0f3;border-color:#e0f0f3}
-  .fbg-btn:active{transform:translateY(1px)}
+  .fbg-hdr-in .fbq-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   @media(max-width:560px){
     .fbg-hdr-in{justify-content:center;text-align:center}
-    .fbg-brand{flex-direction:column;text-align:center}
+    .fbg-mark{align-items:center}
     .fbg-actions{justify-content:center}
   }
   </style>
   <div class="fbg-hdr-in">
-    <div class="fbg-brand">
-      <a class="fbg-logolink" href="https://flannelbushgardens.com/"><img class="fbg-logo" src="flannelbush-gardens-70ssign-500.png" alt="FlannelBush Gardens logo"></a>
-      <span class="fbg-brand-txt">
-        <a class="fbg-name" href="https://flannelbushgardens.com/">FlannelBush Gardens</a>
-        <span class="fbg-tag">California Native Plant Nursery &middot; Wrightwood, CA</span>
-        <span class="fbg-contact">
-          <a href="mailto:info@flannelbushgardens.com">info@flannelbushgardens.com</a>
-          <span class="fbg-dot">&middot;</span>
-          <a href="tel:+16572172109">657-217-2109</a>
-        </span>
-      </span>
+    <a class="fbg-mark" href="https://flannelbushgardens.com/"><b>Volta&rsquo;s Gardens</b><span>grow with what lives here</span></a>
+    <h1 class="fbg-title">Native Plant Arcade</h1>
+    <div class="fbg-tools">
+      <button type="button" class="fbg-quit" id="fbq-quit" onclick="fbqHome()" hidden><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-x"/></svg> Quit<span class="fbq-sr"> this game</span></button>
+      <button type="button" class="fbg-menu-btn" id="fbg-menu-btn" aria-expanded="false" aria-controls="fbg-menu"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-list"/></svg> Menu</button>
+      <div class="fbg-menu" id="fbg-menu" hidden>
+        <nav aria-label="Arcade menu">
+          <a class="fbg-mi" href="../"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-home"/></svg> Arcade home</a>
+          <a class="fbg-mi" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cart"/></svg> Buy plants<span class="fbq-sr"> (opens in a new tab)</span></a>
+          <a class="fbg-mi" href="https://flannelbushgardens.com/shop/" target="_blank" rel="noopener"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cards"/></svg> Buy decks<span class="fbq-sr"> (opens in a new tab)</span></a>
+          <button type="button" class="fbg-mi" onclick="fbqShareArcade()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-share"/></svg> Share arcade</button>
+          <button type="button" class="fbg-mi" onclick="fbqShareScore()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-trophy"/></svg> Share score</button>
+        </nav>
+        <div class="fbg-account" data-arcade-player="compact"><a class="fbg-mi fbg-signin" href="../index.php?arcade=login"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-star"/></svg> Sign in or sign up</a></div>
+      </div>
     </div>
-    <nav class="fbg-actions" aria-label="FlannelBush Gardens links">
-      <a class="fbg-btn" href="https://flannelbushgardens.com/shop" target="_blank">🛒 Shop Plants</a>
-      <a class="fbg-btn" href="https://arcade.flannelbushgardens.com/FlannelBush-Plant-Label-Maker-v25b.html" target="_blank">🏷️ Plant Card Generator</a>
-    </nav>
+  <script>
+  (function(){
+    var b=document.getElementById('fbg-menu-btn'), m=document.getElementById('fbg-menu');
+    function open(on){m.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');}
+    b.addEventListener('click',function(){open(m.hidden);});
+    document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))open(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){e.stopPropagation();open(false);b.focus();}},true);
+    m.addEventListener('click',function(e){var t=e.target.closest('button.fbg-mi');if(t)open(false);});
+  })();
+  </script>
   </div>
 </div>
 <!-- END HEADER -->
@@ -101,69 +158,68 @@
 
 <div id="fbq-app">
   <div class="fbq-sr" id="fbq-live" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div class="fbq-hdr">
-    <div class="fbq-brand">
-      <h2>🌸 FlannelBush Native Plant Arcade</h2>
-      <p>Choose a Game. Load a Plant Deck. Learn your California natives.</p>
-    </div>
-    <div class="fbq-hdr-acts">
-      <button class="fbq-btn fbq-btn-share" onclick="fbqShareArcade()" title="Copy or share a link to the arcade">📤 Share Arcade</button>
-      <button class="fbq-btn fbq-btn-share" onclick="fbqShareScore()" title="Share your latest game score">🏆 Share Score</button>
-      <button class="fbq-btn fbq-btn-outline" id="fbq-quit" onclick="fbqHome()" hidden>✕ Quit</button>
-    </div>
-  </div>
-
   <!-- HOME -->
   <div id="fbq-home">
     <div class="fbq-wrap">
       <div class="fbq-modes">
-        <a class="fbq-mode fbq-mode-wide" href="pollinator-maze/" data-scorekey="pollinator-maze">
-          <div class="fbq-feat-chip fbq-feat-chip-new">★ Featured</div>
-          <div class="fbq-mode-head"><img class="fbq-mi fbq-mi-img" src="hummingbird.png" alt="Pixel-art hummingbird icon"><h3>Pollinator Maze</h3></div>
-          <p>Guide a pollinator through a randomized hedge maze, pollinating every wildflower you can find while dodging The Fogger. An interactive arcade game — no deck needed, just pick a pollinator and go!</p>
+        <a class="fbq-mode fbq-mode-wide vg-b-night" href="pollinator-maze/" data-scorekey="pollinator-maze">
+          <div class="fbq-feat-chip fbq-feat-chip-new"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-star"/></svg> Featured</div>
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/pollinator-maze.svg" alt="" width="64" height="64"><h3>Pollinator Maze</h3></div>
+          <p>Pick a pollinator, zip through a hedge maze, visit every wildflower and dodge The Fogger. No deck needed!</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </a>
-        <button class="fbq-mode" data-scorekey="quiz-site" onclick="fbqStartQuiz('site')">
-          <div class="fbq-mode-head"><div class="fbq-mi">🏡</div><h3>Right Plant, Right Place</h3></div>
-          <p>Read a spot's sun, water, and soil, then pick the native that will thrive there — the secret to a low-care garden.</p>
+        <button class="fbq-mode vg-b-heritage" data-scorekey="quiz-site" onclick="fbqStartQuiz('site')">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/right-plant.svg" alt="" width="64" height="64"><h3>Right Plant, Right Place</h3></div>
+          <p>Read the sun, water and soil, then pick the plant that will thrive there.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="quiz-poll" onclick="fbqStartQuiz('poll')">
-          <div class="fbq-feat-chip fbq-feat-chip-new">🐝 Buzzworthy game</div>
-          <div class="fbq-mode-head"><div class="fbq-mi">🐞</div><h3>Guess the guests!</h3></div>
-          <p>See a native plant and choose the pollinator or wildlife it supports — bees, hummingbirds, butterflies, moths, birds and more.</p>
+        <button class="fbq-mode vg-b-rose" data-scorekey="quiz-poll" onclick="fbqStartQuiz('poll')">
+          <div class="fbq-feat-chip fbq-feat-chip-new"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-bee"/></svg> Buzzworthy</div>
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/guess-the-guests.svg" alt="" width="64" height="64"><h3>Guess the Guests!</h3></div>
+          <p>Who visits this plant? Pick the bee, bird, butterfly or moth.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="study" onclick="fbqStartStudy()">
-          <div class="fbq-mode-head"><div class="fbq-mi">🃏</div><h3>Study Flip</h3></div>
-          <p>Flip each card to study a plant's photo and details, then sort it into “Know it” or “Still learning.” Missed cards return until you've learned them.</p>
+        <button class="fbq-mode vg-b-campfire" data-scorekey="study" onclick="fbqStartStudy()">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/study-flip.svg" alt="" width="64" height="64"><h3>Study Flip</h3></div>
+          <p>Flip a card, learn a plant, then sort it: know it or still learning.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="quiz-name" onclick="fbqStartQuiz('name')">
-          <div class="fbq-mode-head"><div class="fbq-mi">🔍</div><h3>Name That Plant</h3></div>
-          <p>See a plant's photo and choose its name from four options.</p>
+        <button class="fbq-mode vg-b-heritage" data-scorekey="quiz-name" onclick="fbqStartQuiz('name')">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/name-that-plant.svg" alt="" width="64" height="64"><h3>Name That Plant</h3></div>
+          <p>See the photo, pick the name.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="match" onclick="fbqStartMatch()">
-          <div class="fbq-mode-head"><div class="fbq-mi">🔗</div><h3>Sci-Name Match</h3></div>
-          <p>Match each common name to its scientific name, six pairs at a time.</p>
+        <button class="fbq-mode vg-b-campfire" data-scorekey="match" onclick="fbqStartMatch()">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/sci-name-match.svg" alt="" width="64" height="64"><h3>Sci-Name Match</h3></div>
+          <p>Match common names to science names, six pairs at a time.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="quiz-feat" onclick="fbqStartQuiz('feat')">
-          <div class="fbq-mode-head"><div class="fbq-mi">🧠</div><h3>Feature Quiz</h3></div>
-          <p>Answer questions about each plant's sun, water, bloom, soil, and habitat.</p>
+        <button class="fbq-mode vg-b-heritage" data-scorekey="quiz-feat" onclick="fbqStartQuiz('feat')">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/feature-quiz.svg" alt="" width="64" height="64"><h3>Feature Quiz</h3></div>
+          <p>Sun, water, bloom, soil: what does each plant like?</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="bloom" onclick="fbqStartBloom()">
-          <div class="fbq-mode-head"><div class="fbq-mi">🌸</div><h3>What Blooms Next?</h3></div>
-          <p>Put plants in bloom order, earliest to latest — a quick way to plan year-round color.</p>
+        <button class="fbq-mode vg-b-rose" data-scorekey="bloom" onclick="fbqStartBloom()">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/bloom-time.svg" alt="" width="64" height="64"><h3>What Blooms Next?</h3></div>
+          <p>Put plants in bloom order, earliest to latest.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode" data-scorekey="quiz-odd" onclick="fbqStartQuiz('odd')">
-          <div class="fbq-mode-head"><div class="fbq-mi">🕵️</div><h3>Odd One Out</h3></div>
-          <p>Three plants share a trait and one doesn't. Spot the odd plant out.</p>
+        <button class="fbq-mode vg-b-campfire" data-scorekey="quiz-odd" onclick="fbqStartQuiz('odd')">
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/odd-one-out.svg" alt="" width="64" height="64"><h3>Odd One Out</h3></div>
+          <p>Three plants match and one doesn’t. Spot it!</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode fbq-mode-pollinator" data-scorekey="pollinator-study" onclick="fbqStartStudy('pollinator')">
-          <div class="fbq-feat-chip fbq-feat-chip-pollinator">🐝 Pollinator Deck Games</div>
-          <div class="fbq-mode-head"><div class="fbq-mi">🐛</div><h3>Pollinator Flash Cards</h3></div>
-          <p>Flip-card flashcards for Wrightwood's pollinators — bees, butterflies, moths, hover flies and more.</p>
+        <button class="fbq-mode fbq-mode-pollinator vg-b-rose" data-scorekey="pollinator-study" onclick="fbqStartStudy('pollinator')">
+          <div class="fbq-feat-chip fbq-feat-chip-pollinator"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-bee"/></svg> Pollinator games</div>
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/pollinator-flash-cards.svg" alt="" width="64" height="64"><h3>Pollinator Flash Cards</h3></div>
+          <p>Flip cards to meet the bees, butterflies, moths and flies.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
-        <button class="fbq-mode fbq-mode-pollinator" data-scorekey="pollinator-name" onclick="fbqStartQuiz('name','pollinator')">
-          <div class="fbq-feat-chip fbq-feat-chip-pollinator">🐝 Pollinator Deck Games</div>
-          <div class="fbq-mode-head"><div class="fbq-mi">🦋</div><h3>Name that Pollinator!</h3></div>
-          <p>See a native pollinator and pick its name — like Name That Plant, for the garden's guests.</p>
+        <button class="fbq-mode fbq-mode-pollinator vg-b-night" data-scorekey="pollinator-name" onclick="fbqStartQuiz('name','pollinator')">
+          <div class="fbq-feat-chip fbq-feat-chip-pollinator"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-bee"/></svg> Pollinator games</div>
+          <div class="fbq-mode-head"><img class="fbq-mi vg-patch" src="icons/name-that-pollinator.svg" alt="" width="64" height="64"><h3>Name That Pollinator!</h3></div>
+          <p>See the garden guest, pick its name.</p>
+          <span class="vg-play" aria-hidden="true">Play</span>
         </button>
       </div>
       <div class="fbq-warn" id="fbq-warn" hidden></div>
@@ -171,8 +227,8 @@
       <!-- PLAY OPTIONS -->
       <div class="fbq-playopts">
         <div class="fbq-playopts-bar">
-          <div class="fbq-mode-head"><div class="fbq-mi">🕹️</div><h3>Play settings</h3></div>
-          <button class="fbq-btn fbq-btn-ghost fbq-btn-sm" onclick="fbqResetDeckScore()" title="Erase your saved best scores for the loaded plant &amp; pollinator decks">↺ Reset score</button>
+          <div class="fbq-mode-head"><div class="fbq-mi"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-settings"/></svg></div><h3>Play settings</h3></div>
+          <button class="fbq-btn fbq-btn-ghost fbq-btn-sm" onclick="fbqResetDeckScore()" title="Erase your saved best scores for the loaded plant &amp; pollinator decks"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-reset"/></svg> Reset score</button>
         </div>
         <div class="fbq-playopts-row">
           <label><input type="checkbox" id="fbq-opt-hidename" onchange="fbqSaveOpts()"> Hide names on Study Flip fronts (quiz yourself)</label>
@@ -185,22 +241,22 @@
       <div class="fbq-dash">
         <div class="fbq-dash-bar">
           <div class="fbq-dash-left">
-            <button class="fbq-btn fbq-btn-primary fbq-dash-btn" onclick="document.getElementById('fbq-dm-file').click()" title="Load a plant or pollinator list (.csv / Calscape .xlsx) or a deck .json — the arcade detects which it is">📂 Load Deck</button>
-            <button class="fbq-btn fbq-btn-ghost fbq-dash-btn" onclick="fbqEjectCurrent()" title="Eject the deck you last loaded (plant or pollinator) and go back to its default">⏏ Eject</button>
-            <button class="fbq-btn fbq-btn-ghost fbq-dash-btn" onclick="fbqToggleDeckEditor()" aria-expanded="false" aria-controls="fbq-deck-editor" title="Rename or remove your imported decks">✏️ Edit Deck</button>
+            <button class="fbq-btn fbq-btn-primary fbq-dash-btn" onclick="document.getElementById('fbq-dm-file').click()" title="Load a plant or pollinator list (.csv / Calscape .xlsx) or a deck .json — the arcade detects which it is"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-folder"/></svg> Load Deck</button>
+            <button class="fbq-btn fbq-btn-ghost fbq-dash-btn" onclick="fbqEjectCurrent()" title="Eject the deck you last loaded (plant or pollinator) and go back to its default"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-eject"/></svg> Eject</button>
+            <button class="fbq-btn fbq-btn-ghost fbq-dash-btn" onclick="fbqToggleDeckEditor()" aria-expanded="false" aria-controls="fbq-deck-editor" title="Rename or remove your imported decks"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-pencil"/></svg> Edit Deck</button>
             <!-- no accept filter: mobile pickers grey out .json files they can't classify; contents are validated on read instead -->
             <input type="file" id="fbq-dm-file" style="display:none" onchange="fbqDmImportFile(this)">
           </div>
           <button class="fbq-dash-toggle" id="fbq-dm-toggle" onclick="fbqDmPanelToggle()" aria-expanded="true" aria-controls="fbq-dm" title="Show or hide the deck cartridges">
-            <span class="fbq-dash-toggle-label">Hide Decks</span><span class="fbq-dash-toggle-arrow" aria-hidden="true">▲</span>
+            <span class="fbq-dash-toggle-label">Hide Decks</span><span class="fbq-dash-toggle-arrow" aria-hidden="true"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-up"/></svg></span>
           </button>
         </div>
         <div class="fbq-dm-panel" id="fbq-dm">
-          <div class="fbq-dm-sec">🌿 Plant Decks</div>
+          <div class="fbq-dm-sec"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-leaf"/></svg> Plant Decks</div>
           <div class="fbq-carts" id="fbq-carts-plant"></div>
         </div>
         <div class="fbq-dm-panel" id="fbq-dm-pollinator">
-          <div class="fbq-dm-sec">🐛 Pollinator Decks</div>
+          <div class="fbq-dm-sec"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-butterfly"/></svg> Pollinator Decks</div>
           <div class="fbq-carts" id="fbq-carts-pollinator"></div>
         </div>
         <div class="fbq-deck-editor" id="fbq-deck-editor" hidden>
@@ -217,13 +273,13 @@
       <summary>How to use the arcade</summary>
       <div class="fbq-help-body">
         <ol>
-          <li><b>Pick a game</b> from the tiles above. Each one teaches you California native plants a different way.</li>
-          <li><b>Choose a deck.</b> In the <b>deck console</b> below the games, tap a cartridge to load it. The arcade starts with <b>Favorite Plants</b>. Find more free and curated decks (some for sale) at <a href="https://flannelbushgardens.com" target="_blank" rel="noopener">flannelbushgardens.com</a>. Use <b>⏏ Eject</b> to unload a deck and return to Favorite Plants.</li>
-          <li><b>Bring your own plants or pollinators.</b> Tap <b>📂 Load Deck</b> and choose a plant list, a <b>pollinator</b> list, a deck <code>.json</code>, or a <b>Calscape</b> spreadsheet (<code>.xlsx</code> or <code>.csv</code>). The arcade detects which it is — both load as cartridges on the shelf; pollinator decks feed <b>Pollinator Flash Cards</b> &amp; <b>Name that Pollinator!</b></li>
-          <li><b>Save &amp; share.</b> Finish a game to post your name to its high-score board. <b>🏆 Share Score</b> and <b>📤 Share Arcade</b> open a little box where you can copy or tweak the message and link before sharing.</li>
+          <li><b>Pick a game</b> from the cards above. Each one teaches California native plants a different way.</li>
+          <li><b>Choose a deck.</b> In the <b>deck console</b> below the games, tap a cartridge to load it. The arcade starts with <b>Favorite Plants</b>. Find more free and curated decks (some for sale) at <a href="https://flannelbushgardens.com/" target="_blank" rel="noopener">flannelbushgardens.com<span class="fbq-sr"> (opens in a new tab)</span></a>. Use <b>Eject</b> to unload a deck and return to Favorite Plants.</li>
+          <li><b>Bring your own plants or pollinators.</b> Tap <b>Load Deck</b> and choose a plant list, a <b>pollinator</b> list, a deck <code>.json</code>, or a <b>Calscape</b> spreadsheet (<code>.xlsx</code> or <code>.csv</code>). The arcade detects which it is — both load as cartridges on the shelf; pollinator decks feed <b>Pollinator Flash Cards</b> &amp; <b>Name That Pollinator!</b></li>
+          <li><b>Save &amp; share.</b> Finish a game to post your name to its high-score board. <b>Share score</b> and <b>Share arcade</b> open a little box where you can copy or tweak the message and link before sharing.</li>
         </ol>
         <div class="fbq-legend">
-          <div class="fbq-legend-h">⌨️ Keyboard shortcuts</div>
+          <div class="fbq-legend-h"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-keyboard"/></svg> Keyboard shortcuts</div>
           <ul>
             <li><b>Anywhere:</b> <kbd>Tab</kbd> to move · <kbd>Enter</kbd> / <kbd>Space</kbd> to select · <kbd>Esc</kbd> to quit a game</li>
             <li><b>Study Flip:</b> <kbd>Space</kbd> flip · <kbd>1</kbd> still learning · <kbd>2</kbd> know it</li>
@@ -232,14 +288,14 @@
             <li><b>What Blooms Next:</b> <kbd>1</kbd>–<kbd>6</kbd> to place plants in bloom order</li>
           </ul>
         </div>
-        <div class="fbq-help-foot">Your progress, scores, and imported decks are saved on this device. Photos come from Wikimedia Commons and iNaturalist (CC0 / CC-BY).</div>
+        <div class="fbq-help-foot">Make a free arcade login to save your scores in every game. Without one, and for players under 13, your progress, scores and imported decks stay in this browser. Photos come from Wikimedia Commons and iNaturalist (CC0 / CC-BY).</div>
       </div>
     </details>
   </div>
 
   <!-- STUDY FLIP -->
   <div id="fbq-study" hidden>
-    <div class="fbq-gtitle" id="fbq-study-title">🃏 Study Flip</div>
+    <div class="fbq-gtitle" id="fbq-study-title"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-cards"/></svg> Study Flip</div>
     <div class="fbq-gamebar">
       <span id="fbq-study-count"></span>
       <div class="fbq-prog-track" role="progressbar" aria-label="Study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fbq-prog-bar" id="fbq-study-bar"></div></div>
@@ -255,13 +311,13 @@
       <div class="fbq-flipnote">Tap the card, press <kbd>Space</kbd>, or use the button to flip · <kbd>1</kbd> still learning · <kbd>2</kbd> know it</div>
       <div class="fbq-study-actions">
         <div class="fbq-actions">
-          <button class="fbq-btn fbq-btn-ghost" onclick="fbqFlip()">🔄 Flip card</button>
-          <button class="fbq-btn fbq-btn-ghost" onclick="fbqAnotherPhoto()">🖼️ Another photo</button>
+          <button class="fbq-btn fbq-btn-ghost" onclick="fbqFlip()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-flip"/></svg> Flip card</button>
+          <button class="fbq-btn fbq-btn-ghost" onclick="fbqAnotherPhoto()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-photo"/></svg> Another photo</button>
         </div>
         <hr class="fbq-study-sep">
         <div class="fbq-actions">
-          <button class="fbq-btn fbq-btn-learn" onclick="fbqMark(false)">↻ Still learning</button>
-          <button class="fbq-btn fbq-btn-know" onclick="fbqMark(true)">✓ Know it</button>
+          <button class="fbq-btn fbq-btn-learn" onclick="fbqMark(false)"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-reset"/></svg> Still learning</button>
+          <button class="fbq-btn fbq-btn-know" onclick="fbqMark(true)"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-check"/></svg> Know it</button>
         </div>
       </div>
     </div>
@@ -269,7 +325,7 @@
 
   <!-- NAME THAT PLANT -->
   <div id="fbq-quiz" hidden>
-    <div class="fbq-gtitle" id="fbq-quiz-title">🔍 Name That Plant</div>
+    <div class="fbq-gtitle" id="fbq-quiz-title"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-search"/></svg> Name That Plant</div>
     <div class="fbq-gamebar">
       <span id="fbq-quiz-count"></span>
       <div class="fbq-prog-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fbq-prog-bar" id="fbq-quiz-bar"></div></div>
@@ -282,7 +338,7 @@
         <div class="fbq-choices" id="fbq-choices"></div>
       </div>
       <div class="fbq-actions" id="fbq-quiz-photobtn">
-        <button class="fbq-btn fbq-btn-ghost" onclick="fbqQuizAnotherPhoto()">🖼️ Another photo</button>
+        <button class="fbq-btn fbq-btn-ghost" onclick="fbqQuizAnotherPhoto()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-photo"/></svg> Another photo</button>
       </div>
       <div class="fbq-kbhint">Press <kbd>1</kbd>–<kbd>4</kbd> to answer · <kbd>Space</kbd> for next</div>
       <div class="fbq-reveal" id="fbq-reveal" hidden></div>
@@ -294,7 +350,7 @@
 
   <!-- SCI-NAME MATCH -->
   <div id="fbq-matchscr" hidden>
-    <div class="fbq-gtitle">🔗 Sci-Name Match</div>
+    <div class="fbq-gtitle"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-link"/></svg> Sci-Name Match</div>
     <div class="fbq-gamebar">
       <span id="fbq-match-count"></span>
       <div class="fbq-prog-track" role="progressbar" aria-label="Match progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fbq-prog-bar" id="fbq-match-bar"></div></div>
@@ -308,7 +364,7 @@
 
   <!-- WHAT BLOOMS NEXT -->
   <div id="fbq-bloomscr" hidden>
-    <div class="fbq-gtitle">🌸 What Blooms Next?</div>
+    <div class="fbq-gtitle"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-flower"/></svg> What Blooms Next?</div>
     <div class="fbq-gamebar">
       <span id="fbq-bloom-count"></span>
       <div class="fbq-prog-track" role="progressbar" aria-label="Bloom rounds progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fbq-prog-bar" id="fbq-bloom-bar"></div></div>
@@ -327,7 +383,7 @@
   <!-- RESULTS -->
   <div id="fbq-results" hidden>
     <div class="fbq-results">
-      <div class="fbq-big" id="fbq-res-emoji">🌼</div>
+      <div class="fbq-big" id="fbq-res-emoji"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-flower"/></svg></div>
       <div class="fbq-rank" id="fbq-rank" hidden></div>
       <h3 id="fbq-res-title"></h3>
       <p id="fbq-res-sub"></p>
@@ -338,15 +394,15 @@
           <div class="fbq-hs-entry">
             <input id="fbq-hs-ini" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false" aria-label="Your name"
               oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'')" onkeydown="if(event.key==='Enter')fbqSaveScore()">
-            <button class="fbq-btn fbq-btn-primary" onclick="fbqSaveScore()">💾 Save</button>
+            <button class="fbq-btn fbq-btn-primary" onclick="fbqSaveScore()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-save"/></svg> Save</button>
           </div>
         </div>
         <div class="fbq-hs-board" id="fbq-hs-board"></div>
       </div>
       <div class="fbq-actions">
         <button class="fbq-btn fbq-btn-primary" id="fbq-res-again"></button>
-        <button class="fbq-btn fbq-btn-ghost" onclick="fbqShareScore()">📤 Share score</button>
-        <button class="fbq-btn fbq-btn-ghost" onclick="fbqHome()">🏠 Back to games</button>
+        <button class="fbq-btn fbq-btn-ghost" onclick="fbqShareScore()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-share"/></svg> Share score</button>
+        <button class="fbq-btn fbq-btn-ghost" onclick="fbqHome()"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-home"/></svg> Back to games</button>
       </div>
     </div>
   </div>
@@ -357,14 +413,14 @@
   <div class="fbq-sharemodal" id="fbq-sharemodal" hidden role="dialog" aria-modal="true" aria-labelledby="fbq-sm-title">
     <div class="fbq-sm-backdrop" onclick="fbqCloseShare()"></div>
     <div class="fbq-sm-box">
-      <button class="fbq-sm-x" onclick="fbqCloseShare()" aria-label="Close">✕</button>
+      <button class="fbq-sm-x" onclick="fbqCloseShare()" aria-label="Close"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-x"/></svg></button>
       <h3 class="fbq-sm-title" id="fbq-sm-title">Share</h3>
       <textarea class="fbq-sm-text" id="fbq-sm-text" rows="4" spellcheck="false" aria-label="Text to share — edit it or copy it"></textarea>
       <div class="fbq-sm-note" id="fbq-sm-note" role="status" aria-live="polite"></div>
       <div class="fbq-sm-actions">
-        <button class="fbq-btn fbq-btn-primary" onclick="fbqCopyShare('text')">📋 Copy text</button>
-        <button class="fbq-btn fbq-btn-ghost" onclick="fbqCopyShare('link')">🔗 Copy link only</button>
-        <button class="fbq-btn fbq-btn-ghost" id="fbq-sm-native" onclick="fbqNativeShare()" hidden>📤 Share…</button>
+        <button class="fbq-btn fbq-btn-primary" onclick="fbqCopyShare('text')"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-copy"/></svg> Copy text</button>
+        <button class="fbq-btn fbq-btn-ghost" onclick="fbqCopyShare('link')"><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-link"/></svg> Copy link only</button>
+        <button class="fbq-btn fbq-btn-ghost" id="fbq-sm-native" onclick="fbqNativeShare()" hidden><svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-share"/></svg> Share…</button>
         <button class="fbq-btn fbq-btn-ghost" onclick="fbqCloseShare()">Close</button>
       </div>
     </div>
@@ -374,35 +430,35 @@
 
 
 <!-- ============================================================= -->
-<!--  FlannelBush Arcade — FOOTER block.                           -->
+<!--  Volta's Gardens Arcade — FOOTER block.                       -->
 <!-- ============================================================= -->
 <div class="fbg-sitefooter">
   <style>
   .fbg-sitefooter,.fbg-sitefooter *{box-sizing:border-box}
-  .fbg-sitefooter{
-    background:linear-gradient(180deg,#d6e0c6 0%,#c8d4b5 100%);
-    border-top:3px solid #c9962e;
-    padding:22px 20px;text-align:center;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
+  .fbg-sitefooter{position:relative;margin-top:2.5rem;padding:30px 20px 26px;text-align:center;color:var(--fb-ink);font-family:var(--fb-font-body);background:var(--vg-label)}
+  .fbg-sitefooter::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:var(--vg-blanket) repeat-x bottom}
   .fbg-ftr-in{max-width:1080px;margin:0 auto}
-  .fbg-ftr-brand{font-family:Georgia,"Times New Roman",serif;font-size:1.05rem;font-weight:bold;color:#1e5260}
-  .fbg-ftr-copy{font-size:.82rem;color:#4f5f45;margin-top:5px}
-  .fbg-ftr-attr{font-size:.74rem;color:#6b7a5f;margin-top:6px}
-  .fbg-ftr-links{font-size:.82rem;margin-top:9px}
-  .fbg-ftr-links a{color:#2b707d;text-decoration:none;font-weight:600}
-  .fbg-ftr-links a:hover{text-decoration:underline}
-  .fbg-ftr-links .fbg-dot{margin:0 8px;color:#8fa083}
+  .fbg-ftr-brand{font:600 1.35rem/1.2 var(--fb-font-head);color:var(--fb-ink)}
+  .fbg-ftr-tag{font-size:.95rem;color:var(--fb-muted);margin-top:2px}
+  .fbg-ftr-save{max-width:36rem;margin:14px auto 12px;font-size:1rem;line-height:1.5;color:var(--fb-ink)}
+  .fbg-ftr-copy{font-size:.88rem;color:var(--fb-muted);margin-top:10px}
+  .fbg-ftr-attr{font-size:.84rem;color:var(--fb-muted);margin-top:4px}
+  .fbg-ftr-links{font-size:.95rem;margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+  .fbg-ftr-links a{color:var(--vg-teal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+  .fbg-ftr-links a:focus-visible{outline:3px solid var(--vg-teal);outline-offset:3px}
+  .fbg-ftr-links .fbg-dot{color:var(--fb-muted);display:inline-flex;align-items:center}
   </style>
   <div class="fbg-ftr-in">
-    <div class="fbg-ftr-brand">FlannelBush Gardens &middot; Wrightwood, CA</div>
+    <div class="fbg-ftr-brand">Volta&rsquo;s Gardens &middot; Wrightwood, CA</div>
+    <div class="fbg-ftr-tag">grow with what lives here</div>
+    <p class="fbg-ftr-save">Save your scores in every game with a free arcade login. Players under 13 can play without one, and their scores save right here in this browser.</p>
     <div class="fbg-ftr-copy">&copy; 2026 FlannelBush Gardens LLC. All rights reserved.</div>
-    <div class="fbg-ftr-attr">Plant photos courtesy of Wikimedia Commons &amp; iNaturalist (CC0 / CC&#8209;BY). Educational use.</div>
+    <div class="fbg-ftr-attr">Plant photos courtesy of Wikimedia Commons &amp; iNaturalist (CC0 / CC&#8209;BY). Educational use. Patch icons and fabrics by Volta&rsquo;s Gardens.</div>
     <div class="fbg-ftr-links">
-      <a href="https://flannelbushgardens.com/shop">Shop Plants</a>
-      <span class="fbg-dot">&middot;</span>
+      <a href="https://flannelbushgardens.com/shop/">Shop plants</a>
+      <span class="fbg-dot" aria-hidden="true">&middot;</span>
       <a href="mailto:info@flannelbushgardens.com">info@flannelbushgardens.com</a>
-      <span class="fbg-dot">&middot;</span>
+      <span class="fbg-dot" aria-hidden="true">&middot;</span>
       <a href="tel:+16572172109">657-217-2109</a>
     </div>
   </div>
@@ -412,6 +468,8 @@
 
 
 <script>
+/* a decorative line icon from the sprite at the top of the page (screen readers skip it; the text beside it carries the meaning) */
+function fbqIc(name){return '<svg class="fbq-ic" aria-hidden="true" focusable="false"><use href="#fbqi-'+name+'"/></svg>';}
 (function(){
 'use strict';
 /* ═══ Shared library keys (written by the Deck Builder — read-only here) ═══ */
@@ -501,12 +559,12 @@ let qQueue=[], qIdx=0, qScore=0, qStreak=0, qBest=0, qMissedSci=new Set(), qAnsw
 let mAll=[], mBatch=[], mBatchIdx=0, mMisses=0, mDone=0, mTotal=0, mSelL=null, mSelR=null, mLock=false;
 // Feature Quiz question pool: label fields with enough variety to quiz on
 const FEAT_FIELDS=[
-  {key:'sun',label:'sun exposure',ic:'☀️'},
-  {key:'water',label:'water need',ic:'💧'},
-  {key:'bloom_season',label:'bloom season',ic:'🌸'},
-  {key:'bloom_color',label:'bloom color',ic:'🎨'},
-  {key:'community',label:'plant community',ic:'🌾'},
-  {key:'soil',label:'soil preference',ic:'🪨'}
+  {key:'sun',label:'sun exposure',ic:'sun'},
+  {key:'water',label:'water need',ic:'drop'},
+  {key:'bloom_season',label:'bloom season',ic:'flower'},
+  {key:'bloom_color',label:'bloom color',ic:'palette'},
+  {key:'community',label:'plant community',ic:'trees'},
+  {key:'soil',label:'soil preference',ic:'stone'}
 ];
 
 const $=id=>document.getElementById(id);
@@ -612,7 +670,7 @@ function fbqRenderBoard(mine){
   const dk=fbqDeckKeyFor(lastResult.key);
   const list=(scores[lastResult.key]||[]).filter(r=>(r.deck||'Favorite Plants')===dk).sort((a,b)=>b.score-a.score||a.ts-b.ts).slice(0,8);
   if(!list.length){board.innerHTML='<div class="fbq-hs-empty">No saved scores yet for this deck — be the first!</div>';return;}
-  board.innerHTML='<div class="fbq-hs-title">🏆 '+esc(lastResult.label)+' · '+esc(dk)+'</div>'
+  board.innerHTML='<div class="fbq-hs-title">'+fbqIc('trophy')+' '+esc(lastResult.label)+' · '+esc(dk)+'</div>'
     +'<ol class="fbq-hs-list">'+list.map(s=>
         '<li'+(s.ts===mine?' class="me"':'')+'><span class="fbq-hs-ini">'+esc(s.ini)+'</span>'
         +'<span class="fbq-hs-sc">'+esc(s.disp)+'</span></li>').join('')+'</ol>';
@@ -646,7 +704,7 @@ function renderScoreStrip(){
     const head=btn.querySelector('.fbq-mode-head')||btn;
     let b=btn.querySelector('.fbq-mode-score');
     if(!b){b=document.createElement('span');head.appendChild(b);}
-    if(best){b.className='fbq-mode-score';b.innerHTML='<span aria-hidden="true">🏅</span> '+esc(best.short||best.disp);b.setAttribute('aria-label','Best score: '+(best.short||best.disp));}
+    if(best){b.className='fbq-mode-score';b.innerHTML=fbqIc('medal')+' '+esc(best.short||best.disp);b.setAttribute('aria-label','Best score: '+(best.short||best.disp));}
     else{b.className='fbq-mode-score empty';b.textContent='New';b.setAttribute('aria-label','Not played yet');}
   });
 }
@@ -704,12 +762,12 @@ window.fbqNativeShare=function(){
 };
 window.fbqShareArcade=function(){
   const url=fbqArcadeUrl();
-  fbqOpenShare('Share the arcade','Learn California native plants at the FlannelBush Native Plant Arcade 🌿\n'+url,url);
+  fbqOpenShare('Share the arcade','Learn California native plants at the Volta\'s Gardens Native Plant Arcade\n'+url,url);
 };
 window.fbqShareScore=function(){
   if(!lastResult){toast('Finish a game first, then share your score');return;}
   const url=fbqArcadeUrl();
-  fbqOpenShare('Share your score','I scored '+lastResult.disp+' on '+lastResult.label+' at the FlannelBush Native Plant Arcade! 🌿\nPlay: '+url,url);
+  fbqOpenShare('Share your score','I scored '+lastResult.disp+' on '+lastResult.label+' at the Volta\'s Gardens Native Plant Arcade!\nPlay: '+url,url);
 };
 function saveOpts(){
   opts.hideName=$('fbq-opt-hidename').checked;
@@ -840,9 +898,19 @@ function fbqPhotoTerm(plant){
   if(m)t=decodeURIComponent(m[1]).replace(/_/g,' ').trim();
   return t;
 }
+const fbqBadImg={};   // list photos that failed to load this visit — use the photo search instead
+const fbqPicked={};   // terms where the player pressed "Another photo" this visit: show the cycled list, not the list photo
+// the plant's own first photo: the photo URL from an imported list (or the preview's local copy)
+function fbqFirstPhoto(plant){
+  if(plant&&plant.imageUrl&&!fbqBadImg[plant.imageUrl])return{u:plant.imageUrl,c:plant.imageCaption||''};
+  const l=window.FBQ_LOCAL_IMGS&&window.FBQ_LOCAL_IMGS[fbqPhotoTerm(plant)];
+  return l&&l.u?{u:l.u,c:l.c||''}:null;
+}
 async function getImgRec(plant){
   const term=fbqPhotoTerm(plant);
-  if(plant&&plant.imageUrl){return{list:[{u:plant.imageUrl,c:plant.imageCaption||''}],i:0,u:plant.imageUrl,c:plant.imageCaption||'',ts:Date.now()};}
+  const picked=fbqPicked[term]&&imgCache[term];
+  if(picked&&picked.list&&picked.list.length>1)return picked;
+  if(plant&&plant.imageUrl&&!fbqBadImg[plant.imageUrl]){return{list:[{u:plant.imageUrl,c:plant.imageCaption||''}],i:0,u:plant.imageUrl,c:plant.imageCaption||'',ts:Date.now()};}
   if(window.FBQ_LOCAL_IMGS&&window.FBQ_LOCAL_IMGS[term]){const l=window.FBQ_LOCAL_IMGS[term];return{list:[{u:l.u,c:l.c}],i:0,u:l.u,c:l.c,ts:Date.now()};}
   let hit=imgCache[term];
   if(hit&&hit.u&&hit.ts&&(Date.now()-hit.ts)<2.6e9){
@@ -872,9 +940,9 @@ function fbqNextImg(plant){
 // waiting for a scroll event that never fires inside the game cards. They
 // cannot touch CSS backgrounds. Load errors are detected with an off-DOM
 // Image() probe, which lazy-loaders also can't see.
-// the "🔄 Another photo" control — always available so a stuck photo can be replaced
+// the "Another photo" control — always available so a stuck photo can be replaced
 function fbqSwapBtn(label){
-  return '<button class="fbq-photo-swap" type="button" title="Show a different photo of this plant">'+(label||'🔄 Another photo')+'</button>';
+  return '<button class="fbq-photo-swap" type="button" title="Show a different photo of this plant">'+(label||(fbqIc('photo')+' Another photo'))+'</button>';
 }
 function fbqBindSwap(el){
   const sw=el.querySelector('.fbq-photo-swap');
@@ -894,24 +962,25 @@ function fbqPhotoFailed(el,plant,rebuilt){
     var info=[];
     if(!hideName){
       if(plant.pollinator){
-        if(plant.pollinatorType)info.push('🐛 '+esc(plant.pollinatorType));
-        if(plant.family)info.push('🔬 '+esc(plant.family));
-        if(plant.seasonality)info.push('📅 '+esc(plant.seasonality));
+        if(plant.pollinatorType)info.push(fbqIc('bug')+' '+esc(plant.pollinatorType));
+        if(plant.family)info.push(fbqIc('microscope')+' '+esc(plant.family));
+        if(plant.seasonality)info.push(fbqIc('calendar')+' '+esc(plant.seasonality));
       }else{
-        if(plant.community&&plant.community!=='—')info.push('🌾 '+esc(plant.community));
-        if(plant.bloom_season&&plant.bloom_season!=='—')info.push('🌸 '+esc(plant.bloom_season));
-        if(plant.sun&&plant.sun!=='—')info.push(sunEmoji(plant.sun)+' '+esc(plant.sun));
-        if(plant.water&&plant.water!=='—')info.push(waterEmoji(plant.water)+' '+esc(plant.water));
+        if(plant.community&&plant.community!=='—')info.push(fbqIc('trees')+' '+esc(plant.community));
+        if(plant.bloom_season&&plant.bloom_season!=='—')info.push(fbqIc('flower')+' '+esc(plant.bloom_season));
+        if(plant.sun&&plant.sun!=='—')info.push(fbqIc(sunEmoji(plant.sun))+' '+esc(plant.sun));
+        if(plant.water&&plant.water!=='—')info.push(fbqIc(waterEmoji(plant.water))+' '+esc(plant.water));
       }
     }
-    el.innerHTML='<div class="fbq-noimg">🌿</div>'
+    el.innerHTML='<div class="fbq-noimg">'+fbqIc('leaf')+'</div>'
       +'<div class="fbq-photo-hint">'+(nm?('No image found for:<br><b>'+esc(nm)+'</b>'):'No image found')+'</div>'
       +(info.length?'<div class="fbq-noimg-info">'+info.join(' · ')+'</div>':'')
-      +fbqSwapBtn('🔄 Try again');
+      +fbqSwapBtn(fbqIc('flip')+' Try again');
     fbqBindSwap(el);return;
   }
-  const term=fbqPhotoTerm(plant);   // drop the (possibly stale) cache entry and try fresh once
-  delete imgCache[term];saveImgCache();
+  const term=fbqPhotoTerm(plant);
+  if(plant&&plant.imageUrl&&!fbqPicked[term])fbqBadImg[plant.imageUrl]=1;
+  delete imgCache[term];saveImgCache();   // drop the (possibly stale) cache entry and try fresh once
   loadPhotoInto(el,plant,0,true);
 }
 function loadPhotoInto(el,plant,attempt,rebuilt){
@@ -920,7 +989,7 @@ function loadPhotoInto(el,plant,attempt,rebuilt){
   attempt=attempt||0;
   el.classList.remove('fbq-photo-bg');
   el.style.backgroundImage='';
-  el.innerHTML='<div class="fbq-noimg">🌱</div>';
+  el.innerHTML='<div class="fbq-noimg">'+fbqIc('seedling')+'</div>';
   getImgRec(plant).then(rec=>{
     if(el._fbqTok!==tok)return;                    // card advanced while fetching
     if(!rec||!rec.u){fbqPhotoFailed(el,plant,rebuilt);return;}
@@ -952,28 +1021,36 @@ function loadPhotoInto(el,plant,attempt,rebuilt){
     probe.src=rec.u;
   });
 }
-/* "Another photo": cycle to the next candidate; if only one is cached (e.g. a
-   legacy entry), rebuild a fresh multi-photo list and jump to a different one. */
+/* "Another photo": cycle to the next candidate. The first press on a plant builds
+   one list: the plant's own photo (from an imported list) first, then every photo
+   the search finds, so the cycle always moves on and comes back round to hers. */
 function fbqSwapPhoto(el){
   const plant=el._fbqPlant;if(!plant)return;
   const term=fbqPhotoTerm(plant);
   const rec=imgCache[term];
-  if(rec&&rec.list&&rec.list.length>1){fbqNextImg(plant);loadPhotoInto(el,plant,0);return;}
-  const sw=el.querySelector('.fbq-photo-swap');if(sw){sw.textContent='🔄 finding…';sw.disabled=true;}
-  delete imgCache[term];saveImgCache();
-  fetchImgList(term).then(list=>{
-    if(list.length){
-      const i=Math.min(1,list.length-1);
-      imgCache[term]={list:list,i:i,u:list[i].u,c:list[i].c,ts:Date.now()};saveImgCache();
+  if(fbqPicked[term]&&rec&&rec.list&&rec.list.length>1){fbqNextImg(plant);loadPhotoInto(el,plant,0);return;}
+  const first=fbqFirstPhoto(plant);
+  const finish=found=>{
+    const all=[],seen=new Set();
+    [first].concat(found||[]).forEach(x=>{if(x&&x.u&&!seen.has(x.u)){seen.add(x.u);all.push({u:x.u,c:x.c||''});}});
+    if(all.length>1){
+      const cur=first?first.u:(rec&&rec.u);
+      const i=(Math.max(0,all.findIndex(x=>x.u===cur))+1)%all.length;
+      imgCache[term]={list:all,i:i,u:all[i].u,c:all[i].c,ts:Date.now()};saveImgCache();
+      fbqPicked[term]=1;
     }
     loadPhotoInto(el,plant,0);
-    if(!list.length)toast('No other photo found for this plant');
-  });
+    if(all.length<2)toast('No other photo found for this plant');
+  };
+  if(rec&&rec.list&&rec.list.length>1){finish(rec.list);return;}
+  const sw=el.querySelector('.fbq-photo-swap');if(sw){sw.innerHTML=fbqIc('flip')+' finding…';sw.disabled=true;}
+  fetchImgList(term).then(finish,()=>finish([]));
 }
 
 /* ─── Full label-info card back ─── */
-function sunEmoji(s){if(!s||s==='—')return'☀️';const l=s.toLowerCase();if(l.includes('full sun')&&l.includes('part'))return'⛅';if(l.includes('part'))return'🌤️';if(l.includes('shade')&&!l.includes('full sun'))return'🌥️';return'☀️';}
-function waterEmoji(w){if(!w||w==='—')return'💧';const l=w.toLowerCase();if(l.includes('very low'))return'🌵';if(l.includes('low to'))return'💧';if(l.includes('low'))return'🌱';if(l.includes('mod'))return'💦';return'💧';}
+/* icon names (see the fbqi- sprite at the top of the page) for a sun or water value */
+function sunEmoji(s){if(!s||s==='—')return'sun';const l=s.toLowerCase();if(l.includes('full sun')&&l.includes('part'))return'partsun';if(l.includes('part'))return'partsun';if(l.includes('shade')&&!l.includes('full sun'))return'shade';return'sun';}
+function waterEmoji(w){if(!w||w==='—')return'drop';const l=w.toLowerCase();if(l.includes('very low'))return'cactus';if(l.includes('low to'))return'drophalf';if(l.includes('low'))return'drophalf';if(l.includes('mod'))return'drop';if(l.includes('high'))return'drops';return'drop';}
 /* ─── Pollinators & Pollinators dataset (curated from a Calscape pollinator export) ─── */
 const FBQ_POLLINATORS=FBQ_POLLINATORS_DEFAULT();
 function FBQ_POLLINATORS_DEFAULT(){return [
@@ -1059,48 +1136,57 @@ window.fbqSetPollinatorDeck=function(id){
 // info card for a pollinator (mirrors infoCardHTML but with pollinator fields)
 function pollinatorInfoHTML(b){
   const cell=(emoji,lbl,val,wide)=>(val&&val!=='—')
-    ?'<div class="fbq-cell'+(wide?' wide':'')+'"><span class="ic">'+emoji+'</span><span><span class="lbl">'+lbl+'</span>'+esc(val)+'</span></div>':'';
+    ?'<div class="fbq-cell'+(wide?' wide':'')+'"><span class="ic">'+fbqIc(emoji)+'</span><span><span class="lbl">'+lbl+'</span>'+esc(val)+'</span></div>':'';
   return '<div class="fbq-back-head"><div class="fbq-common">'+esc(b.common)+'</div><div class="fbq-sci">'+esc(b.sci)+'</div></div>'
     +'<div class="fbq-back-body">'
     +(b.description?'<div class="fbq-desc">'+esc(b.description)+'</div>':'')
     +'<div class="fbq-igrid">'
-    +cell('🐛','Type',b.pollinatorType)
-    +cell('🔬','Family',b.family)
-    +cell('📅','Active',b.seasonality,true)
+    +cell('bug','Type',b.pollinatorType)
+    +cell('microscope','Family',b.family)
+    +cell('calendar','Active',b.seasonality,true)
     +'</div></div>'
     +'<div class="fbq-back-foot">A native pollinator of Wrightwood, CA · via Calscape</div>';
 }
 function infoCardHTML(p){
-  const cell=(emoji,lbl,val,wide)=>(val&&val!=='—')
-    ?'<div class="fbq-cell'+(wide?' wide':'')+'"><span class="ic">'+emoji+'</span><span><span class="lbl">'+lbl+'</span>'+esc(val)+'</span></div>':'';
+  const has=v=>v&&v!=='—';
+  const cell=(ic,lbl,val,wide)=>has(val)
+    ?'<div class="fbq-cell'+(wide?' wide':'')+'"><span class="ic">'+fbqIc(ic)+'</span><span><span class="lbl">'+lbl+'</span>'+esc(val)+'</span></div>':'';
+  const sec=(title,body)=>body?'<div class="fbq-sec"><div class="fbq-sec-h">'+title+'</div>'+body+'</div>':'';
   const traits=[];
-  if(p.deer_resistant)traits.push('🦌 Deer-resistant');
-  if(p.fire_safe)traits.push('🔥 Fire-safe');
-  if(p.drought_tolerant)traits.push('💧 Drought-tolerant');
+  if(p.deer_resistant)traits.push(fbqIc('deer')+' Deer-resistant');
+  if(p.fire_safe)traits.push(fbqIc('flame')+' Fire-safe');
+  if(p.drought_tolerant)traits.push(fbqIc('dry')+' Drought-tolerant');
   const badges=traits.map(t=>'<span class="fbq-badge">'+t+'</span>').join('');
   const attracts=Array.from(new Set((p.attracts||[]).map(pollCanon))).join(', ');
   const uses=(p.landscape_uses||[]).join(', ');
   const ethno=(p.ethnobotanical||[]).join('; ');
+  const grid=h=>h?'<div class="fbq-igrid">'+h+'</div>':'';
+  const growing=grid(cell(sunEmoji(p.sun),'Sun',p.sun)+cell(waterEmoji(p.water),'Water',p.water)
+    +cell('stone','Soil',p.soil,true)+cell('snow','USDA zone',p.zone)+cell('sunset','Sunset zone',p.sunset));
+  const size=grid(cell('height','Height',p.height)+cell('spread','Spread',p.spread));
+  const flowers=grid(cell('flower','Bloom season',p.bloom_season)+cell('palette','Bloom color',p.bloom_color));
+  const habitat=grid(cell('trees','Plant community',p.community,true)
+    +(attracts?cell('butterfly','Wildlife supported',attracts,true):'')
+    +cell('bee','Obligate pollinator',p.obligate,true));
+  const garden=grid(uses?cell('fence','Landscape uses',uses,true):'')+(badges?'<div class="fbq-badges">'+badges+'</div>':'');
+  const more=(p.extra||[]).filter(x=>x&&has(x[1])).map(x=>'<div class="fbq-more-row"><span class="lbl">'+esc(x[0])+'</span>'+esc(x[1])+'</div>').join('');
+  const w=String(p.wiki||p.sci||'').trim();
+  // Wikipedia's own search opens the article when the name matches one and a list
+  // of results when it doesn't (subspecies, varieties, cultivars), so it never dead-ends
+  const wurl=/^https:\/\//i.test(w)?w:(w?'https://en.wikipedia.org/w/index.php?title=Special:Search&go=Go&search='+encodeURIComponent(w):'');
   return '<div class="fbq-back-head"><div class="fbq-common">'+esc(p.common)+'</div><div class="fbq-sci">'+esc(p.sci)+'</div></div>'
     +'<div class="fbq-back-body">'
     +(p.description?'<div class="fbq-desc">'+esc(p.description)+'</div>':'')
-    +'<div class="fbq-igrid">'
-    +cell(sunEmoji(p.sun),'Sun',p.sun)
-    +cell(waterEmoji(p.water),'Water',p.water)
-    +cell('📏','Height',p.height)
-    +cell('↔️','Spread',p.spread)
-    +cell('❄️','USDA Zone',p.zone)
-    +cell('🌸','Bloom',p.bloom_season)
-    +cell('🎨','Color',p.bloom_color)
-    +cell('🪨','Soil',p.soil,true)
-    +cell('🌾','Community',p.community,true)
-    +(attracts?cell('🦋','Attracts',attracts,true):'')
-    +(uses?cell('🏡','Landscape uses',uses,true):'')
+    +sec('Growing conditions',growing)
+    +sec('Size',size)
+    +sec('Flowers',flowers)
+    +sec('Habitat &amp; wildlife',habitat)
+    +sec('In the garden',garden)
+    +(ethno?sec('Ethnobotany','<div class="fbq-ethno">'+esc(ethno)+'</div>'):'')
+    +(more?sec('More details',more):'')
+    +(wurl?'<a class="fbq-wiki" href="'+esc(wurl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+fbqIc('book')+' Read more on Wikipedia<span class="fbq-sr"> (opens in a new tab)</span></a>':'')
     +'</div>'
-    +(badges?'<div class="fbq-badges">'+badges+'</div>':'')
-    +(ethno?'<div class="fbq-ethno"><b>Ethnobotany:</b> '+esc(ethno)+'</div>':'')
-    +'</div>'
-    +'<div class="fbq-back-foot">FlannelBush Gardens · Wrightwood, CA · © 2026 FlannelBush Gardens LLC</div>';
+    +'<div class="fbq-back-foot">Volta\u2019s Gardens · Wrightwood, CA · © 2026 FlannelBush Gardens LLC</div>';
 }
 
 /* ─── Header deck bar & home ─── */
@@ -1149,8 +1235,9 @@ function fbqCartFace(id,name,list,kind){
 }
 function renderDeckBar(){
   const np=$('fbq-nowplaying');
-  const curName=activeDeck?(decks[activeDeck]?'🃏 '+decks[activeDeck].name:(imported[activeDeck]?'📥 '+imported[activeDeck].name:'🌿 Favorite Plants')):'🌿 Favorite Plants';
-  if(np)np.innerHTML='Plants: <b>'+esc(curName)+'</b> · Pollinators: <b>🐛 '+esc(currentPollinatorDeckName())+'</b>';
+  const curIc=activeDeck?(decks[activeDeck]?'cards':(imported[activeDeck]?'import':'leaf')):'leaf';
+  const curName=activeDeck?(decks[activeDeck]?decks[activeDeck].name:(imported[activeDeck]?imported[activeDeck].name:'Favorite Plants')):'Favorite Plants';
+  if(np)np.innerHTML='Plants: '+fbqIc(curIc)+' <b>'+esc(curName)+'</b> · Pollinators: '+fbqIc('butterfly')+' <b>'+esc(currentPollinatorDeckName())+'</b>';
   const shelfP=$('fbq-carts-plant'), shelfB=$('fbq-carts-pollinator');
   if(!shelfP||!shelfB)return;
   const pending=[];
@@ -1165,7 +1252,7 @@ function renderDeckBar(){
       +'<div class="fbq-cart-top"></div>'
       +'<div class="fbq-cart-oval"></div>'
       +'<div class="fbq-cart-window">'
-      +'<div class="fbq-cart-photo"'+(face.photo?' style="background-image:url(\''+face.photo+'\')"':'')+'></div>'
+      +'<div class="fbq-cart-photo" aria-hidden="true"'+(face.photo?' style="background-image:url(\''+face.photo+'\')"':'')+'></div>'
       +'<div class="fbq-cart-title">'+esc(fbqShortTitle(name))+'</div>'
       +'</div></div></div>'
       +'<div class="fbq-cart-caption">'
@@ -1244,7 +1331,7 @@ window.fbqHome=function(){mode=null;fbqKind='plant';show('fbq-home');renderHome(
 // the app, which has nothing to do with a maze run. Give it its own fixed bucket instead.
 function fbqDeckKeyFor(key){return key==='pollinator-maze'?'Pollinator Maze':(key==='pollinator-study'||key==='pollinator-name')?currentPollinatorDeckName():currentDeckName();}
 window.fbqToggleDeckEditor=function(){ var p=$('fbq-deck-editor'); if(!p)return; var willOpen=p.hidden; p.hidden=!willOpen; var b=document.querySelector('[aria-controls="fbq-deck-editor"]'); if(b)b.setAttribute('aria-expanded',String(willOpen)); if(willOpen)fbqRenderDeckEditor(); };
-function fbqRenderDeckEditor(){ var box=$('fbq-deck-editor-list'); if(!box)return; var html=''; var row=function(kind,id,name){return '<div class="fbq-de-row"><span class="fbq-de-kind" aria-hidden="true">'+(kind==='pollinator'?'🐛':'🌿')+'</span><input class="fbq-de-name" type="text" value="'+esc(name)+'" data-kind="'+kind+'" data-id="'+esc(id)+'" aria-label="Rename deck"><button class="fbq-btn fbq-btn-ghost fbq-btn-sm" onclick="fbqRenameDeck(this)">Save name</button><button class="fbq-btn fbq-btn-danger fbq-btn-sm" onclick="fbqRemoveDeck(this)">Remove</button></div>';}; Object.keys(imported).forEach(function(id){html+=row('plant',id,imported[id].name);}); Object.keys(pollinatorDecks).forEach(function(id){html+=row('pollinator',id,pollinatorDecks[id].name);}); box.innerHTML=html||'<div class="fbq-de-empty">No editable decks yet — load a plant or pollinator list and it will appear here to rename or remove. (The built-in Favorite decks can\'t be edited.)</div>'; }
+function fbqRenderDeckEditor(){ var box=$('fbq-deck-editor-list'); if(!box)return; var html=''; var row=function(kind,id,name){return '<div class="fbq-de-row"><span class="fbq-de-kind" aria-hidden="true">'+fbqIc(kind==='pollinator'?'butterfly':'leaf')+'</span><input class="fbq-de-name" type="text" value="'+esc(name)+'" data-kind="'+kind+'" data-id="'+esc(id)+'" aria-label="Rename deck"><button class="fbq-btn fbq-btn-ghost fbq-btn-sm" onclick="fbqRenameDeck(this)">Save name</button><button class="fbq-btn fbq-btn-danger fbq-btn-sm" onclick="fbqRemoveDeck(this)">Remove</button></div>';}; Object.keys(imported).forEach(function(id){html+=row('plant',id,imported[id].name);}); Object.keys(pollinatorDecks).forEach(function(id){html+=row('pollinator',id,pollinatorDecks[id].name);}); box.innerHTML=html||'<div class="fbq-de-empty">No editable decks yet — load a plant or pollinator list and it will appear here to rename or remove. (The built-in Favorite decks can\'t be edited.)</div>'; }
 window.fbqRenameDeck=function(btn){ var inp=btn.parentNode.querySelector('.fbq-de-name'); var k=inp.getAttribute('data-kind'),id=inp.getAttribute('data-id'),nm=(inp.value||'').trim().slice(0,60); if(!nm){toast('Enter a name');return;} if(k==='pollinator'){if(pollinatorDecks[id]){pollinatorDecks[id].name=nm;savePollinatorDecks();}}else{if(imported[id]){imported[id].name=nm;saveImported();}} renderDeckBar(); toast('Renamed to “'+nm+'”'); };
 window.fbqRemoveDeck=function(btn){ var inp=btn.parentNode.querySelector('.fbq-de-name'); var k=inp.getAttribute('data-kind'),id=inp.getAttribute('data-id'); if(!window.confirm('Remove this deck? Your scores are kept.'))return; if(k==='pollinator'){delete pollinatorDecks[id];if(activePollinatorDeck===id)activePollinatorDeck=null;savePollinatorDecks();}else{delete imported[id];if(activeDeck===id)activeDeck=null;saveImported();} saveOpts(); renderDeckBar(); renderHome(); fbqRenderDeckEditor(); };
 window.fbqResetDeckScore=function(){ var pn=currentDeckName(), bn=currentPollinatorDeckName(); if(!window.confirm('Erase your saved best scores for “'+pn+'” and “'+bn+'”? This can\'t be undone.'))return; Object.keys(scores).forEach(function(k){ scores[k]=(scores[k]||[]).filter(function(r){ var dk=(r.deck||'Favorite Plants'); return dk!==pn && dk!==bn; }); }); saveScores(); renderScoreStrip(); toast('Best scores reset for the loaded decks'); };
@@ -1256,13 +1343,13 @@ window.fbqStartStudy=function(kind){
   const list=gameSource();
   if(!list.length){toast(fbqKind==='pollinator'?'No pollinators to study yet':'No plants to study — pick another deck');return;}
   mode='study';
-  $('fbq-study-title').textContent=fbqKind==='pollinator'?'🐛 Pollinator Flash Cards':'🃏 Study Flip';
+  $('fbq-study-title').innerHTML=fbqKind==='pollinator'?fbqIc('butterfly')+' Pollinator Flash Cards':fbqIc('cards')+' Study Flip';
   sQueue=shuffle(list);sIdx=0;sRound=1;sMissed=[];sTotal=sQueue.length;sDone=0;
   show('fbq-study');studyRender();
 };
 function studyRender(){
   const p=sQueue[sIdx];
-  flipped=false;$('fbq-flip').classList.remove('flipped');
+  flipped=false;$('fbq-flip').classList.remove('flipped');fbqFaceState();
   $('fbq-study-count').textContent='Card '+(sIdx+1)+' of '+sQueue.length;
   $('fbq-study-round').textContent='Round '+sRound;
   $('fbq-study-bar').style.width=(sDone/sTotal*100)+'%';$('fbq-study-bar').parentElement.setAttribute('aria-valuenow',Math.round(sTotal?sDone/sTotal*100:0));
@@ -1277,7 +1364,7 @@ function studyRender(){
   fbqAnnounce('Card '+(sIdx+1)+' of '+sQueue.length+(opts.hideName?'. Photo only — flip to reveal.':'. '+p.common+'.'));
 }
 window.fbqFlip=function(){
-  flipped=!flipped;$('fbq-flip').classList.toggle('flipped',flipped);
+  flipped=!flipped;$('fbq-flip').classList.toggle('flipped',flipped);fbqFaceState();
   if(mode==='study'){const p=sQueue[sIdx];if(p)fbqAnnounce(flipped?('Details for '+p.common+', '+p.sci):'Showing the photo');}
 };
 // "Another photo" button in the Study controls row — swaps the current card's photo
@@ -1332,7 +1419,7 @@ function studyResults(){
   $('fbq-res-sub').textContent=sTotal+(pollinator?' pollinators':' plants')+' sorted as “Know it” in '+sRound+' round'+(sRound>1?'s':'')+'.';
   $('fbq-res-misses').hidden=true;
   fbqShowScore({key:pollinator?'pollinator-study':'study',label:pollinator?'Pollinator Flash Cards':'Study Flip',score:sTotal*1000-sRound,disp:sTotal+' in '+sRound+' rd'+(sRound>1?'s':''),short:sTotal+'✓'});
-  const again=$('fbq-res-again');again.textContent=pollinator?'🐛 Study again':'🃏 Study again';again.onclick=()=>window.fbqStartStudy(pollinator?'pollinator':undefined);
+  const again=$('fbq-res-again');again.innerHTML=fbqIc(pollinator?'butterfly':'cards')+' Study again';again.onclick=()=>window.fbqStartStudy(pollinator?'pollinator':undefined);
 }
 
 /* ─── QUIZ ENGINE (Name That Plant + Feature Quiz) ─── */
@@ -1365,11 +1452,11 @@ function siteDistractor(x,p){
 }
 function siteHTML(p){
   const row=t=>'<div class="fbq-site-row">'+t+'</div>';
-  let h='<div class="fbq-site"><div class="fbq-site-h">🏡 The garden spot</div>';
-  if(p.sun&&p.sun!=='—')h+=row(sunEmoji(p.sun)+' '+esc(p.sun));
-  if(p.water&&p.water!=='—')h+=row(waterEmoji(p.water)+' '+esc(p.water)+' water');
-  if(p.soil&&p.soil!=='—')h+=row('🪨 '+esc(p.soil));
-  if(p.zone&&p.zone!=='—')h+=row('❄️ USDA zone '+esc(p.zone));
+  let h='<div class="fbq-site"><div class="fbq-site-h">'+fbqIc('pin')+' The garden spot</div>';
+  if(p.sun&&p.sun!=='—')h+=row(fbqIc(sunEmoji(p.sun))+' '+esc(p.sun));
+  if(p.water&&p.water!=='—')h+=row(fbqIc(waterEmoji(p.water))+' '+esc(p.water)+' water');
+  if(p.soil&&p.soil!=='—')h+=row(fbqIc('stone')+' '+esc(p.soil));
+  if(p.zone&&p.zone!=='—')h+=row(fbqIc('snow')+' USDA zone '+esc(p.zone));
   return h+'</div>';
 }
 // Odd One Out rounds: find a trait three plants share (canonically) that a
@@ -1389,7 +1476,7 @@ function oddRounds(list){
       if(share.length>=3&&odd.length)combos.push({share:share,odd:odd,desc:desc(share[0][key])});
     });
   });
-  [['deer_resistant','deer-resistant 🦌'],['fire_safe','fire-safe 🔥'],['drought_tolerant','drought-tolerant 💧']].forEach(pair=>{
+  [['deer_resistant','deer-resistant'],['fire_safe','fire-safe'],['drought_tolerant','drought-tolerant']].forEach(pair=>{
     const share=list.filter(p=>p[pair[0]]);
     const odd=list.filter(p=>!p[pair[0]]);
     if(share.length>=3&&odd.length)combos.push({share:share,odd:odd,desc:pair[1]});
@@ -1433,17 +1520,17 @@ function pollDistractors(p){
 }
 function pollIcon(v){
   const k=String(v).toLowerCase();
-  if(k.indexOf('bee')>-1&&k.indexOf('beetle')<0)return '🐝';
-  if(k.indexOf('hummingbird')>-1)return '🐦';
-  if(k.indexOf('butterfl')>-1)return '🦋';
-  if(k.indexOf('moth')>-1)return '🌙';
-  if(k.indexOf('caterpillar')>-1)return '🐛';
-  if(k.indexOf('beetle')>-1)return '🪲';
-  if(k.indexOf('wasp')>-1)return '🐝';
-  if(k.indexOf('bat')>-1)return '🦇';
-  if(k.indexOf('fly')>-1||k.indexOf('flies')>-1)return '🪰';
-  if(k.indexOf('bird')>-1)return '🐦';
-  return '🌸';
+  if(k.indexOf('bee')>-1&&k.indexOf('beetle')<0)return fbqIc('bee');
+  if(k.indexOf('hummingbird')>-1)return fbqIc('bird');
+  if(k.indexOf('butterfl')>-1)return fbqIc('butterfly');
+  if(k.indexOf('moth')>-1)return fbqIc('moon');
+  if(k.indexOf('caterpillar')>-1)return fbqIc('worm');
+  if(k.indexOf('beetle')>-1)return fbqIc('bug');
+  if(k.indexOf('wasp')>-1)return fbqIc('bee');
+  if(k.indexOf('bat')>-1)return fbqIc('bat');
+  if(k.indexOf('fly')>-1||k.indexOf('flies')>-1)return fbqIc('bug');
+  if(k.indexOf('bird')>-1)return fbqIc('bird');
+  return fbqIc('flower');
 }
 
 window.fbqStartQuiz=function(qm,kind){
@@ -1451,11 +1538,11 @@ window.fbqStartQuiz=function(qm,kind){
   qMode=qm||'name';
   const list=gameSource();
   if(qMode==='name'){
-    if(list.length<2){toast((fbqKind==='pollinator'?'Name that Pollinator':'Name That Plant')+' needs at least 2');return;}
+    if(list.length<2){toast((fbqKind==='pollinator'?'Name That Pollinator':'Name That Plant')+' needs at least 2');return;}
     qQueue=shuffle(list).map(p=>({p:p,f:null}));
   }else if(qMode==='poll'){
     const qs=list.filter(p=>Array.isArray(p.attracts)&&pollUsable(p).length&&pollDistractors(p).length);
-    if(qs.length<2){toast('Guess the guests! needs plants with “wildlife supported” data — add it in the Deck Builder');return;}
+    if(qs.length<2){toast('Guess the Guests! needs plants with “wildlife supported” data — add it in the Deck Builder');return;}
     qQueue=shuffle(qs).map(p=>({p:p,f:null,poll:true}));
   }else if(qMode==='site'){
     const qs=list.filter(p=>p.sun&&p.sun!=='—'&&p.water&&p.water!=='—'
@@ -1475,8 +1562,8 @@ window.fbqStartQuiz=function(qm,kind){
     qQueue=shuffle(qs);
   }
   mode='quiz';
-  var qTitles={name:'🔍 Name That Plant',poll:'🐞 Guess the guests!',site:'🏡 Right Plant, Right Place',odd:'🕵️ Odd One Out',feat:'🧠 Feature Quiz'};
-  $('fbq-quiz-title').textContent=(fbqKind==='pollinator')?'🦋 Name that Pollinator!':(qTitles[qMode]||'🔍 Name That Plant');
+  var qTitles={name:fbqIc('search')+' Name That Plant',poll:fbqIc('bug')+' Guess the Guests!',site:fbqIc('pin')+' Right Plant, Right Place',odd:fbqIc('question')+' Odd One Out',feat:fbqIc('list')+' Feature Quiz'};
+  $('fbq-quiz-title').innerHTML=(fbqKind==='pollinator')?fbqIc('butterfly')+' Name That Pollinator!':(qTitles[qMode]||qTitles.name);
   qIdx=0;qScore=0;qStreak=0;qBest=0;qMissedSci=new Set();qTotal=qQueue.length;qSkipped=0;
   show('fbq-quiz');quizRender();
 };
@@ -1486,7 +1573,7 @@ function quizRender(){
   $('fbq-quiz-count').textContent='Question '+(qIdx+1)+' of '+qQueue.length;
   $('fbq-quiz-bar').style.width=(qIdx/qQueue.length*100)+'%';$('fbq-quiz-bar').parentElement.setAttribute('aria-valuenow',Math.round(qQueue.length?qIdx/qQueue.length*100:0));
   $('fbq-quiz-score').textContent=qScore;
-  $('fbq-quiz-streak').textContent=qStreak>1?('🔥 '+qStreak+' streak'):'';
+  $('fbq-quiz-streak').innerHTML=qStreak>1?(fbqIc('flame')+' '+qStreak+' streak'):'';
   $('fbq-reveal').hidden=true;$('fbq-next-wrap').hidden=true;$('fbq-qcard').style.display='';
   let choices;
   if(q.odd){
@@ -1503,7 +1590,7 @@ function quizRender(){
     q.answer=p.sci;
   }else if(q.poll){
     // Guess the Pollinator — one wildlife category the plant supports vs three it doesn't
-    $('fbq-qprompt').innerHTML='🐞 Which of these does <b>'+esc(p.common)+'</b> support?';
+    $('fbq-qprompt').innerHTML=fbqIc('bug')+' Which of these does <b>'+esc(p.common)+'</b> support?';
     const correct=shuffle(pollUsable(p))[0];
     const dis=shuffle(pollDistractors(p)).slice(0,3);
     choices=shuffle([correct].concat(dis)).map(v=>({v:v,label:pollIcon(v)+' '+esc(v)}));
@@ -1518,7 +1605,7 @@ function quizRender(){
     q.answer=p.sci;
   }else{
     // Feature Quiz — distractor values drawn from other plants' labels
-    $('fbq-qprompt').innerHTML=q.f.ic+' What is the <b>'+esc(q.f.label)+'</b> of '+esc(p.common)+' (<i>'+esc(p.sci)+'</i>)?';
+    $('fbq-qprompt').innerHTML=fbqIc(q.f.ic)+' What is the <b>'+esc(q.f.label)+'</b> of '+esc(p.common)+' (<i>'+esc(p.sci)+'</i>)?';
     const correct=p[q.f.key];
     // distractors must differ in MEANING, not just wording — one choice per canonical value
     const seen=new Set([canonVal(correct)]);
@@ -1545,7 +1632,7 @@ function quizRender(){
     qp.classList.remove('fbq-photo-bg');
     qp.style.backgroundImage='';qp.removeAttribute('role');qp.removeAttribute('aria-label');
     qp.innerHTML=q.site?siteHTML(p)
-      :'<div class="fbq-site"><div class="fbq-site-h">🕵️ Odd one out</div><div class="fbq-site-row">Three of these plants share a trait — one doesn’t.</div></div>';
+      :'<div class="fbq-site"><div class="fbq-site-h">'+fbqIc('question')+' Odd one out</div><div class="fbq-site-row">Three of these plants share a trait — one doesn’t.</div></div>';
     $('fbq-quiz-photobtn').hidden=true;            // no plant photo on these question types
   }else{
     $('fbq-qphoto')._fbqLabel='Plant photo — identify it from the choices';
@@ -1587,7 +1674,7 @@ function quizAnswer(btn,q){
   }
   saveProgress();
   $('fbq-quiz-score').textContent=qScore;
-  $('fbq-quiz-streak').textContent=qStreak>1?('🔥 '+qStreak+' streak'):'';
+  $('fbq-quiz-streak').innerHTML=qStreak>1?(fbqIc('flame')+' '+qStreak+' streak'):'';
   $('fbq-next-wrap').hidden=false;
   const ans=(($('fbq-choices').querySelector('.fbq-choice.correct')||{}).textContent||'').replace(/^\s*[0-9]+\s*/,'').trim();
   fbqAnnounce(right?('Correct! '+ans):('Not quite. The correct answer is '+ans+'.'));
@@ -1619,10 +1706,10 @@ function quizResults(){
     const items=gamePool().filter(p=>qMissedSci.has(p.sci)).map(p=>'<li>'+esc(p.common)+' — <i>'+esc(p.sci)+'</i></li>').join('');
     missEl.innerHTML='<b>Worth another look:</b><ul>'+items+'</ul>';missEl.hidden=false;
   }else missEl.hidden=true;
-  const qLabel=pollinator?'Name that Pollinator!':(qm==='feat'?'Feature Quiz':(qm==='site'?'Right Plant, Right Place':(qm==='odd'?'Odd One Out':(qm==='poll'?'Guess the guests!':'Name That Plant'))));
+  const qLabel=pollinator?'Name That Pollinator!':(qm==='feat'?'Feature Quiz':(qm==='site'?'Right Plant, Right Place':(qm==='odd'?'Odd One Out':(qm==='poll'?'Guess the Guests!':'Name That Plant'))));
   fbqShowScore({key:pollinator?'pollinator-name':('quiz-'+qm),label:qLabel,score:pct*10000+qScore,disp:qScore+'/'+answered+' ('+pct+'%)',short:qScore+'/'+answered});
   const again=$('fbq-res-again');
-  again.textContent=(pollinator?'🐞':(qm==='feat'?'🧠':(qm==='site'?'🏡':(qm==='odd'?'🕵️':(qm==='poll'?'🐝':'🔍')))))+' Play again';
+  again.innerHTML=fbqIc(pollinator?'butterfly':(qm==='feat'?'list':(qm==='site'?'pin':(qm==='odd'?'question':(qm==='poll'?'bug':'search')))))+' Play again';
   again.onclick=()=>window.fbqStartQuiz(qm,pollinator?'pollinator':undefined);
 }
 
@@ -1696,7 +1783,7 @@ function matchResults(){
   $('fbq-res-sub').textContent='All '+mTotal+' pairs matched with '+mMisses+' miss'+(mMisses===1?'':'es')+' ('+acc+'% accuracy).';
   $('fbq-res-misses').hidden=true;
   fbqShowScore({key:'match',label:'Sci-Name Match',score:acc*1000-mMisses,disp:acc+'% · '+mMisses+' miss'+(mMisses===1?'':'es'),short:acc+'%'});
-  const again=$('fbq-res-again');again.textContent='🔗 Play again';again.onclick=window.fbqStartMatch;
+  const again=$('fbq-res-again');again.innerHTML=fbqIc('link')+' Play again';again.onclick=window.fbqStartMatch;
 }
 
 /* ─── WHAT BLOOMS NEXT (arrange plants in bloom order) ─── */
@@ -1782,7 +1869,7 @@ function bloomCheck(){
   Array.prototype.forEach.call($('fbq-bloom-grid').children,btn=>{
     const p=bBatch.find(x=>x.sci===btn.getAttribute('data-sci'));
     const el=btn.querySelector('.fbq-bloom-season');
-    el.textContent='🌸 '+(p.bloom_season||'—');el.hidden=false;
+    el.innerHTML=fbqIc('flower')+' '+esc(p.bloom_season||'—');el.hidden=false;
   });
   if(allRight){bScore++;$('fbq-bloom-score').textContent=bScore;}
   else{
@@ -1805,7 +1892,7 @@ function bloomResults(){
   $('fbq-res-sub').textContent=bScore+' of '+bRounds+' rounds in perfect bloom order.';
   $('fbq-res-misses').hidden=true;
   fbqShowScore({key:'bloom',label:'What Blooms Next',score:pct*10000+bScore,disp:bScore+'/'+bRounds+' ('+pct+'%)',short:bScore+'/'+bRounds});
-  const again=$('fbq-res-again');again.textContent='🌸 Play again';again.onclick=window.fbqStartBloom;
+  const again=$('fbq-res-again');again.innerHTML=fbqIc('flower')+' Play again';again.onclick=window.fbqStartBloom;
 }
 
 /* ─── DECK SHELF (load-only; decks are BUILT in the Deck Builder) ─── */
@@ -1885,7 +1972,7 @@ function fbqImportDeckJSON(pl,deckName){
     var src=Array.isArray(pl.pollinators)?pl.pollinators:(Array.isArray(pl.bugs)?pl.bugs:pl.p);
     var pollinators=src.map(fbqNormPollinator);
     fbqLoadPollinatorSet(pollinators,pl.n||pl.name||deckName||'Imported Pollinators');
-    toast('🐝 Loaded '+pollinators.length+' pollinators — play Pollinator Flash Cards or Name that Pollinator!');
+    toast('Loaded '+pollinators.length+' pollinators — play Pollinator Flash Cards or Name That Pollinator!');
     return true;
   }
   return importDeckPayload(pl);
@@ -1959,8 +2046,9 @@ function fbqDedupe(plants){
       var base=nominate[0];
       base.sci=String(base.sci).replace(/\s+(var\.|ssp\.|subsp\.)\s+[a-z-]+/i,'');
       nominate.slice(1).forEach(function(p){
-        ['description','height','spread','sun','water','soil','zone','sunset','community','bloom_season','bloom_color','wiki'].forEach(function(f){if((!base[f]||base[f]==='—')&&p[f]&&p[f]!=='—')base[f]=p[f];});
+        ['description','height','spread','sun','water','soil','zone','sunset','community','bloom_season','bloom_color','wiki','obligate','imageUrl','imageCaption'].forEach(function(f){if((!base[f]||base[f]==='—')&&p[f]&&p[f]!=='—')base[f]=p[f];});
         ['attracts','landscape_uses','ethnobotanical'].forEach(function(f){var s=base[f]||[];(p[f]||[]).forEach(function(x){if(s.indexOf(x)<0)s.push(x);});base[f]=s;});
+        if((!base.extra||!base.extra.length)&&p.extra&&p.extra.length)base.extra=p.extra;
         base.deer_resistant=base.deer_resistant||p.deer_resistant;base.fire_safe=base.fire_safe||p.fire_safe;base.drought_tolerant=base.drought_tolerant||p.drought_tolerant;
       });
       result.push(base);
@@ -2020,7 +2108,7 @@ function rowsToPollinators(rows){
 function fbqImportRows(rows,deckName){
   if(fbqRowsArePollinator(rows)){
     var pollinators=rowsToPollinators(rows);
-    if(pollinators){ fbqLoadPollinatorSet(pollinators,deckName); toast('🐛 Loaded '+pollinators.length+' pollinators — play Pollinator Flash Cards or Name that Pollinator!'); return true; }
+    if(pollinators){ fbqLoadPollinatorSet(pollinators,deckName); toast('Loaded '+pollinators.length+' pollinators — play Pollinator Flash Cards or Name That Pollinator!'); return true; }
     toast('Couldn’t find pollinator rows in that file'); return false;
   }
   var arr=rowsToPlants(rows);
@@ -2051,10 +2139,19 @@ function rowsToPlants(rows){
     attr:col('wildlife supported','wildlife','attracts (semicolon-separated)','attracts wildlife','attracts','pollinators','pollinator','wildlife visitors','flower visitors','visitors','supports','attracts / supports'),
     deer:col('deer resistant'),fire:col('fire safe'),drought:col('drought tolerant'),
     special:col('special uses'),uses:col('landscape uses (semicolon-separated)','landscape uses'),
-    ethn:col('ethnobotanical uses (semicolon-separated)','ethnobotanical'),wiki:col('wikipedia article')};
+    ethn:col('ethnobotanical uses (semicolon-separated)','ethnobotanical'),wiki:col('wikipedia article'),
+    oblig:col('obligate pollinator','obligate pollinators'),img:col('image url','photo url','image'),cap:col('image caption','photo credit','image credit')};
   // open interpretation: if no named wildlife column matched, grab any header that
   // mentions wildlife / pollinators / attracts / visitors
   if(g.attr<0)g.attr=hdr.findIndex(function(x){return /wildlife|pollinat|attract|visitor/.test(x);});
+  // every other column (from Calscape, CalFlora, a nursery sheet…) is kept as "More details"
+  // on the card back, so no information in an exported list is lost. Sales and photo-file
+  // columns are left out: they describe stock, not the plant.
+  var usedCols={};usedCols[iCommon]=1;usedCols[iSci]=1;
+  Object.keys(g).forEach(function(k){if(g[k]>=0)usedCols[g[k]]=1;});
+  var skipCol=/^(price|cost|container|pot size|quantity|qty|stock|sku|image alt|alt text|image url|photo url|thumbnail)\b/;
+  var extraCols=[];
+  hdr.forEach(function(x,i){if(!usedCols[i]&&x&&!skipCol.test(x))extraCols.push({i:i,label:String(rows[h][i]).trim()});});
   var yes=function(v){return !!v&&['yes','true','1','y'].indexOf(String(v).trim().toLowerCase())>-1;};
   var semi=function(v){return v?String(v).split(/[;,]/).map(function(s){return s.trim();}).filter(Boolean):[];};
   var val=function(row,i){return (i>=0&&row[i]!=null&&String(row[i]).trim()!=='')?String(row[i]).trim():'';};
@@ -2080,7 +2177,10 @@ function rowsToPlants(rows){
       bloom_season:val(row,g.bs)||'—',bloom_color:val(row,g.bc)||'—',
       attracts:attracts,
       deer_resistant:deer,fire_safe:g.fire>=0?yes(row[g.fire]):false,drought_tolerant:drought,
-      landscape_uses:uses,ethnobotanical:g.ethn>=0?semi(row[g.ethn]):[]});
+      landscape_uses:uses,ethnobotanical:g.ethn>=0?semi(row[g.ethn]):[],
+      obligate:val(row,g.oblig),
+      imageUrl:/^https:\/\//i.test(val(row,g.img))?val(row,g.img):'',imageCaption:val(row,g.cap),
+      extra:extraCols.map(function(c){var v=val(row,c.i);return v?[c.label,v.slice(0,500)]:null;}).filter(Boolean)});
   }
   return out.length?fbqDedupe(out):null;
 }
@@ -2158,6 +2258,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key, isNext=(e.code==='Space'||k===' '||k==='Enter');
   if(mode==='study'){
     // Space / Enter / F / ↑ / ↓ = flip · 1 or ← = still learning · 2 or → = know it
+    if(flipped&&(k==='PageDown'||k==='PageUp')){const b=document.querySelector('#fbq-back .fbq-back-body');if(b){e.preventDefault();b.scrollTop+=(k==='PageDown'?1:-1)*b.clientHeight*.8;}return;}
     if(isNext||k==='f'||k==='F'||k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();window.fbqFlip();}
     else if(k==='1'||k==='ArrowLeft'||k==='s'||k==='S'){e.preventDefault();window.fbqMark(false);}
     else if(k==='2'||k==='ArrowRight'||k==='k'||k==='K'){e.preventDefault();window.fbqMark(true);}
@@ -2189,7 +2290,7 @@ function toast(msg){const t=$('fbq-toast');t.textContent=msg;t.classList.add('sh
 /* ─── Init ─── */
 loadState();
 loadLibrary();
-(function(){ var moved=fbqCleanupMisfiledPollinators(); if(moved) setTimeout(function(){toast('🐝 Moved '+moved+' pollinator card'+(moved>1?'s':'')+' out of your plant decks');},600); })();
+(function(){ var moved=fbqCleanupMisfiledPollinators(); if(moved) setTimeout(function(){toast('Moved '+moved+' pollinator card'+(moved>1?'s':'')+' out of your plant decks');},600); })();
 loadDeckFromHash();     // an older deck-share link still lands with the deck ready
 renderDeckBar();
 renderHome();
@@ -2212,6 +2313,52 @@ renderHome();
   if(history.replaceState)history.replaceState(null,'',location.pathname+location.search);
   if(go){try{go();}catch(e){}}
 })();
+// ─── "More below" cues on scrolling card backs ───────────────────────────
+// Card backs (study cards, and the full card shown after a wrong answer) scroll
+// when a plant has lots of data. Each scrolling area gets: a visible scrollbar,
+// a fade with a "More below" button while there is more to read, keyboard focus
+// (arrow keys / Page Down scroll it) and a label that says it scrolls.
+function fbqFaceState(){
+  const fr=$('fbq-front'),bk=$('fbq-back');
+  if(fr)fr.setAttribute('aria-hidden',flipped?'true':'false');
+  if(bk)bk.setAttribute('aria-hidden',flipped?'false':'true');
+  fbqScrollCues();
+}
+function fbqCueUpdate(b){
+  const more=b.scrollHeight-b.clientHeight>6, atEnd=b.scrollTop+b.clientHeight>=b.scrollHeight-6;
+  const face=b.closest('.fbq-face'), hidden=face&&face.getAttribute('aria-hidden')==='true';
+  b.classList.toggle('fbq-scrolls',more);
+  b.classList.toggle('fbq-more',more&&!atEnd);
+  if(more&&!hidden){
+    b.setAttribute('tabindex','0');b.setAttribute('role','region');
+    const name=(face&&face.querySelector('.fbq-common')||{}).textContent||'Plant';
+    b.setAttribute('aria-label',name+' details. Scrolls: use the arrow keys or Page Down to read more.');
+  }else{b.removeAttribute('tabindex');b.removeAttribute('role');b.removeAttribute('aria-label');}
+}
+function fbqScrollCues(){
+  Array.prototype.forEach.call(document.querySelectorAll('#fbq-app .fbq-back-body'),b=>{
+    if(!b._fbqCue){
+      b._fbqCue=true;
+      const cue=document.createElement('div');cue.className='fbq-more-cue';
+      cue.innerHTML='<span class="fbq-more-pill" aria-hidden="true">More below '+fbqIc('down')+'</span>';
+      cue.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
+        const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try{b.scrollBy({top:b.clientHeight*.8,behavior:reduce?'auto':'smooth'});}catch(x){b.scrollTop+=b.clientHeight*.8;}});
+      b.appendChild(cue);
+      b.addEventListener('scroll',()=>fbqCueUpdate(b),{passive:true});
+      // let the arrow / page keys scroll this area instead of flipping the card
+      b.addEventListener('keydown',e=>{if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End)$/.test(e.key))e.stopPropagation();});
+    }
+    fbqCueUpdate(b);
+  });
+}
+(function(){
+  const app=document.getElementById('fbq-app');if(!app)return;
+  let t=0;const later=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(fbqScrollCues);};
+  if(window.MutationObserver)new MutationObserver(later).observe(app,{childList:true,subtree:true});
+  window.addEventListener('resize',later);
+  fbqFaceState();
+})();
 // hide purely-decorative emoji from screen readers (the text labels carry the meaning)
 Array.prototype.forEach.call(document.querySelectorAll('#fbq-app .fbq-mi,#fbq-app .fbq-feat-chip,#fbq-app .fbq-cart-loaded,#fbq-app .fbq-streak'),el=>el.setAttribute('aria-hidden','true'));
 })();
@@ -2219,16 +2366,26 @@ Array.prototype.forEach.call(document.querySelectorAll('#fbq-app .fbq-mi,#fbq-ap
 
 
     <style>
-      body { background: mintcream; margin: 0; }
+      body { background: #fff; margin: 0; }
+/* ─── BRAND TOKENS ───────────────────────────────────────────────────────────
+   The whole arcade is drawn from these few values: black ink, white paper and
+   thin lines, so the plant photos carry the colour. To rebrand (for example as
+   Volta's Gardens), change the fonts here, then the HEADER and FOOTER blocks. */
+:root{
+  --fb-ink:#111; --fb-paper:#fff; --fb-muted:#4d4d4d; --fb-soft:#f3f3f3; --fb-hair:#cfcfcf;
+  --fb-line:1px;
+  --fb-font-head:Georgia,"Times New Roman",serif;
+  --fb-font-body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
 /* ─── SCOPE: everything inside #fbq-app ─────────────────────────────────── */
 #fbq-app{
-  --g:#2b707d; --gd:#1e5260; --gl:#e0f0f3; --gp:#f0f8f9;
-  --gold:#c9962e; --goldl:#fdf6e6;
-  --cr:#f7f4ee; --tx:#17262b; --mu:#455a5e; --br:#bcd6da;
-  --bad:#b03030; --badl:#fdf0ef; --ok:#2e7d4f; --okl:#e9f6ee;
-  font-family:Georgia,serif; font-size:15px; line-height:1.45; color:var(--tx);
-  background:var(--cr); border-radius:10px; overflow:hidden;
-  max-width:900px; margin: 2em auto;
+  --g:var(--fb-ink); --gd:var(--fb-ink); --gl:var(--fb-soft); --gp:#fafafa;
+  --gold:var(--fb-ink); --goldl:var(--fb-soft);
+  --cr:var(--fb-paper); --tx:var(--fb-ink); --mu:var(--fb-muted); --br:var(--fb-ink);
+  --bad:var(--fb-ink); --badl:var(--fb-paper); --ok:var(--fb-ink); --okl:var(--fb-soft);
+  font-family:var(--fb-font-head); font-size:16px; line-height:1.5; color:var(--tx);
+  background:var(--cr); overflow:hidden;
+  max-width:960px; margin: 1.5em auto;
 }
 #fbq-app *,#fbq-app *::before,#fbq-app *::after{box-sizing:border-box;margin:0;padding:0}
 #fbq-app [hidden]{display:none !important}
@@ -2624,6 +2781,452 @@ Array.prototype.forEach.call(document.querySelectorAll('#fbq-app .fbq-mi,#fbq-ap
 #fbq-app .fbq-de-kind{font-size:1rem}
 #fbq-app .fbq-de-name{flex:1;min-width:150px;padding:.35rem .5rem;border:1.5px solid var(--br);border-radius:6px;font-family:Georgia,serif;font-size:.85rem;color:var(--tx)}
 #fbq-app .fbq-de-empty{font-family:sans-serif;font-size:.72rem;color:var(--mu)}
+
+/* ─── CLEAN LINE THEME ──────────────────────────────────────────────────────
+   Thin black lines on white, no gradients or drop shadows, larger text.
+   Everything above still sets the layout; these rules only restyle it. */
+#fbq-app .fbq-ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#fbq-app,#fbq-app p,#fbq-app .fbq-btn,#fbq-app .fbq-btn-ghost,#fbq-app .fbq-mode p,#fbq-app .fbq-stat,#fbq-app .fbq-gamebar,
+#fbq-app .fbq-cell,#fbq-app .fbq-badge,#fbq-app .fbq-flipnote,#fbq-app .fbq-qprompt,#fbq-app .fbq-help,#fbq-app .fbq-playopts,
+#fbq-app .fbq-dash-readout,#fbq-app .fbq-dm-sec,#fbq-app .fbq-feat-chip,#fbq-app .fbq-mode-score,#fbq-app .fbq-kbhint,
+#fbq-app .fbq-back-foot,#fbq-app .fbq-ethno,#fbq-app .fbq-site,#fbq-app .fbq-results p,#fbq-app .fbq-misses,#fbq-app .fbq-hiscore,
+#fbq-app .fbq-toast,#fbq-app .fbq-sm-text,#fbq-app .fbq-sm-note,#fbq-app .fbq-bloom-season,#fbq-app .fbq-bloom-answer,#fbq-app kbd{font-family:var(--fb-font-body)}
+/* app header */
+#fbq-app .fbq-hdr{background:var(--fb-paper);color:var(--fb-ink);border-bottom:var(--fb-line) solid var(--fb-ink);padding:1.1rem 1.4rem}
+#fbq-app .fbq-brand h2{font-size:1.6rem;letter-spacing:0;color:var(--fb-ink);line-height:1.2}
+#fbq-app .fbq-brand p{font-size:.92rem;color:var(--fb-muted);font-family:var(--fb-font-body);margin-top:4px}
+/* buttons: outlined, or solid black for the main action */
+#fbq-app .fbq-btn{border-radius:4px;border-width:var(--fb-line);font-size:.92rem;padding:.5rem 1rem;font-family:var(--fb-font-body);font-weight:500}
+#fbq-app .fbq-btn-primary,#fbq-app .fbq-btn-know{background:var(--fb-ink);border-color:var(--fb-ink);color:var(--fb-paper);font-size:.95rem}
+#fbq-app .fbq-btn-primary:hover,#fbq-app .fbq-btn-know:hover{background:#333}
+#fbq-app .fbq-btn-share,#fbq-app .fbq-btn-outline,#fbq-app .fbq-btn-ghost,#fbq-app .fbq-btn-learn,#fbq-app .fbq-btn-danger{background:var(--fb-paper);border-color:var(--fb-ink);color:var(--fb-ink);box-shadow:none;font-weight:500;font-size:.92rem}
+#fbq-app .fbq-btn-share:hover,#fbq-app .fbq-btn-outline:hover,#fbq-app .fbq-btn-ghost:hover,#fbq-app .fbq-btn-learn:hover{background:var(--fb-soft);border-color:var(--fb-ink);color:var(--fb-ink)}
+#fbq-app .fbq-btn-danger:hover{background:var(--fb-ink);color:var(--fb-paper)}
+#fbq-app .fbq-btn-sm{font-size:.82rem;padding:.35rem .7rem}
+/* game tiles */
+#fbq-app .fbq-wrap{max-width:900px;padding:1.4rem}
+#fbq-app .fbq-modes{gap:.9rem}
+#fbq-app .fbq-mode,#fbq-app .fbq-mode-wide,#fbq-app .fbq-mode-pollinator,#fbq-app .fbq-mode-featured{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);border-radius:4px;box-shadow:none}
+#fbq-app .fbq-mode:hover,#fbq-app .fbq-mode-wide:hover,#fbq-app .fbq-mode-pollinator:hover,#fbq-app .fbq-mode-featured:hover{border-color:var(--fb-ink);box-shadow:inset 0 0 0 1px var(--fb-ink);background:var(--fb-paper)}
+#fbq-app .fbq-mode .fbq-mi{font-size:1.5rem;width:auto;color:var(--fb-ink)}
+#fbq-app .fbq-mode h3{font-size:1.12rem;color:var(--fb-ink)}
+#fbq-app .fbq-mode p{font-size:.95rem;color:var(--fb-muted);line-height:1.5}
+#fbq-app .fbq-feat-chip,#fbq-app .fbq-feat-chip-new,#fbq-app .fbq-feat-chip-pollinator{background:var(--fb-paper);color:var(--fb-ink);border:var(--fb-line) solid var(--fb-ink);border-radius:3px;font-size:.68rem;padding:2px 8px;display:inline-flex;align-items:center;gap:5px}
+#fbq-app .fbq-mode-score{background:var(--fb-paper);color:var(--fb-ink);border:var(--fb-line) solid var(--fb-ink);font-size:.74rem;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+#fbq-app .fbq-mode-score.empty{color:var(--fb-muted);border-color:var(--fb-hair);border-style:solid}
+#fbq-app .fbq-mode .fbq-mi-img{filter:grayscale(1) contrast(1.2)}
+#fbq-app .fbq-warn{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);color:var(--fb-ink);border-radius:4px;font-size:.9rem}
+/* play settings + deck console: plain panels with one thin outline */
+#fbq-app .fbq-playopts,#fbq-app .fbq-dash{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);border-radius:4px;box-shadow:none;font-size:.95rem}
+#fbq-app .fbq-playopts input{accent-color:var(--fb-ink)}
+#fbq-app .fbq-dash-toggle{background:var(--fb-paper);color:var(--fb-ink);border:var(--fb-line) solid var(--fb-ink);border-radius:4px;box-shadow:none;font-family:var(--fb-font-body);font-size:.92rem;padding:.45rem .7rem .45rem 1rem}
+#fbq-app .fbq-dash-toggle:hover{background:var(--fb-soft)}
+#fbq-app .fbq-dash-toggle-arrow{font-size:1.1rem;line-height:1;transition:transform .2s}
+#fbq-app .fbq-dash-toggle[aria-expanded="false"] .fbq-dash-toggle-arrow{transform:rotate(180deg)}
+#fbq-app .fbq-dm-panel{background:var(--fb-paper);border:none;border-top:var(--fb-line) solid var(--fb-hair);border-radius:0;box-shadow:none}
+#fbq-app .fbq-dm-sec{font-size:.78rem;color:var(--fb-ink);display:flex;align-items:center;gap:6px;padding:.6rem .6rem .1rem}
+#fbq-app #fbq-dm-pollinator{border-top:var(--fb-line) solid var(--fb-hair)}
+#fbq-app .fbq-dash-readout{background:var(--fb-paper);color:var(--fb-ink);border-top:var(--fb-line) solid var(--fb-hair);border-radius:0;box-shadow:none;padding:.7rem .2rem 0;font-size:.9rem}
+#fbq-app .fbq-dash-readout .fbq-nowplaying{color:var(--fb-ink);font-size:.92rem}
+#fbq-app .fbq-dash-readout .fbq-nowplaying b,#fbq-app .fbq-dash-readout .fbq-stat b{color:var(--fb-ink)}
+#fbq-app .fbq-dash-readout .fbq-stat{color:var(--fb-muted);font-size:.86rem}
+#fbq-app .fbq-deck-editor{background:var(--fb-paper);border-top:var(--fb-line) solid var(--fb-hair)}
+#fbq-app .fbq-de-title{font-size:.88rem}
+#fbq-app .fbq-de-name{border:var(--fb-line) solid var(--fb-ink);border-radius:3px;font-size:.95rem}
+/* deck cartridges, drawn as line art: an outlined shell, ridged grip, label window and connector */
+#fbq-app .fbq-cart-body{background:var(--fb-paper);clip-path:none;border:var(--fb-line) solid var(--fb-ink);border-radius:8px 8px 3px 3px;box-shadow:none}
+#fbq-app .fbq-cart-stage::before{background:var(--fb-paper);clip-path:none;border:var(--fb-line) solid var(--fb-ink);border-top:none;border-radius:0 0 4px 4px;box-shadow:none;left:18%;right:18%;bottom:-11px;height:12px}
+#fbq-app .fbq-cart-stage::after{display:none}
+#fbq-app .fbq-cart-top{background:repeating-linear-gradient(var(--fb-ink) 0 1px,transparent 1px 4px);box-shadow:none;opacity:.55;height:14px}
+#fbq-app .fbq-cart-oval{background:none;border:var(--fb-line) solid var(--fb-ink);box-shadow:none;height:9px}
+#fbq-app .fbq-cart-window{border:var(--fb-line) solid var(--fb-ink);border-radius:2px;box-shadow:none}
+#fbq-app .fbq-cart-photo{background-color:var(--fb-soft);background-image:none}
+#fbq-app .fbq-cart:hover .fbq-cart-body,#fbq-app .fbq-cart:focus-visible .fbq-cart-body,
+#fbq-app .fbq-cart:hover .fbq-cart-stage::before,#fbq-app .fbq-cart:focus-visible .fbq-cart-stage::before{transform:translateY(-4px)}
+#fbq-app .fbq-cart.active .fbq-cart-body{border-width:2px}
+#fbq-app .fbq-cart.active .fbq-cart-body,#fbq-app .fbq-cart.active .fbq-cart-stage::before,
+#fbq-app .fbq-cart.active:hover .fbq-cart-body,#fbq-app .fbq-cart.active:focus-visible .fbq-cart-body,
+#fbq-app .fbq-cart.active:hover .fbq-cart-stage::before,#fbq-app .fbq-cart.active:focus-visible .fbq-cart-stage::before{transform:translateY(-6px)}
+#fbq-app .fbq-cart:focus-visible .fbq-cart-body{outline:3px solid var(--fb-ink);outline-offset:3px}
+#fbq-app .fbq-cart-caption{margin-top:1.2rem}
+#fbq-app .fbq-cart-loaded{background:var(--fb-ink);color:var(--fb-paper);border-radius:3px;box-shadow:none;font-size:.66rem}
+#fbq-app .fbq-cart-full,#fbq-app .fbq-cart-pollinator .fbq-cart-full{color:var(--fb-ink);font-size:.92rem}
+#fbq-app .fbq-cart-count,#fbq-app .fbq-cart-pollinator .fbq-cart-count{color:var(--fb-muted);font-size:.78rem;font-weight:normal;font-family:var(--fb-font-body)}
+/* game screens */
+#fbq-app .fbq-gamebar{background:var(--fb-paper);border-bottom:var(--fb-line) solid var(--fb-hair);font-size:.9rem;color:var(--fb-muted)}
+#fbq-app .fbq-gtitle{font-size:1.25rem;color:var(--fb-ink);padding-top:1rem}
+#fbq-app .fbq-prog-track{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);border-radius:0;height:8px}
+#fbq-app .fbq-prog-bar{background:var(--fb-ink);border-radius:0}
+#fbq-app .fbq-streak{color:var(--fb-ink);display:inline-flex;align-items:center;gap:4px}
+#fbq-app .fbq-face,#fbq-app .fbq-qcard{border:var(--fb-line) solid var(--fb-ink);border-radius:4px;box-shadow:none}
+#fbq-app .fbq-photo,#fbq-app .fbq-qphoto{background:var(--fb-soft)}
+#fbq-app .fbq-noimg{font-size:3rem;opacity:1;color:var(--fb-muted)}
+#fbq-app .fbq-noimg-info{color:var(--fb-ink);font-size:.82rem;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px}
+#fbq-app .fbq-photo-hint{color:var(--fb-ink);font-size:.86rem}
+#fbq-app .fbq-credit{font-size:.62rem;background:rgba(0,0,0,.66)}
+#fbq-app .fbq-namebar,#fbq-app .fbq-back-head{background:var(--fb-paper);color:var(--fb-ink);border-top:var(--fb-line) solid var(--fb-ink)}
+#fbq-app .fbq-back-head{border-top:none;border-bottom:var(--fb-line) solid var(--fb-ink);padding:.75rem 1rem}
+#fbq-app .fbq-namebar .fbq-common,#fbq-app .fbq-back-head .fbq-common{font-size:1.3rem;line-height:1.2}
+#fbq-app .fbq-namebar .fbq-sci,#fbq-app .fbq-back-head .fbq-sci{font-size:.95rem;opacity:1;color:var(--fb-muted)}
+#fbq-app .fbq-namebar .fbq-hint{opacity:1;color:var(--fb-muted);font-size:.78rem;font-family:var(--fb-font-body)}
+/* card back: every field, grouped under small section headings */
+#fbq-app .fbq-back-body{padding:.8rem 1rem}
+#fbq-app .fbq-desc{font-size:.95rem;line-height:1.5;margin-bottom:.4rem}
+#fbq-app .fbq-sec{border-top:var(--fb-line) solid var(--fb-hair);padding:.55rem 0 .15rem}
+#fbq-app .fbq-sec-h{font-family:var(--fb-font-body);font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--fb-ink);margin-bottom:.35rem}
+#fbq-app .fbq-igrid{gap:.45rem .8rem;margin-bottom:.35rem}
+#fbq-app .fbq-cell{font-size:.88rem;line-height:1.35;gap:8px}
+#fbq-app .fbq-cell .ic{color:var(--fb-ink);font-size:1.05rem;line-height:1}
+#fbq-app .fbq-cell .lbl,#fbq-app .fbq-more-row .lbl{font-size:.68rem;letter-spacing:.06em;color:var(--fb-muted);margin-bottom:1px}
+#fbq-app .fbq-more-row{font-family:var(--fb-font-body);font-size:.88rem;line-height:1.35;margin-bottom:.4rem}
+#fbq-app .fbq-more-row .lbl{display:block;text-transform:uppercase}
+#fbq-app .fbq-badges{margin:.3rem 0 .35rem}
+#fbq-app .fbq-badge{background:var(--fb-paper);color:var(--fb-ink);border:var(--fb-line) solid var(--fb-ink);border-radius:3px;font-size:.8rem;padding:2px 8px;display:inline-flex;align-items:center;gap:5px}
+#fbq-app .fbq-ethno{border-top:none;padding-top:0;font-size:.88rem;color:var(--fb-ink)}
+#fbq-app .fbq-wiki{display:inline-flex;align-items:center;gap:6px;margin:.5rem 0 .2rem;font-family:var(--fb-font-body);font-size:.88rem;color:var(--fb-ink);text-decoration:underline;text-underline-offset:3px}
+#fbq-app .fbq-back-foot{font-size:.7rem;border-top:var(--fb-line) solid var(--fb-hair)}
+#fbq-app .fbq-flipnote{font-size:.85rem}
+#fbq-app .fbq-study-sep{border-top-color:var(--fb-hair)}
+/* quizzes: right answers turn solid black with a tick; wrong ones get a dashed outline and a cross */
+#fbq-app .fbq-qprompt{font-size:.98rem;color:var(--fb-ink)}
+#fbq-app .fbq-choice,#fbq-app .fbq-mbtn,#fbq-app .fbq-bloom-card{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);border-radius:4px;font-size:1rem;color:var(--fb-ink)}
+#fbq-app .fbq-choice:hover:not(:disabled),#fbq-app .fbq-mbtn:hover:not(:disabled),#fbq-app .fbq-bloom-card:hover{background:var(--fb-soft);border-color:var(--fb-ink)}
+#fbq-app .fbq-choice.correct,#fbq-app .fbq-bloom-card.done{background:var(--fb-ink);color:var(--fb-paper);border-color:var(--fb-ink)}
+#fbq-app .fbq-choice.correct .fbq-key{background:var(--fb-paper);color:var(--fb-ink)}
+#fbq-app .fbq-choice.wrong,#fbq-app .fbq-bloom-card.bad,#fbq-app .fbq-mbtn.bad{background:var(--fb-paper);color:var(--fb-ink);border:2px dashed var(--fb-ink)}
+#fbq-app .fbq-mbtn.sel{background:var(--fb-soft);box-shadow:inset 0 0 0 1px var(--fb-ink)}
+#fbq-app .fbq-mbtn.done{background:var(--fb-soft);border-color:var(--fb-hair);opacity:.75}
+#fbq-app .fbq-bloom-card.done .fbq-bloom-season{color:var(--fb-paper)}
+#fbq-app .fbq-key,#fbq-app .fbq-bloom-key,#fbq-app .fbq-bloom-ord{background:var(--fb-ink);color:var(--fb-paper);border-radius:3px;box-shadow:none}
+#fbq-app .fbq-bloom-ord{border-radius:50%}
+#fbq-app kbd{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);color:var(--fb-ink);border-radius:3px}
+#fbq-app .fbq-site-row,#fbq-app .fbq-oddwhy,#fbq-app .fbq-bloom-answer,#fbq-app .fbq-misses,#fbq-app .fbq-hs-board,#fbq-app .fbq-hs-save,#fbq-app .fbq-legend{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-ink);border-radius:4px;color:var(--fb-ink)}
+#fbq-app .fbq-site{font-size:1rem}
+#fbq-app .fbq-site-h{font-size:.72rem;color:var(--fb-ink);display:flex;align-items:center;gap:6px}
+#fbq-app .fbq-site-row{display:flex;align-items:center;gap:8px}
+/* results */
+#fbq-app .fbq-results .fbq-big{font-size:3rem;color:var(--fb-ink)}
+#fbq-app .fbq-results h3{font-size:1.5rem}
+#fbq-app .fbq-results p{font-size:.95rem}
+#fbq-app .fbq-rank-row{background:var(--fb-paper);border:var(--fb-line) solid var(--fb-hair);border-radius:4px}
+#fbq-app .fbq-rank-row span.on{outline:2px solid var(--fb-ink)}
+#fbq-app .fbq-hs-title{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.86rem}
+#fbq-app .fbq-hs-list li{font-size:.9rem;border-top-color:var(--fb-hair)}
+#fbq-app .fbq-hs-list li.me{background:var(--fb-soft)}
+#fbq-app .fbq-hs-sc{color:var(--fb-ink)}
+#fbq-app .fbq-hs-entry input{border:var(--fb-line) solid var(--fb-ink);border-radius:3px;color:var(--fb-ink)}
+#fbq-app .fbq-toast{background:var(--fb-ink);border-radius:4px;font-size:.9rem}
+/* help + share dialog */
+#fbq-app .fbq-help{border-top:var(--fb-line) solid var(--fb-hair);max-width:900px}
+#fbq-app .fbq-help>summary{font-size:1.15rem;color:var(--fb-ink)}
+#fbq-app .fbq-help>summary::before{color:var(--fb-ink)}
+#fbq-app .fbq-help ol,#fbq-app .fbq-legend ul{font-size:.95rem;color:var(--fb-ink)}
+#fbq-app .fbq-help code{background:var(--fb-soft)}
+#fbq-app .fbq-legend-h{display:flex;align-items:center;gap:6px;font-size:1rem}
+#fbq-app .fbq-help-foot{font-size:.86rem}
+#fbq-app .fbq-sm-backdrop{background:rgba(0,0,0,.45)}
+#fbq-app .fbq-sm-box{border:var(--fb-line) solid var(--fb-ink);border-radius:4px;box-shadow:none}
+#fbq-app .fbq-sm-title{color:var(--fb-ink)}
+#fbq-app .fbq-sm-text{border:var(--fb-line) solid var(--fb-ink);border-radius:3px;font-size:.95rem}
+#fbq-app .fbq-sm-text:focus{outline-color:var(--fb-ink)}
+#fbq-app .fbq-sm-note{color:var(--fb-ink)}
+#fbq-app .fbq-sm-x{color:var(--fb-ink)}
+/* keyboard focus: a thick black ring with a gap, visible on white and on black buttons */
+#fbq-app a:focus-visible,#fbq-app button:focus-visible,#fbq-app [tabindex]:focus-visible,#fbq-app input:focus-visible,#fbq-app summary:focus-visible{outline:3px solid var(--fb-ink);outline-offset:3px}
+#fbq-app .fbq-flip:focus-visible{outline:3px solid var(--fb-ink)}
+/* card backs that scroll: always-visible thin scrollbar, a fade and a "More below" button */
+#fbq-app .fbq-back-body{position:relative;min-height:0;scrollbar-width:thin;scrollbar-color:var(--fb-ink) var(--fb-soft);overscroll-behavior:contain}
+#fbq-app .fbq-back-body::-webkit-scrollbar{width:8px}
+#fbq-app .fbq-back-body::-webkit-scrollbar-track{background:var(--fb-soft);border-left:1px solid var(--fb-hair)}
+#fbq-app .fbq-back-body::-webkit-scrollbar-thumb{background:var(--fb-ink);border-radius:0}
+#fbq-app .fbq-more-cue{position:sticky;bottom:0;height:3.4rem;margin:-3.4rem -1rem 0;display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:.55rem;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--fb-paper) 70%);pointer-events:none;opacity:0;visibility:hidden}
+#fbq-app .fbq-back-body.fbq-more .fbq-more-cue{opacity:1;visibility:visible}
+#fbq-app .fbq-more-pill{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;font:600 .8rem/1 var(--fb-font-body);
+  color:var(--fb-paper);background:var(--fb-ink);border:1px solid var(--fb-ink);border-radius:999px;padding:.4rem .8rem}
+#fbq-app .fbq-more-pill .fbq-ic{width:1em;height:1em}
+#fbq-app .fbq-back-body.fbq-scrolls{border-bottom:1px solid var(--fb-hair)}
+#fbq-app .fbq-back-body[tabindex]:focus-visible{outline:3px solid var(--fb-ink);outline-offset:-3px}
+@media(max-width:520px){
+  #fbq-app .fbq-brand h2{font-size:1.3rem}
+  #fbq-app .fbq-wrap{padding:1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #fbq-app .fbq-cart .fbq-cart-body,#fbq-app .fbq-cart .fbq-cart-stage::before,#fbq-app .fbq-cart:hover .fbq-cart-body,#fbq-app .fbq-cart:hover .fbq-cart-stage::before,#fbq-app .fbq-cart.active .fbq-cart-body,#fbq-app .fbq-cart.active .fbq-cart-stage::before{transform:none!important}
+}
+/* ─── VOLTA'S GARDENS STITCHED THEME ────────────────────────────────────────
+   Muslin ground, sewn labels and flannel bands, dashed running stitches and a
+   sewn patch for every game. Colours and type come from the Volta's Gardens
+   brand guide. Everything above still sets the layout; these rules restyle it.
+   Rule of thumb: text never sits straight on flannel, only on a sewn label. */
+:root{
+  --fb-ink:#2a221c; --fb-paper:#fffaf1; --fb-muted:#5b4d40; --fb-soft:#f6efe2; --fb-hair:#d9cbb4;
+  --fb-font-head:"Baskervville",Georgia,"Times New Roman",serif;
+  --fb-font-body:"Mulish",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --vg-muslin:#f6efe2; --vg-label:#fffaf1; --vg-teal:#2b707d; --vg-teal-text:#2b707d; --vg-gold:#e0a32e;
+  --vg-terra:#c0612f; --vg-terra-text:#9a4620; --vg-rose:#d99a8f; --vg-forest:#54603c; --vg-sage:#a8b884;
+  --vg-wool:#2e2a26; --vg-cream:#fbf6ec;
+  --vg-shadow:0 1px 0 rgba(42,34,28,.12),0 8px 18px -10px rgba(42,34,28,.45);
+  --vg-press:inset 0 2px 0 rgba(42,34,28,.25);
+  --vg-fuzz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vg-twill:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px);
+  --vg-weave:repeating-linear-gradient(0deg,rgba(42,34,28,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(42,34,28,.035) 0 1px,transparent 1px 3px);
+  --vg-fl-heritage:var(--vg-fuzz),var(--vg-twill),
+    repeating-linear-gradient(90deg,transparent 0 22px,rgba(224,163,46,.8) 22px 24px,transparent 24px 30px,rgba(84,96,60,.62) 30px 54px,transparent 54px 68px),
+    repeating-linear-gradient(0deg,transparent 0 22px,rgba(224,163,46,.8) 22px 24px,transparent 24px 30px,rgba(84,96,60,.62) 30px 54px,transparent 54px 68px);
+  --vg-fl-campfire:var(--vg-fuzz),var(--vg-twill),
+    repeating-linear-gradient(90deg,rgba(46,42,38,.58) 0 28px,transparent 28px 56px),
+    repeating-linear-gradient(0deg,rgba(46,42,38,.58) 0 28px,transparent 28px 56px);
+  --vg-fl-rose:var(--vg-fuzz),
+    repeating-linear-gradient(90deg,transparent 0 34px,rgba(84,96,60,.55) 34px 36px,transparent 36px 48px),
+    repeating-linear-gradient(90deg,rgba(251,246,236,.42) 0 12px,transparent 12px 24px),
+    repeating-linear-gradient(0deg,rgba(251,246,236,.42) 0 12px,transparent 12px 24px);
+  --vg-fl-night:var(--vg-fuzz),var(--vg-twill),
+    repeating-linear-gradient(90deg,transparent 0 18px,rgba(43,112,125,.75) 18px 40px,transparent 40px 46px,rgba(224,163,46,.7) 46px 48px,transparent 48px 72px),
+    repeating-linear-gradient(0deg,transparent 0 18px,rgba(43,112,125,.75) 18px 40px,transparent 40px 46px,rgba(224,163,46,.7) 46px 48px,transparent 48px 72px);
+  --vg-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'%3E%3Cpath d='M3 2l8 8M11 2l-8 8' stroke='%235b4d40' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --vg-blanket:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12'%3E%3Cpath d='M0 11H14M4 11V2' stroke='%235b4d40' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+body{background-color:var(--vg-muslin)!important;background-image:var(--vg-weave)!important;color:var(--fb-ink)}
+#fbq-app{background:transparent;font-family:var(--fb-font-body);font-size:17px;color:var(--fb-ink);overflow:visible}
+#fbq-app h2,#fbq-app h3,#fbq-app .fbq-gtitle,#fbq-app .fbq-common,#fbq-app .fbq-results .fbq-big,#fbq-app .fbq-sm-title,#fbq-app .fbq-cart-full{font-family:var(--fb-font-head);font-weight:600}
+#fbq-app .fbq-sci,#fbq-app i,#fbq-app em{font-family:var(--fb-font-head);font-style:italic}
+#fbq-app .fbq-ic{stroke-width:1.7}
+
+/* app header: a sewn label */
+#fbq-app .fbq-hdr{position:relative;background:var(--vg-label);border:0;border-radius:16px;margin:0 1.4rem;padding:1.2rem 1.5rem;box-shadow:var(--vg-shadow)}
+#fbq-app .fbq-hdr::after{content:"";position:absolute;inset:7px;border:2px dashed var(--fb-muted);border-radius:10px;opacity:.45;pointer-events:none}
+#fbq-app .fbq-hdr>*{position:relative;z-index:1}
+#fbq-app .fbq-brand h2{font-size:clamp(1.55rem,4.6vw,2.05rem);line-height:1.1;color:var(--fb-ink)}
+#fbq-app .fbq-brand p{font-size:1.02rem;color:var(--fb-muted);margin-top:4px}
+
+/* buttons: sewn patches with a dashed inner stitch */
+#fbq-app .fbq-btn{position:relative;border:0;border-radius:10px;min-height:44px;padding:.55rem 1.1rem;font:800 .95rem/1.2 var(--fb-font-body);
+  background-color:var(--vg-label);color:var(--fb-ink);box-shadow:var(--vg-shadow);transition:transform .12s ease,box-shadow .12s ease}
+#fbq-app .fbq-btn::after{content:"";position:absolute;inset:4px;border:2px dashed var(--fb-muted);border-radius:6px;opacity:.7;pointer-events:none}
+#fbq-app .fbq-btn:hover::after{inset:3px;opacity:1}
+#fbq-app .fbq-btn:active{transform:translateY(1px);box-shadow:var(--vg-press)}
+#fbq-app .fbq-btn-primary,#fbq-app .fbq-btn-know{background-color:var(--vg-teal);background-image:var(--vg-twill);color:var(--vg-cream);font-size:.98rem}
+#fbq-app .fbq-btn-primary::after,#fbq-app .fbq-btn-know::after{border-color:rgba(251,246,236,.9);opacity:1}
+#fbq-app .fbq-btn-primary:hover,#fbq-app .fbq-btn-know:hover{background-color:#245f6a;color:var(--vg-cream)}
+#fbq-app .fbq-btn-learn{background-color:var(--vg-gold);color:var(--fb-ink)}
+#fbq-app .fbq-btn-learn::after{border-color:rgba(42,34,28,.75)}
+#fbq-app .fbq-btn-learn:hover{background-color:#d6971f;color:var(--fb-ink)}
+#fbq-app .fbq-btn-share,#fbq-app .fbq-btn-outline,#fbq-app .fbq-btn-ghost,#fbq-app .fbq-btn-danger{background-color:var(--vg-label);color:var(--fb-ink);border:0;font-size:.95rem;font-weight:800}
+#fbq-app .fbq-btn-share:hover,#fbq-app .fbq-btn-outline:hover,#fbq-app .fbq-btn-ghost:hover{background-color:var(--vg-muslin);color:var(--fb-ink)}
+#fbq-app .fbq-btn-danger{color:var(--vg-terra-text)}
+#fbq-app .fbq-btn-danger::after{border-color:var(--vg-terra-text)}
+#fbq-app .fbq-btn-danger:hover{background-color:var(--vg-terra-text);color:var(--vg-cream)}
+#fbq-app .fbq-btn-danger:hover::after{border-color:rgba(251,246,236,.9)}
+#fbq-app .fbq-btn-sm{min-height:40px;font-size:.86rem;padding:.4rem .85rem}
+#fbq-app .fbq-btn:disabled{background:var(--fb-hair);color:var(--fb-muted);box-shadow:none;cursor:not-allowed}
+#fbq-app .fbq-btn:disabled::after{border-color:transparent}
+
+/* game cards: a flannel band, a sewn patch over the seam, a stitched label body */
+#fbq-app .fbq-wrap{max-width:960px;padding:1.4rem}
+#fbq-app .fbq-modes{gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+#fbq-app .fbq-mode,#fbq-app .fbq-mode-wide,#fbq-app .fbq-mode-pollinator,#fbq-app .fbq-mode-featured{
+  position:relative;display:block;overflow:hidden;
+  background:var(--vg-label);border:0;border-radius:16px;box-shadow:var(--vg-shadow);padding:66px 22px 22px;color:var(--fb-ink);
+  transition:transform .15s ease,box-shadow .15s ease}
+#fbq-app .fbq-mode::before{content:"";position:absolute;left:0;right:0;top:0;height:62px;background-color:var(--vg-teal);background-image:var(--vg-fl-heritage);pointer-events:none}
+#fbq-app .fbq-mode::after{content:"";position:absolute;inset:8px;border:2px dashed var(--fb-muted);border-radius:10px;opacity:.5;pointer-events:none;transition:opacity .15s}
+#fbq-app .fbq-mode.vg-b-campfire::before{background-color:var(--vg-terra);background-image:var(--vg-fl-campfire)}
+#fbq-app .fbq-mode.vg-b-rose::before{background-color:var(--vg-rose);background-image:var(--vg-fl-rose)}
+#fbq-app .fbq-mode.vg-b-night::before{background-color:var(--vg-wool);background-image:var(--vg-fl-night)}
+#fbq-app .fbq-mode:hover,#fbq-app .fbq-mode-wide:hover,#fbq-app .fbq-mode-pollinator:hover,#fbq-app .fbq-mode-featured:hover{
+  background:var(--vg-label);transform:translateY(-3px);box-shadow:0 1px 0 rgba(42,34,28,.12),0 14px 24px -12px rgba(42,34,28,.5)}
+#fbq-app .fbq-mode:hover::after{opacity:.9}
+#fbq-app .fbq-mode:active{transform:translateY(0);box-shadow:var(--vg-press)}
+#fbq-app .fbq-mode>*{position:relative;z-index:1}
+#fbq-app .fbq-mode .fbq-mode-head{width:100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.35rem .6rem;margin:0 0 .3rem}
+#fbq-app .fbq-mode .fbq-mi.vg-patch{order:0;flex:none;width:76px;height:76px;margin:-44px 0 0 -4px;font-size:0;
+  filter:drop-shadow(0 4px 6px rgba(42,34,28,.3));image-rendering:auto}
+#fbq-app .fbq-mode .fbq-mode-score{order:1;flex:none;margin:0 0 .2rem auto}
+#fbq-app .fbq-mode h3{order:2;flex:1 0 100%;font-size:1.42rem;line-height:1.15;color:var(--fb-ink);margin-top:.25rem}
+#fbq-app .fbq-mode p{font-size:1rem;line-height:1.5;color:var(--fb-muted);margin:0 0 .9rem}
+#fbq-app .fbq-mode .vg-play{position:relative;display:inline-block;min-height:40px;padding:.75rem 1.3rem;border-radius:10px;
+  background-color:var(--vg-teal);background-image:var(--vg-twill);color:var(--vg-cream);font:800 .95rem/1 var(--fb-font-body);box-shadow:var(--vg-shadow)}
+#fbq-app .fbq-mode .vg-play::after{content:"";position:absolute;inset:4px;border:2px dashed rgba(251,246,236,.9);border-radius:6px;pointer-events:none}
+/* little sewn labels on the band */
+#fbq-app .fbq-feat-chip,#fbq-app .fbq-feat-chip-new,#fbq-app .fbq-feat-chip-pollinator{position:absolute!important;top:14px;right:16px;margin:0;z-index:2;
+  display:inline-flex;align-items:center;gap:5px;background:var(--vg-label);color:var(--fb-ink);border:0;border-radius:6px;box-shadow:var(--vg-shadow);
+  font:800 .78rem/1.2 var(--fb-font-body);letter-spacing:0;text-transform:none;padding:6px 11px}
+#fbq-app .fbq-feat-chip::after{content:"";position:absolute;inset:3px;border:1.5px dashed var(--fb-muted);border-radius:4px;opacity:.7;pointer-events:none}
+#fbq-app .fbq-mode-score{position:relative;background:var(--vg-label);color:var(--fb-ink);border:2px dashed var(--fb-muted);border-radius:6px;
+  font:800 .8rem/1.2 var(--fb-font-body);padding:4px 9px}
+#fbq-app .fbq-mode-score.empty,#fbq-app .fbq-cart.active .fbq-cart-loaded{position:relative;background:var(--vg-gold);color:var(--fb-ink);
+  border:2px solid var(--vg-wool);border-radius:7px;box-shadow:0 2px 0 rgba(42,34,28,.35);font:800 .8rem/1.2 var(--fb-font-body);letter-spacing:.01em;padding:5px 11px}
+#fbq-app .fbq-mode-score.empty::after,#fbq-app .fbq-cart.active .fbq-cart-loaded::after{content:"";position:absolute;inset:2px;border:1.5px dashed var(--fb-ink);border-radius:4px;pointer-events:none}
+/* the featured maze card spreads out wide */
+#fbq-app .fbq-mode-wide p{max-width:46rem}
+#fbq-app .fbq-warn{background:var(--vg-label);border:2px dashed var(--vg-terra-text);color:var(--fb-ink);border-radius:10px;font-size:1rem}
+
+/* panels: sewn labels */
+#fbq-app .fbq-playopts,#fbq-app .fbq-dash,#fbq-app .fbq-legend,#fbq-app .fbq-site-row,#fbq-app .fbq-oddwhy,#fbq-app .fbq-bloom-answer,
+#fbq-app .fbq-misses,#fbq-app .fbq-hs-board,#fbq-app .fbq-hs-save,#fbq-app .fbq-sm-box{
+  position:relative;background:var(--vg-label);border:0;border-radius:16px;box-shadow:var(--vg-shadow);color:var(--fb-ink)}
+#fbq-app .fbq-playopts::after,#fbq-app .fbq-dash::after,#fbq-app .fbq-sm-box::after{content:"";position:absolute;inset:7px;border:2px dashed var(--fb-muted);border-radius:10px;opacity:.4;pointer-events:none}
+#fbq-app .fbq-playopts>*,#fbq-app .fbq-dash>*,#fbq-app .fbq-sm-box>*{position:relative;z-index:1}
+#fbq-app .fbq-playopts,#fbq-app .fbq-dash{margin-top:1.4rem;font-size:1rem}
+#fbq-app .fbq-playopts .fbq-mode-head h3{font-size:1.2rem}
+#fbq-app .fbq-playopts .fbq-mi{color:var(--vg-teal-text)}
+#fbq-app .fbq-playopts input{accent-color:var(--vg-teal);width:20px;height:20px}
+#fbq-app .fbq-playopts label{min-height:44px;display:flex;align-items:center;gap:.55rem}
+#fbq-app .fbq-dash-toggle{position:relative;background:var(--vg-label);color:var(--fb-ink);border:0;border-radius:10px;box-shadow:var(--vg-shadow);font:800 .92rem/1.2 var(--fb-font-body);min-height:44px}
+#fbq-app .fbq-dash-toggle::after{content:"";position:absolute;inset:4px;border:2px dashed var(--fb-muted);border-radius:6px;opacity:.7;pointer-events:none}
+#fbq-app .fbq-dash-toggle:hover{background:var(--vg-muslin)}
+#fbq-app .fbq-dm-panel{background:transparent;border-top:2px dashed var(--fb-hair)}
+#fbq-app #fbq-dm-pollinator{border-top:2px dashed var(--fb-hair)}
+#fbq-app .fbq-dm-sec{font:800 1rem/1.2 var(--fb-font-body);color:var(--vg-teal-text);letter-spacing:0;text-transform:none}
+#fbq-app .fbq-dash-readout{background:var(--vg-muslin);border-top:0;border-radius:10px;padding:.75rem 1rem;margin-top:.4rem;font-size:.95rem}
+#fbq-app .fbq-dash-readout .fbq-stat{color:var(--fb-muted)}
+#fbq-app .fbq-deck-editor{background:var(--vg-muslin);border-top:2px dashed var(--fb-hair);border-radius:0 0 10px 10px}
+#fbq-app .fbq-de-name{border:2px solid var(--fb-hair);border-radius:6px;background:var(--vg-label);min-height:40px}
+
+/* decks: a flannel card box (a tuck box) with its cards peeking out the top.
+   The loaded deck slides its cards up and gets a gold ring. */
+#fbq-app .fbq-carts{padding-top:3.4rem;gap:3.8rem 1.8rem}
+#fbq-app .fbq-carts .fbq-cart-stage{position:relative;padding-top:0}
+/* two cards standing in the box, behind its front */
+#fbq-app .fbq-carts .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart-stage::after{content:"";display:block;position:absolute;z-index:0;
+  top:-34px;bottom:auto;left:calc(13% + 6px);right:calc(13% + 1px);height:78px;opacity:1;filter:none;clip-path:none;
+  background-color:var(--vg-label);background-image:var(--vg-weave);border:2px solid var(--fb-hair);border-radius:8px;
+  box-shadow:0 1px 3px rgba(42,34,28,.25);transition:transform .2s ease}
+#fbq-app .fbq-carts .fbq-cart-stage::before{transform:rotate(-5deg);
+  background-image:repeating-linear-gradient(45deg,rgba(43,112,125,.18) 0 2px,transparent 2px 7px)}
+#fbq-app .fbq-carts .fbq-cart-stage::after{transform:rotate(4deg) translateY(4px)}
+#fbq-app .fbq-carts .fbq-cart:hover .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart:focus-visible .fbq-cart-stage::before{transform:translateY(-6px) rotate(-7deg)}
+#fbq-app .fbq-carts .fbq-cart:hover .fbq-cart-stage::after,#fbq-app .fbq-carts .fbq-cart:focus-visible .fbq-cart-stage::after{transform:translateY(-3px) rotate(6deg)}
+#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart.active:hover .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart.active:focus-visible .fbq-cart-stage::before{transform:translate(-10px,-22px) rotate(-10deg)}
+#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-stage::after,#fbq-app .fbq-carts .fbq-cart.active:hover .fbq-cart-stage::after,#fbq-app .fbq-carts .fbq-cart.active:focus-visible .fbq-cart-stage::after{transform:translate(10px,-16px) rotate(9deg)}
+#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-stage::before{background-image:repeating-linear-gradient(45deg,rgba(217,154,143,.4) 0 2px,transparent 2px 7px)}
+/* the box: a square flannel tuck box drawn in 3D. The front holds the sewn label,
+   .fbq-cart-top is the lid (top face) and .fbq-cart-oval is the right side. */
+#fbq-app .fbq-carts .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart:hover .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart:focus-visible .fbq-cart-body,
+#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart.active:hover .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart.active:focus-visible .fbq-cart-body{transform:none}
+#fbq-app .fbq-carts .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-body{position:relative;z-index:1;clip-path:none;border:0;border-radius:2px;
+  margin-right:14px;padding:1.5rem .8rem .9rem;
+  background-color:var(--vg-teal);background-image:var(--vg-fl-heritage);
+  box-shadow:14px 6px 16px -8px rgba(42,34,28,.45),0 10px 16px -10px rgba(42,34,28,.5)}
+#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-body,#fbq-app .fbq-carts .fbq-cart-pollinator.active .fbq-cart-body{background-color:var(--vg-rose);background-image:var(--vg-fl-rose)}
+#fbq-app .fbq-carts .fbq-cart-body::after{content:"";position:absolute;inset:6px;border:2px dashed rgba(251,246,236,.85);border-radius:1px;pointer-events:none}
+#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-body::after{border-color:rgba(42,34,28,.6)}
+/* thumb notch cut in the front, showing the cards inside */
+#fbq-app .fbq-carts .fbq-cart-body::before{content:"";position:absolute;z-index:2;top:0;left:50%;width:44px;height:16px;margin-left:-22px;
+  background:var(--vg-label);border-radius:0 0 22px 22px;box-shadow:inset 0 -2px 3px rgba(42,34,28,.25)}
+#fbq-app .fbq-carts .fbq-cart-body>*{position:relative;z-index:1}
+/* lid: the top face, leaning back to the right */
+#fbq-app .fbq-carts .fbq-cart-top,#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-top{position:absolute!important;z-index:0!important;display:block;
+  top:-14px;left:0;width:100%;height:14px;margin:0;opacity:1;border:0;border-radius:2px 2px 0 0;box-shadow:none;
+  transform:skewX(-45deg);transform-origin:0 100%;
+  background-color:var(--vg-teal);background-image:linear-gradient(rgba(251,246,236,.22),rgba(251,246,236,.22)),var(--vg-fl-heritage)}
+#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-top{background-color:var(--vg-rose);background-image:linear-gradient(rgba(251,246,236,.22),rgba(251,246,236,.22)),var(--vg-fl-rose)}
+/* right side, in shade */
+#fbq-app .fbq-carts .fbq-cart-oval,#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-oval{position:absolute!important;z-index:0!important;display:block;
+  top:0;right:-14px;left:auto;width:14px;height:100%;margin:0;border:0;border-radius:0 2px 2px 0;box-shadow:none;
+  transform:skewY(-45deg);transform-origin:0 0;
+  background-color:var(--vg-teal);background-image:linear-gradient(rgba(42,34,28,.38),rgba(42,34,28,.38)),var(--vg-fl-heritage)}
+#fbq-app .fbq-carts .fbq-cart-pollinator .fbq-cart-oval{background-color:var(--vg-rose);background-image:linear-gradient(rgba(42,34,28,.3),rgba(42,34,28,.3)),var(--vg-fl-rose)}
+#fbq-app .fbq-carts .fbq-cart-window{background:var(--vg-label);border:0;border-radius:2px;box-shadow:0 2px 6px rgba(42,34,28,.35);padding:6px}
+#fbq-app .fbq-carts .fbq-cart-photo{height:118px;border-radius:1px;background-color:var(--vg-muslin);background-size:contain;background-position:center;background-repeat:no-repeat}
+#fbq-app .fbq-carts .fbq-cart-title{position:static;min-height:0;display:block;padding:.45rem .2rem .15rem;background:none;text-shadow:none;
+  color:var(--fb-ink);font:600 1.02rem/1.15 var(--fb-font-head);text-align:center}
+#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-window{box-shadow:0 2px 6px rgba(42,34,28,.35)}
+#fbq-app .fbq-carts .fbq-cart:focus-visible{outline:none}
+#fbq-app .fbq-carts .fbq-cart:focus-visible .fbq-cart-body{outline:3px solid var(--vg-teal);outline-offset:20px}
+#fbq-app .fbq-cart-caption{margin-top:1rem}
+#fbq-app .fbq-cart-full,#fbq-app .fbq-cart-pollinator .fbq-cart-full{color:var(--fb-ink);font-size:1.05rem}
+#fbq-app .fbq-cart-count,#fbq-app .fbq-cart-pollinator .fbq-cart-count{color:var(--fb-muted);font-size:.86rem}
+@media(prefers-reduced-motion:reduce){
+  #fbq-app .fbq-carts .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart-stage::after{transition:none}
+  #fbq-app .fbq-carts .fbq-cart .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart:hover .fbq-cart-stage::before,#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-stage::before{transform:rotate(-5deg)!important}
+  #fbq-app .fbq-carts .fbq-cart .fbq-cart-stage::after,#fbq-app .fbq-carts .fbq-cart:hover .fbq-cart-stage::after,#fbq-app .fbq-carts .fbq-cart.active .fbq-cart-stage::after{transform:rotate(4deg) translateY(4px)!important}
+}
+
+/* game screens */
+#fbq-app .fbq-gamebar{background:transparent;border-bottom:2px dashed var(--fb-hair);font-size:.95rem;color:var(--fb-muted)}
+#fbq-app .fbq-gtitle{font-size:1.6rem;color:var(--fb-ink)}
+#fbq-app .fbq-prog-track{background:var(--vg-label);border:0;border-radius:999px;height:12px;box-shadow:inset 0 0 0 2px var(--fb-hair)}
+#fbq-app .fbq-prog-bar{background-color:var(--vg-teal);background-image:var(--vg-twill);border-radius:999px}
+#fbq-app .fbq-streak{color:var(--vg-terra-text);font-weight:800}
+#fbq-app .fbq-face,#fbq-app .fbq-qcard{background:var(--vg-label);border:0;border-radius:16px;box-shadow:var(--vg-shadow)}
+#fbq-app .fbq-photo,#fbq-app .fbq-qphoto{background-color:var(--vg-muslin);background-image:var(--vg-weave)}
+#fbq-app .fbq-noimg{color:var(--fb-muted)}
+#fbq-app .fbq-noimg-info,#fbq-app .fbq-photo-hint{color:var(--fb-ink)}
+#fbq-app .fbq-credit{background:rgba(42,34,28,.72);color:var(--vg-cream)}
+#fbq-app .fbq-namebar{position:relative;background:var(--vg-label);color:var(--fb-ink);border-top:0;padding-top:.95rem}
+#fbq-app .fbq-namebar::before{content:"";position:absolute;left:14px;right:14px;top:6px;border-top:2px dashed var(--fb-hair)}
+#fbq-app .fbq-back-head{position:relative;background-color:var(--vg-teal);background-image:var(--vg-twill);color:var(--vg-cream);border-bottom:0;padding:.8rem 1rem 1.05rem}
+#fbq-app .fbq-back-head::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;border-top:2px dashed rgba(251,246,236,.85)}
+#fbq-app .fbq-back-head .fbq-common{color:var(--vg-cream)}
+#fbq-app .fbq-back-head .fbq-sci{color:var(--vg-cream);opacity:.92}
+#fbq-app .fbq-namebar .fbq-sci{color:var(--fb-muted)}
+#fbq-app .fbq-sec{border-top:2px dashed var(--fb-hair)}
+#fbq-app .fbq-sec-h{font:800 .9rem/1.2 var(--fb-font-body);letter-spacing:0;text-transform:none;color:var(--vg-teal-text)}
+#fbq-app .fbq-cell .ic{color:var(--vg-teal-text)}
+#fbq-app .fbq-cell .lbl,#fbq-app .fbq-more-row .lbl{font-size:.78rem;letter-spacing:0;text-transform:none;font-weight:700;color:var(--fb-muted)}
+#fbq-app .fbq-badge{background:var(--vg-muslin);color:var(--fb-ink);border:2px dashed var(--fb-hair);border-radius:6px;font-weight:700;font-size:.85rem}
+#fbq-app .fbq-wiki{color:var(--vg-teal-text);font-weight:700}
+#fbq-app .fbq-back-foot{font-size:.8rem;color:var(--fb-muted);border-top:2px dashed var(--fb-hair)}
+#fbq-app .fbq-more-pill{background:var(--vg-teal);border-color:var(--vg-teal);color:var(--vg-cream)}
+#fbq-app .fbq-more-cue{background:linear-gradient(to bottom,rgba(255,250,241,0),var(--vg-label) 70%)}
+#fbq-app .fbq-back-body{scrollbar-color:var(--vg-teal) var(--vg-muslin)}
+#fbq-app .fbq-back-body::-webkit-scrollbar-thumb{background:var(--vg-teal);border-radius:4px}
+#fbq-app .fbq-back-body::-webkit-scrollbar-track{background:var(--vg-muslin)}
+#fbq-app .fbq-flipnote,#fbq-app .fbq-kbhint{color:var(--fb-muted)}
+/* quizzes: muslin answer patches; right turns forest green, wrong gets a dashed terracotta edge */
+#fbq-app .fbq-qprompt{font-size:1.05rem}
+#fbq-app .fbq-choice,#fbq-app .fbq-mbtn,#fbq-app .fbq-bloom-card{position:relative;background:var(--vg-label);border:2px solid var(--fb-hair);border-radius:10px;font-size:1.02rem;color:var(--fb-ink);min-height:48px;box-shadow:0 1px 0 rgba(42,34,28,.1)}
+#fbq-app .fbq-choice::before,#fbq-app .fbq-mbtn::before,#fbq-app .fbq-bloom-card::before{content:"";position:absolute;inset:3px;border:1.5px dashed var(--fb-hair);border-radius:7px;pointer-events:none}
+#fbq-app .fbq-choice:hover:not(:disabled),#fbq-app .fbq-mbtn:hover:not(:disabled),#fbq-app .fbq-bloom-card:hover{background:var(--vg-muslin);border-color:var(--vg-teal)}
+#fbq-app .fbq-choice.correct,#fbq-app .fbq-bloom-card.done{background:var(--vg-forest);border-color:var(--vg-forest);color:var(--vg-cream)}
+#fbq-app .fbq-choice.correct::before,#fbq-app .fbq-bloom-card.done::before{border-color:rgba(251,246,236,.75)}
+#fbq-app .fbq-choice.correct .fbq-key{background:var(--vg-cream);color:var(--vg-forest)}
+#fbq-app .fbq-choice.wrong,#fbq-app .fbq-bloom-card.bad,#fbq-app .fbq-mbtn.bad{background:var(--vg-label);color:var(--vg-terra-text);border:2px dashed var(--vg-terra-text)}
+#fbq-app .fbq-choice.wrong::before,#fbq-app .fbq-bloom-card.bad::before,#fbq-app .fbq-mbtn.bad::before{border-color:transparent}
+#fbq-app .fbq-mbtn.sel{background:var(--vg-muslin);border-color:var(--vg-teal);box-shadow:inset 0 0 0 2px var(--vg-teal)}
+#fbq-app .fbq-mbtn.done{background:var(--vg-muslin);border-color:var(--fb-hair);opacity:.7}
+#fbq-app .fbq-bloom-card.done .fbq-bloom-season{color:var(--vg-cream)}
+#fbq-app .fbq-key,#fbq-app .fbq-bloom-key,#fbq-app .fbq-bloom-ord{background:var(--vg-wool);color:var(--vg-cream);border-radius:6px;font-family:var(--fb-font-body);font-weight:800}
+#fbq-app .fbq-bloom-ord{border-radius:50%}
+#fbq-app kbd{background:var(--vg-label);border:2px solid var(--fb-hair);border-radius:6px;font-weight:800}
+#fbq-app .fbq-site-h{color:var(--vg-teal-text);font-weight:800}
+/* results */
+#fbq-app .fbq-results .fbq-big{color:var(--vg-teal-text);font-size:3.2rem}
+#fbq-app .fbq-results h3{font-size:1.7rem;padding-bottom:.7rem;margin-bottom:.6rem;background:var(--vg-cross) repeat-x bottom center;background-size:16px 12px}
+#fbq-app .fbq-rank-row{background:var(--vg-label);border:2px dashed var(--fb-hair);border-radius:10px}
+#fbq-app .fbq-rank-row span.on{outline:3px solid var(--vg-gold);border-radius:6px}
+#fbq-app .fbq-hs-title{font-weight:800;color:var(--vg-teal-text)}
+#fbq-app .fbq-hs-list li{border-top:2px dashed var(--fb-hair)}
+#fbq-app .fbq-hs-list li.me{background:var(--vg-muslin)}
+#fbq-app .fbq-hs-sc{color:var(--vg-teal-text)}
+#fbq-app .fbq-hs-entry input,#fbq-app .fbq-sm-text{border:2px solid var(--fb-hair);border-radius:6px;background:var(--vg-label);color:var(--fb-ink)}
+#fbq-app .fbq-toast{background:var(--vg-wool);color:var(--vg-cream);border-radius:10px;font-weight:700}
+/* help */
+#fbq-app .fbq-help{border-top:0;margin-top:1.2rem}
+#fbq-app .fbq-help>summary{font-family:var(--fb-font-head);font-weight:600;font-size:1.3rem;min-height:44px;display:flex;align-items:center}
+#fbq-app .fbq-help>summary::before{color:var(--vg-teal-text)}
+#fbq-app .fbq-help ol,#fbq-app .fbq-legend ul{font-size:1rem;line-height:1.6}
+#fbq-app .fbq-help a{color:var(--vg-teal-text);font-weight:700}
+#fbq-app .fbq-help code{background:var(--vg-muslin);border-radius:4px;padding:0 4px}
+#fbq-app .fbq-legend{padding:1rem 1.1rem}
+#fbq-app .fbq-legend-h{font-family:var(--fb-font-body);font-weight:800;color:var(--vg-teal-text)}
+#fbq-app .fbq-help-foot{color:var(--fb-muted)}
+#fbq-app .fbq-sm-backdrop{background:rgba(42,34,28,.5)}
+#fbq-app .fbq-sm-note{color:var(--fb-muted)}
+/* keyboard focus: a 3px heritage teal ring */
+#fbq-app a:focus-visible,#fbq-app button:focus-visible,#fbq-app [tabindex]:focus-visible,#fbq-app input:focus-visible,#fbq-app summary:focus-visible,#fbq-app .fbq-flip:focus-visible{outline:3px solid var(--vg-teal);outline-offset:3px}
+#fbq-app .fbq-back-body[tabindex]:focus-visible{outline:3px solid var(--vg-teal);outline-offset:-3px}
+@media(max-width:520px){
+  #fbq-app .fbq-hdr{margin:0 .9rem;padding:1.05rem 1.15rem}
+  #fbq-app .fbq-wrap{padding:1rem .9rem}
+  #fbq-app .fbq-mode h3{font-size:1.32rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #fbq-app .fbq-mode,#fbq-app .fbq-mode:hover,#fbq-app .fbq-btn:active{transform:none!important;transition:none!important}
+}
+
 </style>
 
 

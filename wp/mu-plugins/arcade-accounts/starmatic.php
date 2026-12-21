@@ -1,15 +1,15 @@
 <?php
 /**
- * Starmatic on the arcade: skies saved to arcade accounts.
+ * Raeomatic on the arcade: skies saved to arcade accounts.
  *
- * Starmatic (the learning game with Starla) is played at arcade.voltarae.com/starmatic/. Its files come from
+ * Raeomatic (the learning game with Starla) is played at arcade.voltarae.com/starmatic/. Its files come from
  * the voltarae/starmatic repo each time the arcade deploys (tools/build_starmatic.py). An arcade player can
  * keep their skies in their arcade account and open them on any device. Every arcade account can, and so can
  * administrators.
  *
- * Built like the Starmatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com), so the
+ * Built like the Raeomatic accounts on voltarae.com (themes/volta/starmatic/ in voltarae/voltarae.com), so the
  * game needs no changes:
- *   - Each sky is a private "Starmatic sky" post (its owner, name, version) and a JSON file in a folder outside
+ *   - Each sky is a private "Raeomatic sky" post (its owner, name, version) and a JSON file in a folder outside
  *     the public web folder (~/arcade-starmatic-saves on DreamHost), with the last 15 versions in history/.
  *   - Connecting: the game goes to /starmatic-link/starmatic/connect/ (a small page that forwards to
  *     /index.php?arcade=skylink). After the player logs in with their arcade account and says yes, the game
@@ -19,21 +19,35 @@
  *     added to the game's page send it here, which works whatever the permalink setting).
  *   - Deleting an arcade account deletes its skies. "Download my data" includes them.
  *
- * Nothing about payments is here: the game's "Support Starmatic" link goes to voltarae.com.
+ * Nothing about payments is here: the game's "Support Raeomatic" link goes to voltarae.com.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 const ARCSTM_KEEP_VERSIONS = 15;
 const ARCSTM_MAX_BYTES     = 12 * 1024 * 1024;   // one sky as JSON (snack pictures make it big)
-const ARCSTM_MAX_SKIES     = 12;                 // skies per player
+const ARCSTM_MAX_SKIES     = 12;                 // skies per player when a plan doesn't say (plans.php sets it per plan)
 const ARCSTM_MAX_DEVICES   = 20;                 // device passes per player
 
 /** Where the game is played: arcade.voltarae.com/starmatic/ */
 function arcstm_game_url() { return home_url( '/starmatic/' ); }
-/** May a device pass go back to this address? Only the arcade's own copy of the game. */
-function arcstm_return_ok( $url ) {
-    return is_string( $url ) && ! preg_match( '/[\s<>"\']/', $url ) && strpos( $url, arcstm_game_url() ) === 0;
+/**
+ * Copies of the game that may connect to arcade accounts: the arcade's own, the stand-alone one on GitHub Pages
+ * (voltarae.github.io/raeomatic/, and its old address voltarae.github.io/starmatic/ while it still forwards),
+ * and any listed in Settings → Arcade. $all false leaves out the Settings list.
+ */
+function arcstm_games( $all = true ) {
+    $games = array( arcstm_game_url(), 'https://raeomatic.com/', 'https://www.raeomatic.com/', 'https://voltarae.github.io/raeomatic/', 'https://voltarae.github.io/starmatic/' );
+    if ( $all ) { $games = array_merge( $games, array_filter( explode( "\n", (string) arc_settings()['games'] ) ) ); }
+    return array_values( array_unique( apply_filters( 'arcstm_games', $games ) ) );
 }
+/** May a device pass go back to this address? Only a copy of the game listed above. */
+function arcstm_return_ok( $url ) {
+    if ( ! is_string( $url ) || preg_match( '/[\s<>"\'\\\\]/', $url ) ) { return false; }
+    foreach ( arcstm_games() as $g ) { if ( $g !== '' && strpos( $url, $g ) === 0 ) { return true; } }
+    return false;
+}
+/** How many skies this player can keep: set by their plan (Free: 12). */
+function arcstm_max_skies( $uid ) { return function_exists( 'arc_plan_limit' ) ? arc_plan_limit( $uid, 'starmaticSkies', ARCSTM_MAX_SKIES ) : ARCSTM_MAX_SKIES; }
 function arcstm_err( $code, $msg, $status ) { return new WP_Error( $code, $msg, array( 'status' => $status ) ); }
 
 /* ------------------------------------------------------------------ */
@@ -75,13 +89,15 @@ function arcstm_is_api_request() {
     $uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
     return strpos( $route, '/starmatic/v1' ) === 0 || strpos( $uri, '/wp-json/starmatic/v1' ) !== false;
 }
-/* A request to the Starmatic API with a pass is that player, whatever cookies came along. */
+/* A request to the Raeomatic API with a pass is that player, whatever cookies came along. */
 add_filter( 'determine_current_user', function ( $uid ) {
     if ( ! arcstm_is_api_request() || empty( $_SERVER['HTTP_X_STARMATIC_TOKEN'] ) ) { return $uid; }
     $GLOBALS['arcstm_token_tried'] = true;
     $t = arcstm_token_user( wp_unslash( $_SERVER['HTTP_X_STARMATIC_TOKEN'] ) );
     return $t ? $t : 0;
 }, 30 );
+/* Copies of the game on other sites (GitHub Pages, Settings → Arcade) send the pass in this header. */
+add_filter( 'rest_allowed_cors_headers', function ( $h ) { $h[] = 'X-Starmatic-Token'; return $h; } );
 /* The pass replaces the cookie check (no X-WP-Nonce needed with it). */
 add_filter( 'rest_authentication_errors', function ( $result ) {
     if ( ! empty( $GLOBALS['arcstm_token_tried'] ) ) { return get_current_user_id() ? true : $result; }
@@ -95,7 +111,7 @@ add_filter( 'rest_authentication_errors', function ( $result ) {
 add_action( 'init', function () {
     $admin = 'manage_options';
     register_post_type( 'arcstm_sky', array(
-        'labels'       => array( 'name' => 'Starmatic skies', 'singular_name' => 'Starmatic sky', 'menu_name' => 'Starmatic skies' ),
+        'labels'       => array( 'name' => 'Raeomatic skies', 'singular_name' => 'Raeomatic sky', 'menu_name' => 'Raeomatic skies' ),
         'public'       => false, 'show_ui' => true, 'show_in_menu' => true, 'show_in_rest' => false,
         'menu_icon'    => 'dashicons-star-filled', 'supports' => array( 'title', 'author' ), 'map_meta_cap' => false,
         'capabilities' => array( 'edit_post' => $admin, 'read_post' => $admin, 'delete_post' => $admin, 'edit_posts' => $admin,
@@ -192,7 +208,8 @@ function arcstm_put( $p, $data, $why = '' ) {
     return $m;
 }
 function arcstm_new_sky( $uid, $title, $data ) {
-    if ( count( arcstm_posts( $uid ) ) >= ARCSTM_MAX_SKIES ) { return arcstm_err( 'stm_many', 'You have ' . ARCSTM_MAX_SKIES . ' skies already. Delete one on your arcade account page to make room.', 409 ); }
+    $max = arcstm_max_skies( $uid );
+    if ( count( arcstm_posts( $uid ) ) >= $max ) { return arcstm_err( 'stm_many', 'You have ' . $max . ' skies already. Delete one on your arcade account page to make room.', 409 ); }
     $title = trim( sanitize_text_field( (string) $title ) );
     if ( $title === '' ) { $title = trim( (string) ( $data['goal']['title'] ?? '' ) ) ?: 'My sky'; }
     $id = wp_insert_post( array( 'post_type' => 'arcstm_sky', 'post_status' => 'private', 'post_author' => $uid, 'post_title' => mb_substr( $title, 0, 80 ) ), true );
@@ -236,13 +253,14 @@ add_action( 'rest_api_init', function () {
 
     register_rest_route( $ns, '/me', $mine + array( 'methods' => 'GET', 'callback' => function () {
         $u = wp_get_current_user();
-        return array( 'id' => $u->ID, 'name' => $u->display_name, 'skies' => arcstm_list( $u->ID ), 'game' => arcstm_game_url(), 'maxSkies' => ARCSTM_MAX_SKIES );
+        return array( 'id' => $u->ID, 'name' => $u->display_name, 'skies' => arcstm_list( $u->ID ), 'game' => arcstm_game_url(), 'maxSkies' => arcstm_max_skies( $u->ID ),
+            'plan' => function_exists( 'arc_plan_info' ) ? arc_plan_info( $u->ID ) : null );
     } ) );
     register_rest_route( $ns, '/skies', $mine + array( 'methods' => 'GET', 'callback' => function () { return arcstm_list( get_current_user_id() ); } ) );
     register_rest_route( $ns, '/skies', $mine + array( 'methods' => 'POST', 'callback' => function ( WP_REST_Request $r ) {
         $data = $r->get_param( 'data' );
         if ( is_string( $data ) ) { $data = json_decode( $data, true ); }
-        if ( ! arcstm_sky_ok( $data ) ) { return arcstm_err( 'stm_bad', 'That isn\'t a Starmatic sky file.', 400 ); }
+        if ( ! arcstm_sky_ok( $data ) ) { return arcstm_err( 'stm_bad', 'That isn\'t a Raeomatic sky file.', 400 ); }
         $p = arcstm_new_sky( get_current_user_id(), $r->get_param( 'title' ), $data );
         if ( is_wp_error( $p ) ) { return $p; }
         return new WP_REST_Response( arcstm_summary( $p ) + array( 'data' => arcstm_sky_data( $p ) ), 201 );
@@ -255,7 +273,7 @@ add_action( 'rest_api_init', function () {
     register_rest_route( $ns, $sky, $mine + array( 'methods' => 'PUT', 'callback' => function ( WP_REST_Request $r ) use ( $gone ) {
         $p = arcstm_sky_post( $r['id'] ); if ( ! $p ) { return $gone(); }
         $data = $r->get_param( 'data' );
-        if ( ! arcstm_sky_ok( $data ) ) { return arcstm_err( 'stm_bad', 'That isn\'t a Starmatic sky.', 400 ); }
+        if ( ! arcstm_sky_ok( $data ) ) { return arcstm_err( 'stm_bad', 'That isn\'t a Raeomatic sky.', 400 ); }
         $now = arcstm_summary( $p );
         if ( (int) $r->get_param( 'base' ) !== $now['rev'] ) {
             return new WP_REST_Response( array( 'code' => 'stm_clash', 'message' => 'This sky was changed on another device.', 'sky' => $now + array( 'data' => arcstm_sky_data( $p ) ) ), 409 );
@@ -303,14 +321,14 @@ function arcstm_page_connect() {
     $state = preg_replace( '/[^A-Za-z0-9]/', '', (string) ( $_REQUEST['state'] ?? '' ) );
     $device = sanitize_text_field( wp_unslash( (string) ( $_REQUEST['device'] ?? '' ) ) );
     if ( ! arcstm_return_ok( $ret ) || $state === '' || strlen( $state ) > 64 ) {
-        arc_shell( 'Connect Starmatic', '<div class="card"><h1>That link doesn\'t work</h1><p>Open Starmatic and choose <b>Save → Starmatic account</b> to connect from there.</p><p><a class="btn go" href="' . esc_url( arcstm_game_url() ) . '">Open Starmatic</a></p></div>' );
+        arc_shell( 'Connect Raeomatic', '<div class="card"><h1>That link doesn\'t work</h1><p>Open Raeomatic and choose <b>Save → Raeomatic account</b> to connect from there.</p><p><a class="btn go" href="' . esc_url( arcstm_game_url() ) . '">Open Raeomatic</a></p></div>' );
         return;
     }
     $here = add_query_arg( array( 'arcade' => 'skylink', 'return' => rawurlencode( $ret ), 'state' => $state, 'device' => rawurlencode( $device ) ), home_url( '/index.php' ) );
     if ( ! is_user_logged_in() ) { wp_safe_redirect( arc_url( 'login', array( 'next' => $here ) ) ); return; }
     $u = wp_get_current_user();
     if ( ! arc_can( $u->ID ) ) {
-        arc_shell( 'Connect Starmatic', '<div class="card"><h1>Not an arcade account</h1><p>This WordPress account can\'t keep Starmatic skies. <a href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ), 'next' => $here ) ) ) . '">Log out</a> and log in with an arcade account.</p></div>' );
+        arc_shell( 'Connect Raeomatic', '<div class="card"><h1>Not an arcade account</h1><p>This WordPress account can\'t keep Raeomatic skies. <a href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ), 'next' => $here ) ) ) . '">Log out</a> and log in with an arcade account.</p></div>' );
         return;
     }
     if ( ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST' && wp_verify_nonce( $_POST['n'] ?? '', 'arcstm_connect' ) ) {
@@ -319,27 +337,27 @@ function arcstm_page_connect() {
         wp_redirect( $to, 303 );
         return;
     }
-    $body = '<form class="card" method="post"><h1>Connect Starmatic?</h1>'
+    $body = '<form class="card" method="post"><h1>Connect Raeomatic?</h1>'
         . '<p>You\'re logged in to Volta\'s Arcade as <b>' . esc_html( $u->display_name ) . '</b>.</p>'
-        . '<p>Starmatic on <b>' . esc_html( $device !== '' ? $device : 'this device' ) . '</b> will save your skies to your arcade account, so they open on any device. You can sign a device out any time from your account page.</p>'
+        . '<p>Raeomatic on <b>' . esc_html( $device !== '' ? $device : 'this device' ) . '</b> will save your skies to your arcade account, so they open on any device. You can sign a device out any time from your account page.</p>'
         . '<input type="hidden" name="n" value="' . esc_attr( wp_create_nonce( 'arcstm_connect' ) ) . '">'
         . '<input type="hidden" name="return" value="' . esc_attr( $ret ) . '"><input type="hidden" name="state" value="' . esc_attr( $state ) . '"><input type="hidden" name="device" value="' . esc_attr( $device ) . '">'
         . '<button class="go" type="submit" id="c-go">Connect</button><a class="btn" href="' . esc_url( $ret ) . '">Not now</a>'
         . '<p class="hint">Not you? <a href="' . esc_url( arc_url( 'logout', array( '_wpnonce' => wp_create_nonce( 'arc_logout' ), 'next' => $here ) ) ) . '">Log out</a></p></form>';
-    arc_shell( 'Connect Starmatic', $body );
+    arc_shell( 'Connect Raeomatic', $body );
 }
 
 /* ------------------------------------------------------------------ */
-/* the Starmatic part of the arcade account page                       */
+/* the Raeomatic part of the arcade account page                       */
 /* ------------------------------------------------------------------ */
 
 function arcstm_when( $t ) { return $t ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $t ) : ''; }
 
 add_filter( 'arc_account_sections', function ( $html, $u ) {
     $skies = arcstm_list( $u->ID ); $devs = arcstm_devices( $u->ID );
-    $out = '<h2 id="starmatic">Starmatic skies</h2>';
+    $out = '<h2 id="starmatic">Raeomatic skies</h2>';
     if ( ! $skies ) {
-        $out .= '<p>No skies saved yet. In <a href="' . esc_url( arcstm_game_url() ) . '">Starmatic</a>, choose <b>Save → Starmatic account</b> to keep your sky here.</p>';
+        $out .= '<p>No skies saved yet. In <a href="' . esc_url( arcstm_game_url() ) . '">Raeomatic</a>, choose <b>Save → Raeomatic account</b> to keep your sky here.</p>';
     } else {
         $out .= '<ul class="stm-list">';
         foreach ( $skies as $s ) {
@@ -351,7 +369,7 @@ add_filter( 'arc_account_sections', function ( $html, $u ) {
         $out .= '</ul>';
     }
     if ( $devs ) {
-        $out .= '<h2>Devices connected to Starmatic</h2><p class="hint">Sign out a device you don\'t use, or that isn\'t yours.</p><ul class="stm-list">';
+        $out .= '<h2>Devices connected to Raeomatic</h2><p class="hint">Sign out a device you don\'t use, or that isn\'t yours.</p><ul class="stm-list">';
         foreach ( $devs as $d ) {
             $out .= '<li>' . esc_html( $d['label'] ?? 'A device' ) . '<br><span class="hint">last used ' . esc_html( arcstm_when( $d['used'] ?? 0 ) ) . '</span><br>'
                 . '<button type="button" data-stm-out="' . esc_attr( $d['id'] ?? '' ) . '">Sign out<span class="hp"> ' . esc_html( $d['label'] ?? 'this device' ) . '</span></button></li>';

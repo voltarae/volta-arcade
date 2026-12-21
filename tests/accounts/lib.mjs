@@ -27,3 +27,6 @@ export function browser() {
     session: async () => (await go('/index.php?arcade=session')).json(),
   };
 }
+
+/** The pass sign-up's first step gives someone 13 or older (born January 1990). */
+export async function agePass(b) { return (await b.json('POST', 'join/age', { month: 1, year: 1990 })).body.agePass; }

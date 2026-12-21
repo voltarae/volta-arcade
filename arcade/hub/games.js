@@ -35,7 +35,7 @@
 
   const GAMES = [
     {
-      id: 'starmatic', section: 'volta', title: 'Starmatic', sprite: 'star',
+      id: 'starmatic', section: 'volta', title: 'Raeomatic', sprite: 'star',
       tag: 'Learning RPG',
       blurb: 'Set a goal and every skill on the way becomes a galaxy. Your classes and study hours light up its stars.',
       href: 'starmatic/', where: 'this site',

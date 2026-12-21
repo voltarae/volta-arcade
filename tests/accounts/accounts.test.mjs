@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-import { SITE, MAIL, browser } from './lib.mjs';
+import { SITE, MAIL, browser, agePass } from './lib.mjs';
 
 const form = o => new URLSearchParams(o).toString();
 const html = r => r.text();
@@ -54,20 +54,34 @@ test('the account pages open at both kinds of address', async () => {
   assert.match(acct.headers.get('location'), /\/login\/\?next=/);
 });
 
+test('sign-up asks the birth month and year first, and gives players under 13 no account', async () => {
+  const kid = browser(), y = new Date().getUTCFullYear();
+  let r = await kid.json('POST', 'join/age', { month: 1, year: y - 9 });
+  assert.equal(r.status, 200); assert.equal(r.body.kid, true); assert.equal(r.body.agePass, undefined);
+  r = await kid.json('POST', 'join/age', { month: 13, year: 1990 });
+  assert.equal(r.status, 400); assert.equal(r.body.code, 'arc_age');
+  r = await kid.json('POST', 'join/start', { name: 'Kid', email: 'kid@example.com', took: 4000, captcha: 'person' });
+  assert.equal(r.status, 400); assert.equal(r.body.code, 'arc_age');
+  r = await kid.json('POST', 'join/start', { agePass: '123456789.' + 'a'.repeat(32), name: 'Kid', email: 'kid@example.com', took: 4000, captcha: 'person' });
+  assert.equal(r.body.code, 'arc_age');
+  const html = await (await kid.go('/index.php?arcade=join')).text();
+  assert.match(html, /When were you born\?/); assert.match(html, /id="kid"/);
+});
+
 test('sign-up turns away robots and a missing person check', async () => {
-  let r = await sam.json('POST', 'join/start', { name: 'Sam', email: EMAIL, took: 300, captcha: 'person' });
+  let r = await sam.json('POST', 'join/start', { agePass: await agePass(sam), name: 'Sam', email: EMAIL, took: 300, captcha: 'person' });
   assert.equal(r.status, 400); assert.equal(r.body.code, 'arc_bot');
-  r = await sam.json('POST', 'join/start', { name: 'Sam', email: EMAIL, took: 4000, website: 'spam.example', captcha: 'person' });
+  r = await sam.json('POST', 'join/start', { agePass: await agePass(sam), name: 'Sam', email: EMAIL, took: 4000, website: 'spam.example', captcha: 'person' });
   assert.equal(r.body.code, 'arc_bot');
-  r = await sam.json('POST', 'join/start', { name: 'Sam', email: EMAIL, took: 4000, captcha: 'robot' });
+  r = await sam.json('POST', 'join/start', { agePass: await agePass(sam), name: 'Sam', email: EMAIL, took: 4000, captcha: 'robot' });
   assert.equal(r.status, 400); assert.equal(r.body.code, 'arc_captcha');
-  r = await sam.json('POST', 'join/start', { name: '', email: EMAIL, took: 4000, captcha: 'person' });
+  r = await sam.json('POST', 'join/start', { agePass: await agePass(sam), name: '', email: EMAIL, took: 4000, captcha: 'person' });
   assert.equal(r.body.code, 'arc_name');
 });
 
 let pending, code;
 test('sign-up sends a 6-digit code by email', async () => {
-  const r = await sam.json('POST', 'join/start', { name: 'Super Sam!!<b>', email: EMAIL, took: 4000, captcha: 'person' });
+  const r = await sam.json('POST', 'join/start', { agePass: await agePass(sam), name: 'Super Sam!!<b>', email: EMAIL, took: 4000, captcha: 'person' });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   pending = r.body.pending;
   const mail = readFileSync(MAIL + EMAIL + '.txt', 'utf8');
@@ -91,7 +105,7 @@ test('the right code makes an Arcade Player account and logs them in', async () 
   assert.equal(s.name, 'Super Sam');          // the name is cleaned for the boards
   assert.ok(s.nonce);
   assert.match(s.links.logout, /_wpnonce=/);
-  const again = await visitor.json('POST', 'join/start', { name: 'Other', email: EMAIL, took: 4000, captcha: 'person' });
+  const again = await visitor.json('POST', 'join/start', { agePass: await agePass(visitor), name: 'Other', email: EMAIL, took: 4000, captcha: 'person' });
   assert.equal(again.body.code, 'arc_taken');
 });
 
