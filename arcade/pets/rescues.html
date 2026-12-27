@@ -35,13 +35,20 @@
     .cs-slot:not(.locked):hover,.cs-slot:not(.locked):focus-visible{outline:5px solid var(--ra-accent);outline-offset:3px}
     .cs-progress{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
     .cs-progress .ra-bar{flex:1;min-width:140px}
+      html.ra-playing #cards:not([hidden]),html.ra-playing #who:not([hidden]){margin-top:auto;margin-bottom:auto;box-shadow:none;padding:.8rem}
+    html.ra-playing #who .ra-card-photo,html.ra-playing #who .ra-card-pixel{height:min(26vh,300px);aspect-ratio:auto;object-fit:contain}
+    html.ra-playing .cs-front .ra-pcard-art{max-height:44vh;aspect-ratio:auto;height:44vh}
+    html.ra-playing #who .ra-card{padding:.6rem;box-shadow:none}html.ra-playing #who .ra-card ul{margin:.2rem 0}html.ra-playing #who .ra-choices{gap:.45rem;margin:.6rem 0}
+    html.ra-playing #who-h:not(:focus-visible){margin-bottom:.4rem}
+    @media (max-width:699px){html.ra-playing .cs-front .ra-pcard-art{height:34vh;max-height:34vh}}
+    @media (min-width:700px){html.ra-playing #who .ra-choices{grid-template-columns:1fr 1fr}}
   </style>
 </head>
 <body data-page-title="Pet Card Shop">
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
-  <section class="ra-screen" aria-labelledby="deck-h">
+  <section class="ra-screen ra-notplaying" aria-labelledby="deck-h">
     <h2 id="deck-h">Rescues</h2>
     <p id="deck-sub" class="ra-muted"></p>
     <nav aria-label="Which animals" class="ra-row" id="deck-nav"></nav>
@@ -72,7 +79,7 @@
       <button class="ra-btn" type="button" id="btn-learn">✎ Still learning</button>
     </div>
     <p class="ra-muted" style="text-align:center">Flip each card to learn about the pet. When you know them, collect the card for your binder. Right answers in Who’s who? collect cards too.</p>
-    <p class="ra-muted" style="text-align:center">Keys: Space flips · ← → move · K “I know them” · L “Still learning”</p>
+    <p class="ra-muted ra-keys-hint" style="text-align:center">Keys: Space flips · ← → move · K “I know them” · L “Still learning”</p>
     <div id="cards-done" hidden></div>
   </section>
 
@@ -303,8 +310,10 @@
   }
   function setMode(m) {
     mode = m;
+    if (m === 'who') RA.play.enter({ title: 'Who’s who?', leave: () => { setMode('cards'); $('mode-who').focus({ preventScroll: true }); },
+      ask: () => wi > 0 && $('who-done').hidden && RA.askLeave('Your score for this round won’t be saved. Cards you won stay in your binder.') });
     ['cards', 'who', 'binder'].forEach(k => { $('mode-' + k).setAttribute('aria-pressed', m === k); $(k).hidden = m !== k; });
-    if (m === 'who') { startWho(); $('who-h').setAttribute('tabindex', '-1'); $('who-h').focus(); }
+    if (m === 'who') { startWho(); $('who-h').setAttribute('tabindex', '-1'); $('who-h').focus({ preventScroll: true }); }
     else if (m === 'binder') { showBinder(); $('binder-h').setAttribute('tabindex', '-1'); $('binder-h').focus(); }
     else { showCard(); }
   }
@@ -330,6 +339,7 @@
     $('opt-pixel').addEventListener('change', e => { RA.LS.set('ra-cards-pixel', e.target.checked); mode === 'cards' ? showCard() : mode === 'binder' ? showBinder() : wq.length && showWho(); });
     $('mode-cards').onclick = () => setMode('cards'); $('mode-who').onclick = () => setMode('who'); $('mode-binder').onclick = () => setMode('binder');
     updateBinderButton();
+    $('mode-binder').after(RA.playButton({ title, focus: 'btn-flip' }));
     $('btn-flip').onclick = flip; $('btn-prev').onclick = () => go(-1); $('btn-next').onclick = () => go(1);
     $('btn-know').onclick = () => mark('know'); $('btn-learn').onclick = () => mark('learn');
     $('who-next').onclick = nextWho;

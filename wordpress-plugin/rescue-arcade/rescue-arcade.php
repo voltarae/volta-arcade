@@ -3,7 +3,7 @@
  * Plugin Name:       Rescue Arcade
  * Plugin URI:        https://github.com/voltarae/volta-arcade
  * Description:       A 16-bit, accessible arcade for animal rescues: flash cards of your adoptable and adopted animals, a maze game, a pet-care quiz and a photo-to-pixel-art builder, plus a printable flyer for each animal. Set it up under Rescue Arcade, then place it with the [rescue_arcade] shortcode.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Volta Rae
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VRA_VERSION', '1.1.0' );
+define( 'VRA_VERSION', '1.2.0' );
 define( 'VRA_FILE', __FILE__ );
 define( 'VRA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VRA_URL', plugin_dir_url( __FILE__ ) );

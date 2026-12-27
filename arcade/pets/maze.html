@@ -22,7 +22,21 @@
     .rr-map li{border:3px solid #000;padding:.2rem .5rem;font-weight:700;font-size:.85rem;background:var(--ra-surface)}
     .rr-map li[aria-current]{background:var(--ra-accent);color:var(--ra-on-accent)}
     .rr-map li.done{background:#d8f3dc;color:#0b3d1a}
-    @media (max-width:900px){#rr-canvas{max-height:62vh;width:auto;max-width:100%}}
+    /* Full size: the maze takes all the room the score and the arrows leave */
+    html.ra-playing #rr-play:not([hidden]){flex:1;min-height:0;margin-bottom:0;padding:.5rem;display:flex;flex-direction:column;max-width:none;box-shadow:none}
+    html.ra-playing .rr-story:not([hidden]){margin-top:auto;margin-bottom:auto;box-shadow:none;padding:.8rem}
+    html.ra-playing .rr-story canvas{width:auto;max-width:100%;max-height:34vh}
+    html.ra-playing .rr-wrap{flex:1;min-height:0;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:.5rem;align-items:stretch}
+    html.ra-playing #rr-canvas{width:100%;height:100%;max-width:none;max-height:none;min-height:0;object-fit:contain;touch-action:pinch-zoom}
+    html.ra-playing #rr-canvas:focus-visible{outline-width:4px;outline-offset:-4px;box-shadow:none}
+    html.ra-playing .rr-side{grid-auto-flow:column;justify-content:center;align-items:center;touch-action:pinch-zoom}
+    html.ra-playing #rr-where{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    @media (max-height:700px){html.ra-playing .ra-dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}html.ra-playing .ra-dpad .ra-btn{min-width:52px;min-height:52px}}
+    @media (min-aspect-ratio:1/1){
+      html.ra-playing .rr-wrap{grid-template:minmax(0,1fr)/minmax(0,1fr) auto}
+      html.ra-playing .rr-side{grid-auto-flow:row;align-content:center}
+    }
+    @media (max-height:460px){html.ra-playing #rr-play .ra-hud{font-size:.85rem;margin-bottom:.25rem;flex-wrap:nowrap;white-space:nowrap}}
   </style>
 </head>
 <body data-page-title="Rescue Run">
@@ -41,7 +55,7 @@
     <ul>
       <li><strong>Move:</strong> arrow keys or W A S D, swipe on the maze, or the arrow buttons.</li>
       <li><strong>Look around:</strong> press L (or the 👀 button) to hear where everything is.</li>
-      <li><strong>Pause:</strong> P or Escape.</li>
+      <li><strong>Pause or leave:</strong> P or Escape, or the Exit button at the top.</li>
     </ul>
     <fieldset class="ra-screen" style="margin:0 0 1rem">
       <legend>Play your way</legend>
@@ -97,7 +111,7 @@
       <div class="ra-row">
         <button class="ra-btn ra-btn-primary" type="button" id="rr-resume">▶ Keep playing</button>
         <button class="ra-btn" type="button" id="rr-settings">⚙ Settings</button>
-        <button class="ra-btn" type="button" id="rr-quit">Quit to start</button>
+        <button class="ra-btn" type="button" id="rr-quit">✕ Exit game</button>
       </div>
     </div>
   </dialog>
@@ -115,11 +129,12 @@
 <script>
 (function () {
   'use strict';
-  const $ = RA.$, el = RA.el, T = 16, rnd = Math.random;
+  const $ = RA.$, el = RA.el, T = 16, S = 4, rnd = Math.random;
   const INTERVAL = { slow: 280, normal: 200, fast: 145 };
   const GAME = 'rescue-run';
   const canvas = $('rr-canvas'), mainCtx = canvas.getContext('2d');
   let pet = null, portraitImg = null;
+  let board = null;      // the walls and path of this level, painted once
   let g, W, H, plan, level, score, levelPts, lives, player, start, home, homeOpen, items, enemies;
   let dir = null, want = null, playing = false, paused = false, collar = 0, safe = 0, credit = { officer: 0, thief: 0 };
   let acc = { p: 0, officer: 0, thief: 0 }, lastT = 0, near = {}, lastNarr = 0;
@@ -183,16 +198,22 @@
   function newGame() {
     level = 1; score = 0; lives = 3;
     portraitImg = null;
-    const pix = RA.petPixel(pet);
-    if (pix) { const im = new Image(); im.onload = () => { portraitImg = im; }; im.src = pix.src; }
+    RA.portrait(pet, im => { portraitImg = im; });
+    RA.play.enter({ title: 'Rescue Run', ask: () => { if (!playing || paused) return false; pause(); return true; }, leave: toStart });
     $('rr-start').hidden = true; $('rr-over').hidden = true;
     newLevel();
+  }
+  /* Back to the start screen, however the game was left */
+  function toStart() {
+    playing = false; resume();
+    ['rr-play', 'rr-story', 'rr-over'].forEach(id => { $(id).hidden = true; });
+    $('rr-start').hidden = false; buildStart(); $('rr-go').focus({ preventScroll: true });
   }
   function newLevel() {
     plan = MZ.levelPlan(level);
     g = MZ.generate(plan.cw, plan.ch, rnd, 0.55);
     H = g.length; W = g[0].length;
-    canvas.width = W * T; canvas.height = H * T;
+    canvas.width = W * T * S; canvas.height = H * T * S; board = null;
     start = [1, H - 2];
     const dStart = MZ.distances(g, start[0], start[1]);
     let best = start; MZ.floor(g).forEach(([x, y]) => { if (dStart.get(x, y) > dStart.get(best[0], best[1])) best = [x, y]; });
@@ -235,10 +256,10 @@
       return li;
     }));
     $('rr-tale').textContent = ch.tale(name) + ' ' + treatsLeft() + ' treats to find.';
-    const pv = $('rr-preview'); pv.width = W * T; pv.height = H * T;
+    const pv = $('rr-preview'); pv.width = W * T * S; pv.height = H * T * S;
     draw(performance.now(), pv.getContext('2d'), true);
     $('rr-story-go').textContent = level === 1 ? '▶ Start running' : '▶ Go!';
-    box.scrollIntoView({ block: 'start', behavior: RA.settings.motionOff ? 'auto' : 'smooth' });
+    $('main').scrollTop = 0;
     $('rr-story-h').focus({ preventScroll: true });
     RA.say($('rr-chapter').textContent + ': ' + ch.name + '. ' + $('rr-tale').textContent);
   }
@@ -246,7 +267,7 @@
     $('rr-story').hidden = true; $('rr-play').hidden = false;
     playing = true; paused = false; lastT = 0;
     hud();
-    $('rr-play').scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('main').scrollTop = 0;
     canvas.focus({ preventScroll: true });
     RA.say(chapter().name + '. ' + treatsLeft() + ' treats to find. ' + plan.officers + ' animal control officer' + (plan.officers > 1 ? 's' : '') + ' and ' + plan.thieves + ' thie' + (plan.thieves > 1 ? 'ves' : 'f') + '. ' + describeHere(), true);
   }
@@ -458,17 +479,23 @@
         ctx.fillStyle = c.edge; for (let i = 3; i < T; i += 4) ctx.fillRect(X + i, Y + 4, 1, T - 6); break;
     }
   }
-  function draw(t, c2, force) {
-    if (!g || (!force && $('rr-play').hidden)) return;
-    const ctx = c2 || mainCtx, cv = ctx.canvas;
-    ctx.imageSmoothingEnabled = false;
-    const c = colors();
-    ctx.fillStyle = c.floor; ctx.fillRect(0, 0, cv.width, cv.height);
+  function paintBoard() {
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), c = colors();
+    cv.width = W * T * S; cv.height = H * T * S; ctx.scale(S, S);
+    board = { cv, hc: !!RA.settings.highContrast };
+    ctx.fillStyle = c.floor; ctx.fillRect(0, 0, W * T, H * T);
     if (!RA.settings.highContrast) {      // a few specks on the path so it feels like ground, never strong enough to hide a treat
       ctx.fillStyle = 'rgba(255,255,255,.06)';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!g[y][x] && (x * 7 + y * 13) % 5 === 0) ctx.fillRect(x * T + ((x * 3) % 11) + 2, y * T + ((y * 5) % 11) + 2, 2, 1);
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y][x]) wall(ctx, c, x, y);
+  }
+  function draw(t, c2, force) {
+    if (!g || (!force && $('rr-play').hidden)) return;
+    const ctx = c2 || mainCtx;
+    if (!board || board.hc !== !!RA.settings.highContrast) paintBoard();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(board.cv, 0, 0);
+    ctx.setTransform(S, 0, 0, S, 0, 0);          // everything below is placed in art pixels, 16 to a square
     // home
     ctx.globalAlpha = homeOpen ? 1 : 0.45; SP.draw(ctx, 'home', home[0] * T, home[1] * T, 1); ctx.globalAlpha = 1;
     items.forEach((v, k) => { const [x, y] = k.split(',').map(Number); SP.draw(ctx, v, x * T + 4, y * T + 4, 1); });
@@ -482,11 +509,11 @@
       if (RA.settings.showGrid) letter(ctx, ex, ey, e.kind === 'officer' ? 'A' : 'T', e.kind === 'officer' ? '#3d5f8f' : '#b8322b');
     });
     // player (see-through while safe; blinking only when motion is allowed)
-    const [px, py] = at(player, slide || pInt(), t), PX = Math.round(px * T), PY = Math.round(py * T);
+    const [px, py] = at(player, slide || pInt(), t), PX = Math.round(px * T * S) / S, PY = Math.round(py * T * S) / S;
     ctx.globalAlpha = safe > 0 ? (blink ? 0.25 : 0.6) : 1;
     if (collar > 0) { ctx.fillStyle = '#f5c842'; ctx.fillRect(PX - 1, PY - 1, T + 2, T + 2); }
-    if (portraitImg) ctx.drawImage(portraitImg, PX, PY, T, T);
-    else SP.draw(ctx, pet && pet.species === 'cat' ? 'cat' : 'dog', PX, PY, 1, { coat: RA.petCoat(pet || {}) });
+    // a little bigger than its square, so the pet is easy to find and to recognize
+    SP.draw(ctx, pet && pet.species === 'cat' ? 'cat' : 'dog', PX - 3, PY - 4, 1.375, { coat: RA.petCoat(pet || {}), img: portraitImg });
     ctx.globalAlpha = 1;
     if (RA.settings.showGrid) letter(ctx, px, py, 'Y', '#14101c');
   }
@@ -540,10 +567,10 @@
       el('div', { class: 'ra-row', style: 'justify-content:center' }, [
         won ? el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { box.hidden = true; newLevel(); }, text: '▶ Keep going: bonus rounds' }) : null,
         el('button', { class: 'ra-btn' + (won ? '' : ' ra-btn-primary'), type: 'button', onclick: newGame, text: won ? 'Start over' : '▶ Play again' }),
-        el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-h').setAttribute('tabindex', '-1'); $('rr-h').focus(); }, text: 'Choose another pet' }),
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => RA.play.exit(), text: 'Choose another pet' }),
         el('a', { class: 'ra-btn', href: RA.link('index.html'), text: 'Arcade home' })]));
     RA.say((won ? name + ' made it home! ' : 'Game over. ') + 'Score ' + score + '.', true);
-    box.scrollIntoView({ block: 'start', behavior: 'auto' });
+    $('main').scrollTop = 0;
     $('rr-over-h').focus({ preventScroll: true });
   }
 
@@ -555,7 +582,7 @@
     const d = $('rr-paused'); d.showModal ? d.showModal() : d.setAttribute('open', '');
   }
   function resume() { const d = $('rr-paused'); if (d.open) d.close(); }
-  $('rr-paused').addEventListener('close', () => { paused = false; lastT = 0; canvas.focus(); });
+  $('rr-paused').addEventListener('close', () => { paused = false; lastT = 0; if (playing) canvas.focus({ preventScroll: true }); });
 
   /* ── Controls ── */
   function input(d) {
@@ -571,12 +598,16 @@
     else if (k === 'l') { e.preventDefault(); look(); }
     else if (k === 'p' || k === 'Escape') { e.preventDefault(); pause(); }
   });
-  document.querySelectorAll('.ra-dpad [data-dir]').forEach(b => b.addEventListener('click', () => input(b.dataset.dir)));
+  document.querySelectorAll('.ra-dpad [data-dir]').forEach(b => {      // a finger moves at once; a keyboard or switch press arrives as a click
+    b.addEventListener('pointerdown', e => { if (e.button) return; b.dataset.down = '1'; input(b.dataset.dir); });
+    b.addEventListener('click', () => { if (b.dataset.down) delete b.dataset.down; else input(b.dataset.dir); });
+    ['pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => { delete b.dataset.down; }));
+  });
   $('rr-look').addEventListener('click', look);
   $('rr-pause').addEventListener('click', () => pause());
   $('rr-resume').addEventListener('click', resume);
   $('rr-settings').addEventListener('click', () => RA.openSettings());
-  $('rr-quit').addEventListener('click', () => { playing = false; resume(); $('rr-play').hidden = true; $('rr-story').hidden = true; $('rr-start').hidden = false; buildStart(); $('rr-go').focus(); });
+  $('rr-quit').addEventListener('click', () => { playing = false; resume(); RA.play.exit(); });
   let sw = null;
   canvas.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointerup', e => {

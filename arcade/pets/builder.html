@@ -34,13 +34,15 @@
     .pb-fine{margin-top:1rem;border:3px solid var(--ra-border);padding:.6rem}
     .pb-fine summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
     .pb-next{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin-top:1rem}
+      html.ra-playing .pb-nav{margin-top:0}
+    html.ra-playing .pb-steps>.ra-screen{box-shadow:none;margin-bottom:0}
   </style>
 </head>
 <body data-page-title="Pixel Studio">
 <header id="ra-head"></header>
 
 <main id="main" tabindex="-1">
-  <section class="ra-screen" aria-labelledby="pb-h">
+  <section class="ra-screen ra-notplaying" id="pb-intro" aria-labelledby="pb-h">
     <h2 id="pb-h">🎨 Pixel Studio</h2>
     <p>Turn a rescue pet’s photo into a 16-bit character in three steps. Your photo stays on this device: nothing is uploaded anywhere.</p>
     <p class="ra-muted">Portraits you save show up on the street, on the pet cards and as your player in Rescue Run and Virtual Foster Pet on this device.</p>
@@ -437,6 +439,7 @@
     const want = RA.params.get('pet'), first = RA.adoptable()[0]; if (want && RA.pets.some(p => p.id === want)) sel.value = want; else if (first) sel.value = first.id;
     const setPet = () => { const p = RA.pets.find(q => q.id === sel.value); petName = p ? p.name : ''; $('pb-save').disabled = !p; $('pb-save').textContent = p ? '💾 Save to ' + p.name : '💾 Save to a pet (pick one in step 1)'; if (result && !altEdited) { $('pb-alt').value = autoAlt(); $('pb-out').setAttribute('aria-label', $('pb-alt').value); } };
     sel.addEventListener('change', setPet); setPet();
+    $('pb-intro').append(RA.playButton({ title: 'Pixel Studio' }));
 
     $('pb-file').addEventListener('change', e => loadFile(e.target.files[0]));
     $('pb-sample').addEventListener('click', sample);
