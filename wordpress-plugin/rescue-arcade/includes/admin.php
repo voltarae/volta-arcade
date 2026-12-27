@@ -241,6 +241,23 @@ function vra_settings_page() {
 				</table>
 			</div>
 
+			<h2 id="vra-flyers"><?php esc_html_e( 'Flyers', 'rescue-arcade' ); ?></h2>
+			<p><?php
+				printf(
+					/* translators: %s: link to the list of flyers */
+					esc_html__( 'Every animal has a one-page flyer to print, in your logo and colors. These details go at the bottom. Leave any blank to hide it. %s', 'rescue-arcade' ),
+					'<a href="' . esc_url( admin_url( 'admin.php?page=rescue-arcade-flyers' ) ) . '">' . esc_html__( 'See the flyers', 'rescue-arcade' ) . '</a>'
+				);
+			?></p>
+			<table class="form-table" role="presentation">
+				<?php
+				vra_text_row( $s, 'phone', __( 'Phone', 'rescue-arcade' ), __( 'Shown as “Call or text”.', 'rescue-arcade' ) );
+				vra_text_row( $s, 'email', __( 'Email', 'rescue-arcade' ), '', 'email' );
+				vra_text_row( $s, 'address', __( 'Address', 'rescue-arcade' ) );
+				vra_text_row( $s, 'hours', __( 'Hours', 'rescue-arcade' ), __( 'For example: Open Saturday and Sunday, 10 to 4', 'rescue-arcade' ) );
+				?>
+			</table>
+
 			<h2><?php esc_html_e( 'Credits', 'rescue-arcade' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<?php vra_text_row( $s, 'photo_credit', __( 'Photo credit', 'rescue-arcade' ), __( 'Shown at the foot of the arcade, like “Photos: Sandy & the Crew Animal Rescue”.', 'rescue-arcade' ) ); ?>

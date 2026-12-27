@@ -4,7 +4,7 @@ Tags: animal rescue, adoption, games, accessibility, pets
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -18,6 +18,7 @@ Rescue Arcade puts a small arcade on an animal rescue's website:
 * **Rescue Run**, a maze game: play as an adoptable pet, find the treats and reach the forever home while avoiding animal control and a thief.
 * **Paws & Facts Quiz**: cat, dog and rescue questions, each with a link to a reputable source.
 * **Pet Pixel Builder**: turn a pet's photo into a 16-bit portrait.
+* **Flyers**: a one-page flyer to print for each animal, with its photo, details, your contact details and a QR code to its page.
 
 Every game works with a keyboard alone, with a screen reader and by touch, with settings for reduced motion, high contrast, bigger text, turn-by-turn play and more. Colors are checked as the arcade loads, so a brand color can never make text hard to read.
 
@@ -42,6 +43,9 @@ Two read-only addresses on your own site, /wp-json/rescue-arcade/v1/rescue and /
 Yes. The same arcade runs as plain files on any web host. See the README on GitHub.
 
 == Changelog ==
+
+= 1.1.0 =
+* A printable flyer for each animal, under Rescue Arcade > Flyers and beside each animal post. The phone, email, address and hours on it are in the settings.
 
 = 1.0.0 =
 * First release.

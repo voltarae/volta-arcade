@@ -35,3 +35,8 @@ the Fontsource packages.
 `arcade/pets/shared/icons.js` holds a few icons from Font Awesome Free 7 by Fonticons, Inc.
 (https://fontawesome.com), drawn as inline SVG. The icons are licensed under Creative Commons Attribution 4.0
 (https://creativecommons.org/licenses/by/4.0/); see https://fontawesome.com/license/free. They are not changed.
+
+## QR codes
+
+`wordpress-plugin/rescue-arcade/assets/qrcode.min.js` is qrcode-generator 2.0.4 by Kazuhiko Arase, under the MIT License
+(https://github.com/kazuhikoarase/qrcode-generator). It is not changed.
