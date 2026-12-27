@@ -30,6 +30,8 @@ There are two ways to use it, and both are free under the GNU AGPL (see [License
 | `[rescue_arcade game="builder"]` | Pixel Studio, photo to 16-bit portrait |
 | `[rescue_arcade game="foster"]` | Virtual Foster Pet, a pet that lives at its own link |
 
+Each animal also has a **printable flyer**: one letter-size page in the rescue's logo and colors, with the photo, details, contact details and a QR code to the animal's page. Find them under **Rescue Arcade → Flyers** (one at a time, or every adoptable animal at once) and beside each animal in the posts list. The phone, email, address and hours on them are in the settings. A theme can change what a flyer says with the `vra_flyer` filter, and its fonts with the `vra_flyer_head` action.
+
 Add `height="900"` to change the starting height; the frame then grows to fit the arcade by itself. Under it, a link opens the arcade full screen.
 
 How it works: the plugin carries the arcade's pages in its `app/` folder and shows them in a frame on the page. They read the rescue's settings and animals from two read-only addresses on the same site, `/wp-json/rescue-arcade/v1/rescue` and `/pets`, which hold only what the rescue already shows the public: its name, logo, colors, links and **published** animal posts (drafts and private posts never show). Nothing is sent to any other site. A changed animal post shows in the arcade right away; otherwise the list is kept for 10 minutes. Deleting the plugin removes its settings.
@@ -157,8 +159,9 @@ wp/mu-plugins/          the arcade accounts, uploaded to wp-content/mu-plugins/ 
                         admin.php (Users → Arcade users), requests.php (Add your rescue, Rescue requests)
 wordpress-plugin/rescue-arcade/
   rescue-arcade.php     the plugin
-  includes/             settings, the settings page, animals, the two read-only addresses, the shortcode
-  assets/               the settings page's script, and the frame that grows to fit the arcade
+  includes/             settings, the settings page, animals, the two read-only addresses, the shortcode,
+                        the printable flyers
+  assets/               the settings page's script, the frame that grows to fit the arcade, and the flyers' styles and scripts
 tools/build_plugin.py   builds dist/rescue-arcade.zip (the plugin plus the pages in arcade/pets/, as app/)
 tools/deploy.py         the DreamHost upload
 .github/workflows/      Deploy to DreamHost; Build the WordPress plugin; Volta's Arcade checks; Arcade accounts checks

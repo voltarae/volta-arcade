@@ -36,6 +36,10 @@ function vra_defaults() {
 		'pending_values' => '',
 		'tagline_from'   => 'excerpt',     // excerpt | none
 		'list_text'      => '',            // pasted CSV or JSON, for the "list" source
+		'phone'          => '',            // phone to hours are printed on the flyers
+		'email'          => '',
+		'address'        => '',
+		'hours'          => '',
 		'photo_credit'   => '',
 		'credit'         => 1,
 	);
@@ -69,10 +73,11 @@ function vra_sanitize( $in ) {
 	$in  = is_array( $in ) ? wp_unslash( $in ) : array();
 	$out = array();
 
-	foreach ( array( 'name', 'short_name', 'arcade_title', 'location', 'logo_alt', 'photo_credit' ) as $k ) {
+	foreach ( array( 'name', 'short_name', 'arcade_title', 'location', 'logo_alt', 'phone', 'address', 'hours', 'photo_credit' ) as $k ) {
 		$out[ $k ] = sanitize_text_field( $in[ $k ] ?? '' );
 	}
 	$out['tagline'] = sanitize_text_field( $in['tagline'] ?? '' );
+	$out['email']   = sanitize_email( $in['email'] ?? '' );
 	$out['logo_id'] = absint( $in['logo_id'] ?? 0 );
 	if ( $out['logo_id'] && ! wp_attachment_is_image( $out['logo_id'] ) ) {
 		$out['logo_id'] = 0;
