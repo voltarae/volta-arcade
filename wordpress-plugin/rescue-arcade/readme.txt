@@ -4,7 +4,7 @@ Tags: animal rescue, adoption, games, accessibility, pets
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -43,6 +43,12 @@ Two read-only addresses on your own site, /wp-json/rescue-arcade/v1/rescue and /
 Yes. The same arcade runs as plain files on any web host. See the README on GitHub.
 
 == Changelog ==
+
+= 1.2.0 =
+* Games fill the window while you play. The page behind can't scroll, zoom or highlight by accident. The Exit button, the Escape key and the phone's Back button all lead out.
+* The arrow buttons in Rescue Run answer the moment they are touched.
+* New, detailed cats and dogs in every game, and each pet's own portrait on the quiz stage, the street and the maze.
+* Games opened in their own tab use the site's icon.
 
 = 1.1.0 =
 * A printable flyer for each animal, under Rescue Arcade > Flyers and beside each animal post. The phone, email, address and hours on it are in the settings.

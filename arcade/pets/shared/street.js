@@ -1,13 +1,13 @@
 /* Rescue Arcade — the lobby street: the sky, the shop-window scenes and the pets walking by.
    Everything is original pixel art drawn from rectangles and the sprites in sprites.js.
-   Scenes are drawn at 160 × 96 art pixels and scaled up by CSS (image-rendering: pixelated). */
+   Scenes are laid out on 160 × 96 art pixels and painted ST.SCALE times larger, so the pets in them have detail. */
 (function (root, factory) {
   const ST = factory();
   if (typeof module === 'object' && module.exports) module.exports = ST;
   else root.ST = ST;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const ST = { W: 160, H: 96 };
+  const ST = { W: 160, H: 96, SCALE: 4 };
   const R = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const sprite = (ctx, name, x, y, s, opts) => { if (typeof SP !== 'undefined') SP.draw(ctx, name, x, y, s || 1, opts); };
 
@@ -61,7 +61,7 @@
       sprite(ctx, 'home', 8 * 16, 1 * 16, 1);
       sprite(ctx, 'officer', 6 * 16, 3 * 16, 1);
       sprite(ctx, 'thief', 3 * 16, 3 * 16, 1);
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 1 * 16, 1 * 16, 1, { coat: o.coat });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 1 * 16, 1 * 16, 1, { coat: o.coat, img: o.img });
       // the trail of eaten treats behind the pet
       R(ctx, 1 * 16 + 7, 2 * 16 + 7, 2, 2, '#4a4160');
     },
@@ -75,7 +75,7 @@
         R(ctx, x, y, 40, 54, '#14101c'); R(ctx, x + 2, y + 2, 36, 50, shiny ? '#f5c842' : (o.primary || '#2f6fb3'));
         R(ctx, x + 4, y + 4, 32, 6, '#fbf7ee'); R(ctx, x + 6, y + 6, 18, 2, '#14101c');
         R(ctx, x + 4, y + 12, 32, 24, shiny ? '#ffe9a8' : '#cfe4ff');
-        sprite(ctx, sp, x + 12, y + 16, 1, { coat });
+        sprite(ctx, sp, x + 9, y + 12.5, 1.45, { coat, img: shiny ? o.img : null });
         R(ctx, x + 4, y + 38, 32, 12, '#fbf7ee'); R(ctx, x + 6, y + 40, 22, 2, '#4c4a5a'); R(ctx, x + 6, y + 44, 16, 2, '#4c4a5a');
         if (shiny) { R(ctx, x + 6, y + 12, 3, 24, 'rgba(255,255,255,.55)'); R(ctx, x + 12, y + 12, 1, 24, 'rgba(255,255,255,.4)'); sparkle(ctx, x + 36, y + 2, '#ffffff'); sparkle(ctx, x + 2, y + 50, '#ffffff'); }
       };
@@ -99,7 +99,7 @@
       meter(37, 'heart', 0.9, '#6fd08c');
       meter(48, 'collar', 0.45, '#f08cae');
       R(ctx, 30, 62, 36, 3, '#fbf7ee');                         // chalk on the ledge
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 110, 42, 2, { coat: o.coat });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 110, 42, 2, { coat: o.coat, img: o.img });
       R(ctx, 112, 8, 26, 18, '#ffffff'); R(ctx, 118, 26, 4, 3, '#ffffff'); R(ctx, 119, 29, 2, 2, '#ffffff');
       R(ctx, 121, 11, 6, 2, '#14101c'); R(ctx, 126, 13, 2, 3, '#14101c'); R(ctx, 123, 16, 3, 2, '#14101c'); R(ctx, 123, 20, 3, 2, '#14101c');
       plant(ctx, 146, 58);
@@ -119,7 +119,7 @@
       // easel
       R(ctx, 92, 70, 3, 22, '#8a5a32'); R(ctx, 140, 70, 3, 22, '#8a5a32'); R(ctx, 116, 8, 3, 10, '#8a5a32');
       R(ctx, 84, 14, 66, 58, '#14101c'); R(ctx, 87, 17, 60, 52, '#fbf7ee');
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 101, 27, 2, { coat: c });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 101, 27, 2, { coat: c, img: o.img });
       R(ctx, 84, 72, 66, 4, '#8a5a32');
       // palette
       R(ctx, 54, 78, 30, 12, '#d9b27a'); [['#b8322b', 57], ['#f5c842', 63], ['#3d6fb3', 69], ['#4fa66a', 75]].forEach(([col, x]) => R(ctx, x, 81, 4, 4, col));
@@ -141,7 +141,7 @@
       R(ctx, 26, 80, 84, 12, '#c0504d'); R(ctx, 30, 83, 76, 6, '#e07a5f'); R(ctx, 30, 85, 76, 1, '#f2cc8f');
       // bed
       R(ctx, 36, 68, 56, 16, '#3d6fb3'); R(ctx, 34, 72, 60, 10, '#3d6fb3'); R(ctx, 40, 70, 48, 8, '#7aa6e0');
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 56, 56, 1, { coat: o.coat });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 52, 48, 1.55, { coat: o.coat, img: o.img });
       const z = day && !o.sleep ? -1 : (t && !o.still) ? Math.floor(t / 600) % 3 : 2;
       ['#ffffff', '#ffffff', '#ffffff'].slice(0, z + 1).forEach((c, i) => { const x = 74 + i * 6, y = 50 - i * 7; R(ctx, x, y, 4, 1, c); R(ctx, x + 2, y + 1, 1, 1, c); R(ctx, x + 1, y + 2, 1, 1, c); R(ctx, x, y + 3, 4, 1, c); });
       bowl(ctx, 12, 84); sprite(ctx, 'toy', 120, 82, 1);
@@ -168,7 +168,7 @@
       for (let i = 1; i <= 10; i++) { const x = px(i); R(ctx, x, 88, 1, 4, '#fbf7ee'); if (i % 5 === 0) R(ctx, x - 1, 88, 3, 6, '#fbf7ee'); }
       // you: a little thrower's arm at the left
       R(ctx, 2, 62, 8, 26, '#3d6fb3'); R(ctx, 3, 54, 6, 8, '#e0b48a'); R(ctx, 9, 64, 6, 3, '#e0b48a');
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', Math.round(o.petX == null ? 40 : o.petX) - 8, 62, 1, { coat: o.coat });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', Math.round(o.petX == null ? 40 : o.petX) - 12, 58, 1.5, { coat: o.coat, img: o.img });
       if (o.ballX != null) {
         const bx = Math.round(o.ballX), by = Math.round(o.ballY == null ? 76 : o.ballY);
         if (o.toy === 'feather') { R(ctx, bx, by - 6, 1, 8, '#6b4a33'); R(ctx, bx - 2, by - 9, 5, 3, '#f08cae'); R(ctx, bx - 1, by - 11, 3, 2, '#f5c842'); }
@@ -196,7 +196,7 @@
       for (let i = 0; i < 10; i++) { const x = 36 + i * 9; R(ctx, x, 14, 6, 6, '#14101c'); R(ctx, x + 1, 15, 4, 4, i < lit ? '#ffd23f' : '#4a3f6b'); if (i < lit) R(ctx, x + 1, 15, 2, 1, '#ffffff'); }
       // the host pet behind the podium
       const bob = (t && !o.still && o.mood === 'right') ? (Math.floor(t / 180) % 2) * -2 : 0;
-      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 64, 30 + bob, 2, { coat: o.coat });
+      sprite(ctx, o.species === 'cat' ? 'cat' : 'dog', 61, 22 + bob, 2.4, { coat: o.coat, img: o.img });
       // podium with a big question mark
       R(ctx, 52, 56, 56, 30, '#14101c'); R(ctx, 54, 58, 52, 26, o.primary || '#2f6fb3'); R(ctx, 54, 58, 52, 3, 'rgba(255,255,255,.35)');
       R(ctx, 48, 52, 64, 6, '#14101c'); R(ctx, 50, 53, 60, 4, '#f5c842');
@@ -217,8 +217,10 @@
     }
   };
   ST.drawScene = function (canvas, name, opts, t) {
-    canvas.width = ST.W; canvas.height = ST.H;
+    const w = ST.W * ST.SCALE, h = ST.H * ST.SCALE;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d');
+    ctx.setTransform(ST.SCALE, 0, 0, ST.SCALE, 0, 0);
     ctx.imageSmoothingEnabled = false;
     (ST.scenes[name] || ST.scenes.run)(ctx, opts || {}, t);
     return canvas;
@@ -283,7 +285,8 @@
   /* ── Pets out for a walk along the road ── */
   ST.road = function (canvas, t, pets, o) {
     o = o || {};
-    const w = canvas.width, h = canvas.height, ctx = canvas.getContext('2d');
+    const k = o.scale || 1, w = canvas.width / k, h = canvas.height / k, ctx = canvas.getContext('2d');   // k: real pixels to an art pixel
+    ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     if (o.highContrast) { R(ctx, 0, 0, w, h, '#000000'); R(ctx, 0, 6, w, 2, '#ffffff'); R(ctx, 0, h - 4, w, 2, '#ffffff'); }
     else {
@@ -302,7 +305,7 @@
       const y = 4 + (i % 2 ? 10 : 0) - bob;
       ctx.save();
       if (!dirR) { ctx.translate(Math.round(x) * 2 + 16, 0); ctx.scale(-1, 1); }
-      sprite(ctx, p.species === 'cat' ? 'cat' : 'dog', Math.round(x), y, 1, { coat: p.coat });
+      sprite(ctx, p.species === 'cat' ? 'cat' : 'dog', Math.round(x), y, 1.1, { coat: p.coat, img: p.img });
       ctx.restore();
     });
   };

@@ -20,6 +20,13 @@
     .pf-sniff{margin:.2rem auto .8rem;display:block}
     .ra-choices button.pf-out{opacity:.45;text-decoration:line-through}
     .pf-rank{font-size:1.1rem;font-weight:800}
+    html.ra-playing #qz-play:not([hidden]){margin:auto;padding:.7rem 1rem;box-shadow:none}
+    html.ra-playing #qz-play .pf-stage{width:auto;max-width:100%;height:clamp(90px,30vh,300px);margin-bottom:.5rem}
+    html.ra-playing #qz-play .ra-choices{margin:.5rem 0}
+    html.ra-playing #qz-play #qz-q{margin:.3rem 0;outline-offset:-2px}
+    @media (min-width:700px){html.ra-playing #qz-play .ra-choices{grid-template-columns:1fr 1fr}html.ra-playing #qz-play .ra-choices .ra-btn{height:100%}}
+    @media (max-width:699px){html.ra-playing #qz-play .pf-stage{height:clamp(80px,17vh,170px)}html.ra-playing #qz-play #qz-q{font-size:1rem!important}html.ra-playing #qz-play .ra-choices{gap:.45rem}html.ra-playing #qz-play .ra-hud{flex-wrap:nowrap;font-size:.85rem;gap:.6rem}html.ra-playing #qz-play .ra-bar{min-width:30px}}
+    @media (max-height:460px){html.ra-playing #qz-play .pf-stage{display:none}}
     .pf-learned{list-style:none;padding:0;margin:.6rem 0}
     .pf-learned li{border-left:5px solid #f5c842;padding:.3rem .6rem;margin:.4rem 0;background:rgba(0,0,0,.08)}
   </style>
@@ -60,12 +67,12 @@
     <button class="ra-btn pf-sniff" type="button" id="pf-sniff"></button>
     <div id="qz-feedback" role="status"></div>
     <div class="ra-row" style="justify-content:center"><button class="ra-btn ra-btn-primary" type="button" id="qz-next" hidden>Next ▶</button></div>
-    <p class="ra-muted" style="text-align:center">Keys: 1 to 4 or A to D pick an answer. S sniffs out a wrong answer.</p>
+    <p class="ra-muted ra-keys-hint" style="text-align:center">Keys: 1 to 4 or A to D pick an answer. S sniffs out a wrong answer.</p>
   </section>
 
   <section id="qz-over" class="ra-screen" aria-labelledby="qz-over-h" hidden></section>
 
-  <section class="ra-screen" aria-labelledby="qz-src-h">
+  <section class="ra-screen ra-notplaying" aria-labelledby="qz-src-h">
     <h2 id="qz-src-h" style="font-size:1rem">Where the facts come from</h2>
     <ul id="qz-sources"></ul>
     <p class="ra-muted" id="qz-checked"></p>
@@ -137,8 +144,11 @@
     }
   }
 
+  function toStart() { $('qz-play').hidden = true; $('qz-over').hidden = true; $('qz-start').hidden = false; drawBook(); pickTopic(topic); $('qz-go').focus({ preventScroll: true }); }
   function start() {
     qs = RA.shuffle(pool()).slice(0, len); i = 0; score = 0; right = 0; streak = 0; best = 0; sniffs = SNIFFS; fresh = [];
+    RA.play.enter({ title: 'Paws & Facts', leave: toStart,
+      ask: () => !$('qz-play').hidden && (i > 0 || answered) && RA.askLeave('Your score for this show won’t be saved. Facts you learned stay in your Fact Book.') });
     $('qz-start').hidden = true; $('qz-over').hidden = true; $('qz-play').hidden = false;
     show();
   }
@@ -161,7 +171,8 @@
     $('qz-choices').replaceChildren(...order.map((k, n) => el('li', {}, [el('button', { class: 'ra-btn', type: 'button', 'data-k': k, onclick: () => answer(k), text: 'ABCD'[n] + '. ' + q.choices[k] })])));
     $('qz-feedback').replaceChildren(); $('qz-next').hidden = true;
     stage('pf-stage', 'idle'); hud();
-    $('qz-q').focus();
+    $('main').scrollTop = 0;
+    $('qz-q').focus({ preventScroll: true });
   }
   function sniff() {
     if (answered || sniffed || !sniffs) { RA.say($('pf-sniff').title); return; }
@@ -232,10 +243,10 @@
       real ? el('p', { text: 'Your host, ' + host.name + ', is a real pet looking for a home.' }) : '',
       el('div', { class: 'ra-row' }, [
         el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: start, text: '▶ Play again' }),
-        el('button', { class: 'ra-btn', type: 'button', onclick: () => { box.hidden = true; $('qz-start').hidden = false; drawBook(); pickTopic(topic); $('qz-go').focus(); }, text: 'Pick another topic' }),
+        el('button', { class: 'ra-btn', type: 'button', onclick: () => RA.play.exit(), text: 'Pick another topic' }),
         real ? el('button', { class: 'ra-btn ra-btn-accent', type: 'button', onclick: () => RA.meet(host.pet), text: 'Meet ' + host.name }) : (L.adopt ? el('a', { class: 'ra-btn', href: L.adopt, text: 'Meet adoptable pets' }) : null),
         el('a', { class: 'ra-btn', href: RA.link('foster.html'), text: '🐾 Foster a virtual pet' })]));
-    RA.beep('win'); $('qz-over-h').focus();
+    RA.beep('win'); $('main').scrollTop = 0; $('qz-over-h').focus({ preventScroll: true });
   }
 
   RA.start(function () {
@@ -244,6 +255,7 @@
     host = p ? { name: p.name, pet: p, real: true } : { name: 'Pixel', real: false };
     art = { species: p ? (p.species === 'cat' ? 'cat' : 'dog') : 'cat', coat: p ? RA.petCoat(p) : '#e08a3c', primary: getComputedStyle(document.documentElement).getPropertyValue('--ra-primary').trim() };
     stage('pf-stage-start', 'idle');
+    RA.portrait(p, im => { art.img = im; stage($('qz-start').hidden ? 'pf-stage' : 'pf-stage-start', 'idle'); });
     $('pf-host').textContent = 'Your host: ' + host.name + (host.real ? ', who is looking for a home' : '');
     $('pf-intro').textContent = 'Lights, camera, paws! ' + FACTS.QUESTIONS.length + ' real facts about cats, dogs, rescue and fostering, all from trusted sources. Stuck? ' + host.name + ' can sniff out a wrong answer twice a show.';
     radios($('qz-topics'), TOPICS, pickTopic);
@@ -255,7 +267,7 @@
     $('qz-next').addEventListener('click', next);
     $('pf-sniff').addEventListener('click', sniff);
     document.addEventListener('keydown', e => {
-      if ($('qz-play').hidden || answered || e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
+      if ($('qz-play').hidden || answered || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
       if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key.toLowerCase() === 's') { e.preventDefault(); sniff(); return; }
       const n = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());

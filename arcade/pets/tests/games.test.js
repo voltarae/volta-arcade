@@ -40,7 +40,7 @@ test('every street scene draws', () => {
   for (const name of Object.keys(ST.scenes)) {
     const c = fakeCanvas();
     ST.drawScene(c, name, { species: 'cat', coat: '#a86b3c', still: true, time: 'morning' }, 0);
-    assert.equal(c.width, ST.W); assert.equal(c.height, ST.H);
+    assert.equal(c.width, ST.W * ST.SCALE); assert.equal(c.height, ST.H * ST.SCALE);
     assert.ok(c.calls > 10, name + ' drew something');
   }
 });
@@ -263,7 +263,7 @@ test('the Paws & Facts stage draws for every mood', () => {
   for (const mood of ['idle', 'right', 'wrong']) {
     const cv = fakeCanvas();
     ST.drawScene(cv, 'facts', { species: 'dog', coat: '#a86b3c', mood, lights: 7, still: true });
-    assert.equal(cv.width, ST.W);
+    assert.equal(cv.width, ST.W * ST.SCALE);
     assert.ok(cv.calls > 50, mood);
   }
 });

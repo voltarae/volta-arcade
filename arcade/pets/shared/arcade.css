@@ -63,6 +63,9 @@ img{max-width:100%}
 /* Big visible focus everywhere */
 :focus-visible{outline:4px solid var(--ra-accent);outline-offset:3px;box-shadow:0 0 0 7px #000}
 
+/* Taps on controls never highlight text, flash grey or zoom the page */
+button,.ra-btn,.st-shop,.st-pane,canvas,.ra-hud,.ra-bar,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
 h1,h2,h3{font-family:var(--ra-head-font);line-height:1.35;letter-spacing:.02em;font-weight:400}
 h1{font-size:1.15rem;margin:0}
 h2{font-size:1rem;margin:0 0 .8rem}
@@ -305,3 +308,21 @@ html.ra-hc .ra-pcard{--card:#000;border-color:#fff}
 html.ra-hc .ra-pcard-shiny::before{display:none}
 .ra-meet .ra-pcard{box-shadow:4px 4px 0 #000;margin-bottom:1rem}
 .ra-meet-acts{justify-content:center}
+
+/* ════════ Playing full size (RA.play in arcade.js) ════════ */
+.ra-bar-top{display:none}
+html.ra-playing,html.ra-playing body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.ra-playing body{position:fixed;inset:0;min-height:0;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html.ra-playing input,html.ra-playing textarea{-webkit-user-select:text;user-select:text}
+html.ra-playing .ra-head,html.ra-playing .ra-foot,html.ra-playing .ra-skip,html.ra-playing .ra-fullsize,html.ra-playing .ra-notplaying{display:none!important}
+html.ra-playing .ra-bar-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex:none;
+  padding:max(.35rem,env(safe-area-inset-top)) max(.6rem,env(safe-area-inset-right)) .35rem max(.6rem,env(safe-area-inset-left));
+  background:var(--ra-primary);color:var(--ra-on-primary);border-bottom:var(--ra-px) solid #000}
+.ra-bar-top .ra-btn{white-space:nowrap;flex:none}
+@media (hover:none){html.ra-playing .ra-keys-hint{display:none}}
+.ra-bar-title{font-family:var(--ra-head-font);font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* what doesn't fit (big text, long answers) scrolls inside the game, never the page behind it */
+html.ra-playing main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:.6rem;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+html.ra-playing main>*{width:100%;max-width:1080px;margin-left:auto;margin-right:auto}
+html.ra-playing main:focus{outline:none;box-shadow:none}
+html.ra-playing .ra-hud{margin-bottom:.5rem;gap:.25rem 1rem}

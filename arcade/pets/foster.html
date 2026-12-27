@@ -132,6 +132,12 @@
     .vp-mine{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
     .vp-mine .ra-btn{width:100%;display:grid;grid-template-columns:64px 1fr;gap:.6rem;align-items:center;text-align:left}
     .vp-mine canvas,.vp-mine img{width:64px;height:64px;image-rendering:pixelated;object-fit:contain}
+    /* Full size: a finger on the pet never drags the screen */
+    html.ra-playing .vp-wrap,html.ra-playing .vp-stage-box{touch-action:pinch-zoom}
+    html.ra-playing .ra-screen{box-shadow:none;margin-bottom:0}
+    @media (min-width:821px){html.ra-playing .vp-play>div:first-child{position:sticky;top:0}}
+    @media (max-height:560px){html.ra-playing .vp-wrap{touch-action:pan-y pinch-zoom}html.ra-playing .vp-play>div:first-child{position:static!important}}
+    html.ra-playing .vp-stage-box{max-width:min(640px,58vh)}
     /* Games */
     .vp-stage-box{border:var(--ra-px) solid #000;box-shadow:5px 5px 0 #000;line-height:0;max-width:640px;margin:0 auto 1rem}
     .vp-stage-box canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
@@ -247,7 +253,7 @@
         <p class="ra-sr" id="vp-scene-desc" aria-live="off"></p>
       </div>
       <div>
-        <div class="vp-panel" aria-labelledby="vp-name-h">
+        <div class="vp-panel" id="vp-panel1" aria-labelledby="vp-name-h">
           <h2 id="vp-name-h" tabindex="-1" style="margin:0 0 .3rem"></h2>
           <p class="vp-stage" id="vp-stage"></p>
           <p id="vp-mood" style="margin:.2rem 0"></p>

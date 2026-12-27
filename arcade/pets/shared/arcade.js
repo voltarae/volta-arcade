@@ -390,6 +390,8 @@
     const title = cfg.arcadeTitle || ((cfg.shortName || cfg.name || 'Rescue') + ' Arcade');
     RA.arcadeTitle = title;
     const pageTitle = document.body.getAttribute('data-page-title');
+    const icon = RA.siteApi && RA.safeImg(cfg.icon), tab = document.querySelector('link[rel=icon]');   // the site's own icon on the tab
+    if (icon && tab) { tab.href = icon; tab.removeAttribute('type'); }
     document.title = pageTitle ? pageTitle + ' · ' + title : title;
     const L = cfg.links || {};
     const head = RA.$('ra-head');
@@ -569,7 +571,89 @@
     if (pet.sprite) return { src: pet.sprite, alt: 'Pixel portrait of ' + pet.name };
     return null;
   };
+  /* The same picture as a loaded image, for drawing on a canvas. Calls back only if there is one. */
+  RA.portrait = function (pet, done) {
+    const pix = pet && pet.id && RA.petPixel(pet); if (!pix) return;
+    const im = new Image(); im.onload = () => done(im); im.src = pix.src;
+  };
 
+  /* ════════ Playing full size ════════
+     While a game is being played it fills the window and nothing around it can move: no page scroll, no
+     text highlighting, no double-tap zoom. In a frame on a rescue's page, frame.js there makes the frame
+     fill the window too. The bar on top always has the way out: a button for touch, and the same button
+     (or Escape) for the keyboard.
+       RA.play.enter({ title, ask, leave })
+         ask    called when the player wants out. Return true if the game is showing its own question.
+         leave  called once the game is no longer full size, to put the start screen back. */
+  RA.play = (function () {
+    const play = { on: false };
+    let opts = {}, bar = null, state = false;
+    const framed = !!params.get('embed') && window.parent !== window;
+    const tell = on => { if (framed) try { window.parent.postMessage({ type: 'volta-arcade-play', on }, location.origin); } catch (e) { /* not our site */ } };
+    function build() {
+      bar = RA.el('div', { id: 'ra-bar', class: 'ra-bar-top', role: 'region', 'aria-label': 'Game controls' }, [
+        RA.el('button', { class: 'ra-btn ra-btn-sm ra-exit', type: 'button', id: 'ra-exit', onclick: () => play.ask() }, [RA.el('span', { 'aria-hidden': 'true', text: '✕ ' }), 'Exit game']),
+        RA.el('span', { class: 'ra-bar-title', id: 'ra-bar-title', 'aria-hidden': 'true' }),
+        RA.el('button', { class: 'ra-btn ra-btn-sm', type: 'button', 'aria-haspopup': 'dialog', 'aria-label': 'Settings', onclick: RA.openSettings }, [RA.el('span', { 'aria-hidden': 'true', text: '⚙' })])
+      ]);
+      document.body.prepend(bar);
+    }
+    play.enter = function (o) {
+      opts = o || {};
+      if (!bar) build();
+      RA.$('ra-bar-title').textContent = opts.title || document.body.getAttribute('data-page-title') || '';
+      if (play.on) return;
+      play.on = true; bar.hidden = false;
+      document.documentElement.classList.add('ra-playing');
+      const m = RA.$('main'); if (m) m.scrollTop = 0;
+      tell(true);
+      // the phone's Back button leaves the game, not the site (in a frame, the page around it does this)
+      if (!framed) try { history.pushState({ raPlay: 1 }, ''); state = true; } catch (e) { /* file: pages */ }
+    };
+    play.exit = function () {
+      if (!play.on) return;
+      play.on = false; bar.hidden = true;
+      document.documentElement.classList.remove('ra-playing');
+      tell(false);
+      if (state) { state = false; if (history.state && history.state.raPlay) history.back(); }
+      if (RA._sendHeight) RA._sendHeight(true);
+      const done = opts.leave; opts = {};
+      if (done) done();
+    };
+    play.ask = function () { if (play.on && !(opts.ask && opts.ask())) play.exit(); };
+    window.addEventListener('popstate', () => { if (play.on && state) { state = false; play.exit(); } });
+    window.addEventListener('message', e => {
+      if (!framed || e.source !== window.parent || e.origin !== location.origin || !e.data) return;
+      if (e.data.type === 'volta-arcade-exit') play.exit();
+      // filling the window can drop the keyboard focus: put it back where the game had it
+      if (e.data.type === 'volta-arcade-locked' && play.on) { window.focus(); if (focus && focus.isConnected && document.activeElement !== focus) focus.focus({ preventScroll: true }); }
+    });
+    let focus = null;
+    document.addEventListener('focusin', e => { focus = e.target; });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !play.on || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      e.preventDefault(); play.ask();
+    });
+    return play;
+  })();
+  /* "Leave this game?" for games that would lose a score. */
+  RA.askLeave = function (text) {
+    const back = document.activeElement;
+    const d = RA.el('dialog', { class: 'ra-dialog', 'aria-labelledby': 'ra-leave-h' }, [
+      RA.el('div', { class: 'ra-dialog-head' }, [RA.el('h2', { id: 'ra-leave-h', text: 'Leave this game?' })]),
+      RA.el('div', { class: 'ra-dialog-body' }, [RA.el('p', { text }), RA.el('div', { class: 'ra-row' }, [
+        RA.el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => d.close(), text: '▶ Keep playing' }),
+        RA.el('button', { class: 'ra-btn', type: 'button', onclick: () => { d.returnValue = 'leave'; d.close('leave'); }, text: '✕ Leave' })])])
+    ]);
+    d.addEventListener('close', () => { const go = d.returnValue === 'leave'; d.remove(); if (go) RA.play.exit(); else if (back && back.focus) back.focus({ preventScroll: true }); });
+    document.body.append(d); d.showModal();
+    return true;
+  };
+  /* A button that opens a page full size, for games that start as soon as the page opens */
+  RA.playButton = o => RA.el('button', { class: 'ra-btn ra-btn-accent ra-fullsize', type: 'button', onclick: e => {
+    const b = e.currentTarget; RA.play.enter(Object.assign({}, o, { leave: () => { if (o && o.leave) o.leave(); b.focus({ preventScroll: true }); } }));
+    const f = o && o.focus && RA.$(o.focus); (f || RA.$('ra-exit')).focus({ preventScroll: true });
+  } }, [RA.el('span', { 'aria-hidden': 'true', text: '⛶ ' }), 'Play full size']);
 
   /* ════════ Pet cards (collectible trading cards) ════════ */
   /* Cards the player has collected, per rescue, on this device */
@@ -678,14 +762,17 @@
       if (u.origin !== location.origin || !u.pathname.startsWith(appDir)) a.target = '_top';
     }, true);
     let last = 0;
-    const send = () => {
+    const send = force => {
+      if (RA.play.on) return;                          // the frame fills the window while a game is on
+      if (force === true) last = 0;
       const h = Math.ceil(document.documentElement.scrollHeight);
       if (Math.abs(h - last) < 2) return;
       last = h;
       try { window.parent.postMessage({ type: 'volta-arcade-height', height: h }, location.origin); } catch (e) { /* not our site */ }
     };
     send();
-    if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    RA._sendHeight = send;
+    if (window.ResizeObserver) new ResizeObserver(() => send()).observe(document.body);
     else window.addEventListener('resize', send);
   };
   return RA;

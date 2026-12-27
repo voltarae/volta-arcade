@@ -100,6 +100,8 @@
       ]));
     });
 
+    RA.portrait(star, im => { art.img = im; scenes.forEach(([cv, n]) => ST.drawScene(cv, n, Object.assign({ still: true }, art))); });
+
     /* ── The adoption center: each window is a pet ── */
     RA.$('meet-h').textContent = short + ' Adoption Center';
     const list = RA.$('meet-list');
@@ -131,15 +133,16 @@
     /* ── Sky and road: drawn to the scene's size; twinkle and walk only when motion is on ── */
     const sky = RA.$('st-sky'), road = RA.$('st-road'), scene = sky.parentElement;
     const walkers = (adoptable.length ? adoptable : RA.pets).map(p => ({ species: p.species, coat: RA.petCoat(p) }));
+    walkers.slice(0, 6).forEach((w, i) => RA.portrait((adoptable.length ? adoptable : RA.pets)[i], im => { w.img = im; if (RA.settings.motionOff) size(); }));
     let run = false;
     function size() {
       sky.width = Math.max(160, Math.round(scene.clientWidth / 3)); sky.height = Math.max(90, Math.round(scene.clientHeight / 3));
-      road.width = Math.max(160, Math.round(road.clientWidth / 2)); road.height = 32;
+      road.width = Math.max(160, Math.round(road.clientWidth / 2)) * 4; road.height = 32 * 4;
       paint(performance.now());
     }
     function paint(t) {
       const o = { still: !!RA.settings.motionOff, highContrast: !!RA.settings.highContrast };
-      ST.sky(sky, t, o); ST.road(road, t, walkers, o);
+      ST.sky(sky, t, o); ST.road(road, t, walkers, Object.assign({ scale: 4 }, o));
       if (!o.still) scenes.forEach(([cv, n]) => { if (n === 'foster') ST.drawScene(cv, n, art, t); });
     }
     function loop(t) { if (!run) return; paint(t); setTimeout(() => requestAnimationFrame(loop), 90); }

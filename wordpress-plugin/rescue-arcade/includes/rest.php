@@ -39,6 +39,7 @@ function vra_rescue_config() {
 		'location'     => $s['location'],
 		'logo'         => $logo ? $logo : '',
 		'logoAlt'      => $s['logo_alt'] ? $s['logo_alt'] : trim( $s['name'] . ' logo' ),
+		'icon'         => (string) get_site_icon_url( 192 ),
 		'colors'       => $s['colors'],
 		'links'        => (object) $s['links'],
 		'species'      => $s['species'],

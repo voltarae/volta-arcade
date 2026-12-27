@@ -222,6 +222,7 @@
 
   /* ── Start screen ── */
   function buildStart() {
+    if (RA.play.on) RA.play.exit();
     stopTimer(); cancelAnimationFrame(anim);
     document.title = 'Virtual Foster Pet · ' + (RA.arcadeTitle || 'Rescue Arcade');
     show('vp-start');
@@ -232,7 +233,7 @@
       const s = saved[id], p = petFor(id, s), real = (RA.pets || []).find(x => x.id === id);
       const pic = petPic(p, 4);
       const note = real && real.status === 'adopted' ? 'Adopted for real! Tap to celebrate.' : VP.stage(s).label + ' · month ' + (VP.month(s) + 1) + (s.paused ? ' · paused' : '');
-      return el('li', {}, [el('button', { class: 'ra-btn', type: 'button', onclick: () => begin(p) }, [pic, el('span', {}, [el('b', { text: p.name }), el('br'), el('small', { text: note })])])]);
+      return el('li', {}, [el('button', { class: 'ra-btn', type: 'button', onclick: () => { full(); begin(p); } }, [pic, el('span', {}, [el('b', { text: p.name }), el('br'), el('small', { text: note })])])]);
     }));
     const list = choices().filter(p => !saved[p.id]);
     const want = RA.params.get('pet');
@@ -249,6 +250,8 @@
     const n = book().length;
     $('vp-book-open').replaceChildren(...lbl('book-open', 'Memory Book' + (n ? ' (' + n + ')' : '')));
   }
+  /* Fill the window from the moment a pet is picked. Leaving saves the pet and goes back to the pet list. */
+  function full() { RA.play.enter({ title: 'Virtual Foster Pet', leave: () => { if (st) goAll(); else { buildStart(); $('vp-h').focus({ preventScroll: true }); } } }); }
   function goLabel() {
     $('vp-go').hidden = !pick;
     if (pick) $('vp-go').replaceChildren(...lbl('play', 'Foster ' + pick.name + '!'));
@@ -286,8 +289,7 @@
     catchUp(!fresh);
     if (fresh) save();   // a new foster pet goes to the arcade account right away
     portrait = null;
-    const pix = RA.petPixel(p);
-    if (pix) { const im = new Image(); im.onload = () => { portrait = im; draw(0); }; im.src = pix.src; }
+    RA.portrait(p, im => { portrait = im; draw(0); });
     try { history.replaceState(null, '', petUrl(p)); } catch (e) { /* file: pages */ }
     lastAlerts = null; adoptKey = '';
     const real = (RA.pets || []).find(x => x.id === p.id);
@@ -601,8 +603,7 @@
   function draw(t) {
     const cv = $('vp-scene'); if (!cv) return;
     const h = hour(), sleep = VP.isNight(h) && !st.lights;
-    ST.drawScene(cv, 'foster', { species: pet.species, coat: RA.petCoat(pet), time: dayPart(h), sleep: sleep || (VP.isNight(h)), still: motionOff() }, t);
-    if (portrait) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(portrait, 50, 46, 26, 26); }
+    ST.drawScene(cv, 'foster', { species: pet.species, coat: RA.petCoat(pet), time: dayPart(h), sleep: sleep || (VP.isNight(h)), still: motionOff(), img: portrait }, t);
     $('vp-scene-desc').textContent = N() + ' at home, ' + ({ morning: 'in the morning', afternoon: 'in the afternoon', night: 'at night' })[dayPart(h)] + '.' + (sleep ? ' Lights off.' : '') + ' ' + VP.mood(st, pet, h) + (st.messes ? ' ' + (st.messes === 1 ? 'One mess' : st.messes + ' messes') + ' on the floor.' : '');
   }
   function loop() {
@@ -702,7 +703,7 @@
     const cv = el('canvas', { width: '160', height: '96', role: 'img', 'aria-label': N() + ' hosts Fact Time from behind a podium.' });
     box.append(el('div', { class: 'vp-stage-box' }, [cv]));
     const area = el('div'); box.append(area);
-    const paint = mood => ST.drawScene(cv, 'facts', { species: pet.species, coat: RA.petCoat(pet), lights: right * 2, mood, still: true }, 0);
+    const paint = mood => ST.drawScene(cv, 'facts', { species: pet.species, coat: RA.petCoat(pet), lights: right * 2, mood, still: true, img: portrait }, 0);
     function ask() {
       paint('');
       const q = qs[i];
@@ -742,7 +743,7 @@
     let mode = motionOff() ? 'pick' : 'move', pace = 'calm', round = 0, catches = 0, zone = [4, 6], power = 1, dir = 1, meterT = 0, busy = false;
     const px = p => 14 + p * 13;
     let petX = 40, ballX = null, ballY = null, mood = '';
-    const paint = () => ST.drawScene(cv, 'yard', { species: pet.species, coat: RA.petCoat(pet), zone, petX, ballX, ballY, toy, mood, time: dayPart(hour()) }, 0);
+    const paint = () => ST.drawScene(cv, 'yard', { species: pet.species, coat: RA.petCoat(pet), zone, petX, ballX, ballY, toy, mood, time: dayPart(hour()), img: portrait }, 0);
     const status = el('p', { id: 'vp-fstatus', style: 'font-weight:700;text-align:center' });
     const meter = el('div', { class: 'vp-power', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => el('span', { text: String(i + 1) })));
     const ptext = el('p', { style: 'text-align:center;margin:.2rem 0', 'aria-hidden': 'true' });
@@ -1246,7 +1247,8 @@
   }
 
   RA.start(function () {
-    $('vp-go').addEventListener('click', () => { if (pick) begin(pick); });
+    $('vp-go').addEventListener('click', () => { if (pick) { full(); begin(pick); } });
+    $('vp-panel1').append(RA.playButton({ title: 'Virtual Foster Pet', focus: 'vp-name-h' }));
     $('vp-book-open').addEventListener('click', () => openBook('vp-start'));
     $('vp-back').addEventListener('click', goAll);
     $('vp-ka').addEventListener('click', keyA);
