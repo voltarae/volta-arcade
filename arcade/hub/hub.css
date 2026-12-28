@@ -342,6 +342,11 @@ main:focus { outline: none; }
    border, and the drop shadow), so the panel is never cut off at the edge of a phone screen. */
 .cabinets > li { display: flex; padding-right: 2.125rem; }
 
+/* ---------- Shared pets ---------- */
+.shared-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.shared-pets li { padding: .75rem; background: rgba(12, 8, 38, .9); border: 3px solid #c9c3e6; }
+.shared-pets img { display: block; width: 96px; height: 96px; image-rendering: pixelated; }
+
 /* ---------- One cabinet ----------
    An upright cabinet seen from the front, built in plain CSS: a lit marquee across the top
    with white trim at each end, a light bezel with a dark rim around the screen, a control

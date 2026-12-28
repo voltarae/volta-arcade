@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Volta's Arcade accounts
- * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com, Raeomatic skies and Virtual Foster Pets saved to arcade accounts, and each account's plan (everyone on Free for now). Users → Arcade users manages the players. Rescue requests holds rescues asking to join the Pet Game.
+ * Description: Arcade users (log in, sign up, account), saved scores and high-score boards for every game on arcade.voltarae.com, Raeomatic skies and Virtual Foster Pets saved to arcade accounts, and each account's plan (everyone on Free for now). Users → Arcade users manages the players. Rescue requests holds rescues asking to join the Pet Game. Shared pets holds the pixel pets visitors send, until Volta approves them.
  * Author: Volta Rae
  * Author URI: https://voltarae.com
  * License: AGPL-3.0-or-later
@@ -23,3 +23,4 @@ require_once ARC_DIR . '/pages.php';
 require_once ARC_DIR . '/admin.php';
 require_once ARC_DIR . '/requests.php';
 require_once ARC_DIR . '/pets.php';
+require_once ARC_DIR . '/shared-pets.php';

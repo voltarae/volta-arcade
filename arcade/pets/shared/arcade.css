@@ -192,6 +192,10 @@ dialog.ra-dialog::backdrop{background:rgba(0,0,0,.6)}
 .ra-pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;list-style:none;padding:0;margin:0}
 .ra-pet-pick{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:100%;height:100%}
 .ra-pet-pick canvas{width:96px;height:96px;image-rendering:pixelated}
+.ra-mine{margin:1rem 0 1.4rem;padding:.9rem;border:4px dashed var(--ra-border)}
+.ra-mine h4{margin:0 0 .6rem}
+.ra-mine p:last-child{margin:.8rem 0 0}
+.ra-mine img{image-rendering:pixelated}
 .ra-pet-pick[aria-pressed=true]{background:var(--ra-accent);color:var(--ra-on-accent);outline:4px solid #000}
 .ra-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;list-style:none;padding:0;margin:.6rem 0 0}
 .ra-legend li{display:flex;gap:.4rem;align-items:center}

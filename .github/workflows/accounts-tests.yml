@@ -27,7 +27,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_sqlite, sqlite3, mbstring
+          extensions: pdo_sqlite, sqlite3, mbstring, gd
       - uses: actions/setup-node@v5
         with:
           node-version: '22'

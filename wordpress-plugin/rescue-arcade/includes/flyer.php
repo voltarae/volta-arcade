@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once VRA_DIR . 'includes/flyer-art.php';
+
 /** Address of one animal's flyer. */
 function vra_flyer_url( $id ) {
 	return add_query_arg( 'vra_flyer', rawurlencode( $id ), home_url( '/' ) );
@@ -33,6 +35,10 @@ function vra_pick( $row, $key ) {
 		'profileUrl' => array( 'profileurl', 'profile url', 'profile', 'url', 'link', 'page' ),
 		'health'     => array( 'health', 'medical', 'fixed', 'vaccinated' ),
 		'goodWith'   => array( 'goodwith', 'good with', 'compatibility' ),
+		'fee'        => array( 'fee', 'adoption fee', 'price' ),
+		'photo2'     => array( 'photo 2', 'photo2', 'image 2', 'second photo' ),
+		'photo3'     => array( 'photo 3', 'photo3', 'image 3', 'third photo' ),
+		'photo4'     => array( 'photo 4', 'photo4', 'image 4' ),
 	);
 	if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 		return (string) $row[ $key ];
@@ -77,8 +83,12 @@ function vra_flyers() {
 		$status = vra_status( vra_pick( $row, 'status' ) );
 		$url    = vra_pick( $row, 'profileUrl' );
 		$url    = preg_match( '#^https?://#i', $url ) ? esc_url_raw( $url, array( 'http', 'https' ) ) : '';
-		$photo  = vra_pick( $row, 'photo' );
-		$photo  = preg_match( '#^(https?://|/)#i', $photo ) ? esc_url_raw( $photo, array( 'http', 'https' ) ) : '';
+		$photos = array();
+		foreach ( array( 'photo', 'photo2', 'photo3', 'photo4' ) as $key ) {
+			$src      = vra_pick( $row, $key );
+			$photos[] = preg_match( '#^(https?://|/)#i', $src ) ? esc_url_raw( $src, array( 'http', 'https' ) ) : '';
+		}
+		$photo = array_shift( $photos );
 		$ticks  = array_filter( array( vra_pick( $row, 'goodWith' ), vra_pick( $row, 'health' ) ) );
 		$out[ $id ] = array(
 			'id'       => $id,
@@ -86,13 +96,21 @@ function vra_flyers() {
 			'name'     => $name,
 			'status'   => $status,
 			'heading'  => $words[ $status ],
-			'facts'    => array_values( array_filter( array( vra_pick( $row, 'age' ), ucfirst( vra_pick( $row, 'sex' ) ), ucfirst( vra_pick( $row, 'breed' ) ), vra_pick( $row, 'size' ) ) ) ),
+			'details'  => array_filter(             // only what the rescue filled in
+				array(
+					__( 'Age', 'rescue-arcade' )   => vra_pick( $row, 'age' ),
+					__( 'Sex', 'rescue-arcade' )   => ucfirst( vra_pick( $row, 'sex' ) ),
+					__( 'Breed', 'rescue-arcade' ) => ucfirst( vra_pick( $row, 'breed' ) ),
+					__( 'Size', 'rescue-arcade' )  => ucfirst( vra_pick( $row, 'size' ) ),
+				)
+			),
 			'line'     => vra_pick( $row, 'tagline' ),
 			'story'    => vra_pick( $row, 'story' ),
 			'good'     => array_values( $ticks ),   // printed with a tick
 			'not_good' => array(),                  // printed with a dash
 			'photo'    => $photo,
 			'photo_alt' => vra_pick( $row, 'photoAlt' ),
+			'photos'   => array_map( function ( $src ) { return array( 'src' => $src, 'alt' => '' ); }, array_values( array_filter( $photos ) ) ),
 			'url'      => $url ? $url : ( $s['links']['adopt'] ?? $s['links']['website'] ?? home_url( '/' ) ),
 			'logo'     => $logo ? $logo : '',
 			'rescue'   => $s['name'],
@@ -100,7 +118,9 @@ function vra_flyers() {
 			'email'    => $s['email'],
 			'address'  => $s['address'],
 			'hours'    => $s['hours'],
-			'fee'      => '',
+			'website'  => preg_replace( '#^https?://|/+$#i', '', $s['links']['website'] ?? home_url() ),
+			'fee'      => vra_pick( $row, 'fee' ),
+			'notes'    => array(),                  // more lines beside the address
 		);
 		// Only this site's own animal posts have an id that is a post's address.
 		$post = $posts ? get_page_by_path( $id, OBJECT, $s['post_type'] ) : null;
@@ -118,6 +138,7 @@ function vra_flyer_finish( $f ) {
 		$html       = preg_replace( '/<!--.*?-->|<(script|style)\b.*?<\/\1>/is', '', strip_shortcodes( $post->post_content ) );
 		$f['story'] = vra_text( preg_replace( '#</(p|li|h[1-6]|div)>|<br\s*/?>#i', ' ', $html ) );
 		$f['photo'] = has_post_thumbnail( $post ) ? (string) get_the_post_thumbnail_url( $post, 'large' ) : $f['photo'];
+		$f['photos'] = $f['photos'] ? $f['photos'] : vra_flyer_photos( $post, $f['photo'] );
 	}
 	$f['story'] = trim( preg_replace( '/\s+/u', ' ', $f['story'] ) );
 	// A short line taken from the start of the story would only say the same thing twice.
@@ -129,7 +150,27 @@ function vra_flyer_finish( $f ) {
 			$f['story'] = ltrim( substr( $f['story'], strlen( $start ) ), ' .' );
 		}
 	}
-	return (array) apply_filters( 'vra_flyer', $f, $post );
+	$f = (array) apply_filters( 'vra_flyer', $f, $post );
+	if ( '' !== (string) $f['fee'] ) {
+		$f['details'][ __( 'Adoption fee', 'rescue-arcade' ) ] = $f['fee'];
+	}
+	return $f;
+}
+
+/** The other pictures in an animal's post, which its page already shows. */
+function vra_flyer_photos( $post, $first ) {
+	$name = function ( $src ) { return preg_replace( '/-(\d+x\d+|scaled)(?=\.\w+$)/', '', strtok( $src, '?' ) ); };
+	$out  = array();
+	preg_match_all( '/<img\b[^>]*>/i', do_blocks( $post->post_content ), $tags );
+	foreach ( $tags[0] as $tag ) {
+		preg_match( '/\bsrc=["\']([^"\']+)/i', $tag, $src );
+		preg_match( '/\balt=["\']([^"\']*)/i', $tag, $alt );
+		$src = isset( $src[1] ) ? html_entity_decode( $src[1] ) : '';
+		if ( preg_match( '#^(https?://|/)#i', $src ) && $name( $src ) !== $name( $first ) ) {
+			$out[ $name( $src ) ] = array( 'src' => esc_url_raw( $src, array( 'http', 'https' ) ), 'alt' => html_entity_decode( $alt[1] ?? '', ENT_QUOTES ) );
+		}
+	}
+	return array_values( $out );
 }
 
 /* ---------- Colors ---------- */

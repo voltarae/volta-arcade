@@ -264,14 +264,104 @@
     return yrs < 1 ? baby : yrs < 2 ? 'Young' : yrs >= 8 ? 'Senior' : 'Adult';
   };
 
-  if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
+  /* ── Sharing a pixel pet with Volta's Arcade ──
+     Only where the rescue turned it on (its settings hold `share`, the arcade's address). What goes is the
+     picture and the name of the look it started from: never the pet's name, the written description or anything
+     else typed here. Volta approves each picture before anyone can see it (wp/mu-plugins/arcade-accounts/shared-pets.php).
+     RA.shareActions(pet, portrait) returns a box with a Share button, or null where sharing is off. */
+  RA.shareSite = function () {
+    const u = RA.safeUrl(RA.rescue && RA.rescue.share);
+    return /^https?:\/\//i.test(u || '') ? u.replace(/\/+$/, '') : '';
+  };
+  RA.sharePayload = portrait => {
+    const out = { png: portrait.png };
+    if (/^[a-z0-9-]{1,40}$/.test(portrait.starter || '')) out.starter = portrait.starter;
+    return out;
+  };
+  RA.shareActions = function (pet, portrait) {
+    const site = RA.shareSite();
+    if (!site || !portrait || !/^data:image\/png;base64,/.test(portrait.png || '')) return null;
+    const el = RA.el, box = el('div', { class: 'ra-share' });
+    const open = el('button', { class: 'ra-btn', type: 'button', text: 'Share to Volta’s Arcade' });
+    /* A panel under the button, not a dialog: in a tall frame on a rescue's page a dialog can open off the screen. */
+    open.addEventListener('click', () => {
+      const msg = el('div', { role: 'status' });
+      const send = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Send my picture' });
+      const close = el('button', { class: 'ra-btn', type: 'button', text: 'Not now' });
+      const head = el('h4', { text: 'Share to Volta’s Arcade', tabindex: '-1', style: 'margin-top:0' });
+      const panel = el('div', { class: 'ra-feedback', role: 'group', 'aria-label': 'Share to Volta’s Arcade' }, [
+        head,
+        el('p', { text: 'Your pixel pet can join the pets in Volta’s Arcade, where everyone can see it.' }),
+        el('ul', {}, [
+          el('li', { text: 'Only the pixel picture is sent. Your name isn’t, and neither is the pet’s.' }),
+          el('li', { text: 'A person checks it first, so it won’t show right away.' }),
+          portrait.starter ? null : el('li', { text: 'Share only pictures of pets, with no people in them.' })
+        ]),
+        msg, el('div', { class: 'ra-row' }, [send, close])
+      ]);
+      close.addEventListener('click', () => { panel.replaceWith(open); open.focus(); });
+      send.addEventListener('click', async () => {
+        send.disabled = true; msg.replaceChildren(el('p', { text: 'Sending…' }));
+        let ok = false, why = 'That didn’t go through. Check your connection and try again.', page = '';
+        try {
+          const r = await fetch(site + '/index.php?rest_route=/arcade/v1/shared-pets', {
+            method: 'POST', credentials: 'omit', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(RA.sharePayload(portrait))
+          });
+          const j = await r.json();
+          ok = r.ok && !!j.ok; page = j.page || '';
+          if (!ok && j.message) why = j.message;
+        } catch (e) { /* offline, or the arcade is down: the message above */ }
+        if (!ok) { send.disabled = false; msg.replaceChildren(el('p', { text: '✗ ' + why })); send.focus(); return; }
+        const done = el('p', { class: 'ra-feedback ra-feedback-good', role: 'status', tabindex: '-1' }, [el('strong', { text: '✓ Sent! ' }), 'It will show in Volta’s Arcade once it’s been checked. ',
+          el('a', { href: page || site, target: '_blank', rel: 'noopener', text: 'See the shared pets (opens a new tab)' })]);
+        panel.replaceWith(done); done.focus();
+      });
+      open.replaceWith(panel); head.focus();
+    });
+    box.append(open);
+    return box;
+  };
 
-  /* ════════════════ Browser only below ════════════════ */
+  /* Saved settings, scores and pets on this device */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   RA.LS = LS;
+
+  /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
+  RA.portraitKey = petId => (RA.isMine(petId) ? petId : RA.rescueId + ':' + petId);
+  RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;
+  RA.savePortrait = function (petId, data) {
+    const all = LS.get('ra-portraits-v1', {}) || {};
+    all[RA.portraitKey(petId)] = data;
+    return LS.set('ra-portraits-v1', all);
+  };
+  /* ── A visitor's own pets ──
+     Made in Pixel Studio and kept only on this device. They are never in RA.pets, so no list of adoptable
+     animals can show them, and their ids (mine:…) are ones the arcade account doesn't take. */
+  const MINE = 'ra-my-pets-v1';
+  RA.isMine = id => /^mine:/.test(id || '');
+  RA.myPets = function () {
+    const l = LS.get(MINE, []);
+    return (Array.isArray(l) ? l : []).filter(p => p && RA.isMine(p.id) && typeof p.name === 'string' && p.name).map(p => ({ id: p.id, name: p.name.slice(0, 24), species: p.species === 'cat' ? 'cat' : 'dog', status: 'mine', mine: true }));
+  };
+  /* Add one (no id) or change one. Sends back the pet, or null if there is no room or no name. */
+  RA.saveMyPet = function (pet) {
+    const name = String(pet.name || '').replace(/\s+/g, ' ').trim().slice(0, 24); if (!name) return null;
+    const list = RA.myPets().map(p => ({ id: p.id, name: p.name, species: p.species })), old = list.find(p => p.id === pet.id);
+    const rec = old || { id: 'mine:' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) };
+    rec.name = name; rec.species = pet.species === 'cat' ? 'cat' : 'dog'; if (!old) list.push(rec);
+    return LS.set(MINE, list) === false ? null : RA.myPets().find(p => p.id === rec.id) || null;
+  };
+  RA.removeMyPet = function (id) {
+    LS.set(MINE, RA.myPets().filter(p => p.id !== id).map(p => ({ id: p.id, name: p.name, species: p.species })));
+    const all = LS.get('ra-portraits-v1', {}) || {}; delete all[id]; LS.set('ra-portraits-v1', all);
+  };
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
+
+  /* ════════════════ Browser only below ════════════════ */
   RA.$ = id => document.getElementById(id);
   /* Build elements without innerHTML, so pet text can never become code */
   RA.el = function (tag, attrs, kids) {
@@ -556,13 +646,14 @@
     return AP.scoreBox(id, RA.rescueId + (m ? ':' + m[2] : ''), Math.round(score) || 0, extra);
   };
 
-  /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
-  RA.portraitKey = petId => RA.rescueId + ':' + petId;
-  RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;
-  RA.savePortrait = function (petId, data) {
-    const all = LS.get('ra-portraits-v1', {}) || {};
-    all[RA.portraitKey(petId)] = data;
-    return LS.set('ra-portraits-v1', all);
+  /* The "Your own pets" part of a game's pet list: their buttons, and a way to make one */
+  RA.myPetsBox = function (buttons) {
+    const el = RA.el;
+    return el('section', { class: 'ra-mine', 'aria-labelledby': 'ra-mine-h' }, [
+      el('h4', { id: 'ra-mine-h', text: 'Your own pets' }),
+      buttons.length ? el('ul', { class: 'ra-pets' }, buttons.map(b => el('li', {}, [b]))) : el('p', { text: 'Make a pixel portrait of your own pet, then play as them here.' }),
+      el('p', {}, [el('a', { class: 'ra-btn', href: RA.link('builder.html', { pet: 'mine' }), text: buttons.length ? 'Make another portrait' : 'Make my pet' })])
+    ]);
   };
   /* Best picture for a pet: saved portrait > sprite file from the rescue > nothing */
   RA.petPixel = function (pet) {

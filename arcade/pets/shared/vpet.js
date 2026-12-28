@@ -178,7 +178,8 @@
     if (!arcade) { box.hidden = true; return; }
     box.hidden = false;
     const name = pet ? pet.name : 'your pets';
-    if (who) box.replaceChildren(ic('cloud'), ' Saved to your arcade account' + (who.name ? ' as ' + who.name : '') + '.');
+    if (pet && pet.mine) box.replaceChildren(ic('mobile-screen'), ' ' + name + ' is kept on this device only.');
+    else if (who) box.replaceChildren(ic('cloud'), ' Saved to your arcade account' + (who.name ? ' as ' + who.name : '') + '.');
     else box.replaceChildren(ic('right-to-bracket'), ' ', el('a', { href: arcade.links.login, text: 'Log in' }), ' to keep ' + name + ' on every device.');
     if (sub && sub.items) paintSub();
   }
@@ -210,6 +211,7 @@
   const FALLBACK = [{ id: 'vp-cat', name: 'Pixel', species: 'cat', status: 'adoptable', tagline: 'A playful, curious kitten' }, { id: 'vp-dog', name: 'Byte', species: 'dog', status: 'adoptable', tagline: 'A loving, energetic pup' }];
   function choices() { const l = RA.adoptable(); return l.length ? l : FALLBACK; }
   function petFor(id, s) {
+    if (RA.isMine(id)) return RA.myPets().find(p => p.id === id) || { id, name: (s && s.name) || 'Your pet', species: (s && s.species) || 'dog', status: 'mine', mine: true };
     return (RA.pets || []).find(p => p.id === id) || FALLBACK.find(p => p.id === id) || { id, name: (s && s.name) || 'Your foster pet', species: (s && s.species) || 'dog', status: 'adoptable' };
   }
   function petPic(p, px) {
@@ -237,15 +239,18 @@
     }));
     const list = choices().filter(p => !saved[p.id]);
     const want = RA.params.get('pet');
-    pick = list.find(p => p.id === want) || list.find(p => p.id === (pick && pick.id)) || list[0] || null;
-    const ul = $('vp-pets'); ul.replaceChildren();
+    const own = RA.myPets().filter(p => !saved[p.id]), all = list.concat(own);
+    pick = all.find(p => p.id === want) || all.find(p => p.id === (pick && pick.id)) || all[0] || null;
+    const ul = $('vp-pets'), start = $('vp-start');
     $('vp-pick-h').textContent = list.length ? 'Pick a pet to foster' : 'You’re fostering every pet here!';
-    list.forEach(p => {
+    const button = p => {
       const c = petPic(p, 6); c.style.width = '96px'; c.style.height = '96px'; c.style.imageRendering = 'pixelated'; c.style.objectFit = 'contain';
       const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pick ? 'true' : 'false' }, [c, el('span', { text: p.name })]);
-      b.addEventListener('click', () => { pick = p; ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); goLabel(); RA.say('You picked ' + p.name + '!'); });
-      ul.append(el('li', {}, [b]));
-    });
+      b.addEventListener('click', () => { pick = p; start.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); goLabel(); RA.say('You picked ' + p.name + '!'); });
+      return b;
+    };
+    ul.replaceChildren(...list.map(p => el('li', {}, [button(p)])));
+    $('vp-own').replaceChildren(RA.myPetsBox(own.map(button)));
     goLabel();
     const n = book().length;
     $('vp-book-open').replaceChildren(...lbl('book-open', 'Memory Book' + (n ? ' (' + n + ')' : '')));
@@ -254,7 +259,7 @@
   function full() { RA.play.enter({ title: 'Virtual Foster Pet', leave: () => { if (st) goAll(); else { buildStart(); $('vp-h').focus({ preventScroll: true }); } } }); }
   function goLabel() {
     $('vp-go').hidden = !pick;
-    if (pick) $('vp-go').replaceChildren(...lbl('play', 'Foster ' + pick.name + '!'));
+    if (pick) $('vp-go').replaceChildren(...lbl('play', (pick.mine ? 'Look after ' : 'Foster ') + pick.name + '!'));
   }
 
   /* ── Time ── */
@@ -370,7 +375,7 @@
     $('vp-log-h').replaceChildren(...lbl('book-open', 'Diary'));
     $('vp-back').replaceChildren(...lbl('arrow-left', 'All my foster pets'));
     $('vp-vet-h').replaceChildren(...lbl('stethoscope', 'Vet care'));
-    $('vp-adopt-h').replaceChildren(...lbl('house', 'Adoption day'));
+    $('vp-adopt-h').replaceChildren(...(pet.mine ? lbl('heart-pulse', 'Best friends') : lbl('house', 'Adoption day')));
     syncSettings();
     $('vp-url').value = petUrl();
     paintCloud(); paintHome();
@@ -559,7 +564,9 @@
       adoptKey = key;
       const body = $('vp-adoptbody'); body.replaceChildren();
       $('vp-adoptbox').classList.toggle('vp-ready', !ready.length);
-      if (!ready.length) {
+      if (pet.mine) {   // already home for good: no adoption day, and nothing about being adopted
+        body.append(ready.some(r => r.id !== 'months') ? el('p', { style: 'margin:0', text: 'Earn ' + VP.ADOPT_BOND + ' hearts and keep up vet care to become best friends.' }) : el('p', { style: 'margin:0', text: N() + ' is happy, healthy and your best friend. Keep it up!' }));
+      } else if (!ready.length) {
         const b = el('button', { class: 'ra-btn ra-btn-primary', type: 'button' }, lbl('gift', 'Hold adoption day'));
         b.addEventListener('click', () => { if (confirm('Hold adoption day for ' + N() + '? ' + N() + ' goes home with a family and gets a page in your Memory Book.')) adoption('game'); });
         body.append(el('p', { style: 'margin:0 0 .6rem', text: N() + ' is ready for a forever home! Hold adoption day when you’re ready.' }), b);

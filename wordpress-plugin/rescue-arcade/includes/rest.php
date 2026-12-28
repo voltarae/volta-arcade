@@ -46,6 +46,7 @@ function vra_rescue_config() {
 		'pets'         => array( 'source' => 'json', 'url' => vra_rest_path( 'pets' ) ),
 		'photoCredit'  => $s['photo_credit'],
 		'credit'       => (bool) $s['credit'],
+		'share'        => $s['share'] ? apply_filters( 'vra_share_site', VRA_SHARE_SITE ) : '',
 	);
 }
 

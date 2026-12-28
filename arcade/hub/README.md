@@ -12,6 +12,7 @@ It is the front page of **arcade.voltarae.com**. The Pet Game (the Rescue Arcade
 | `art.js` | **Each game's marquee, poster and font.** A 128×40 lit marquee sign (sunburst, the game's characters at each end, sparkles), a 96×72 pixel scene painted on the cabinet screen, the face used for the marquee name and screen title, and the name's fill, edge and outline colours |
 | `town.js` | The mountain town in the footer: snowy peaks, pine forest, oaks, log cabins with cats in the windows, lamp posts, and neighbors walking their dogs and cats |
 | `hub.js` | Builds the cabinets, the sky (banded stars, clouds, lightning), runs the town, and the Animation button |
+| `shared-pets.js` | The row of pixel pets visitors shared, once approved. Hidden when there are none, or where there's no WordPress |
 | `hub.css` | The look. Each cabinet takes its colors from `games.js` |
 
 The fonts are in `arcade/fonts/`, each with its SIL Open Font License: Bebas Neue and Courier Prime for the title and headings, as on voltarae.com, and a different pixel or display face for every cabinet (listed in `art.js`). The Pet Game keeps its own copy of Press Start 2P in `pets/fonts/`, so it still works on its own and in the WordPress plugin.

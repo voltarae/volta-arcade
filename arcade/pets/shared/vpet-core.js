@@ -249,7 +249,9 @@
     { min: 6, label: 'Comfy', text: 'Feels safe and loved.' },
     { min: VP.ADOPT_BOND, label: 'Ready for a family', text: 'Happy, healthy and ready to go home!' }
   ];
-  VP.stage = st => VP.STAGES.filter(s => st.bond >= s.min).pop();
+  /* A player's own pet is already home, so its last stage isn't about finding a family */
+  const FRIENDS = { min: VP.ADOPT_BOND, label: 'Best friends', text: 'Happy, healthy and right at home!' };
+  VP.stage = st => (st.bond >= VP.ADOPT_BOND && /^mine:/.test(st.petId || '') ? FRIENDS : VP.STAGES.filter(s => st.bond >= s.min).pop());
 
   /* What's still needed before adoption day can happen in the game */
   VP.readiness = function (st) {

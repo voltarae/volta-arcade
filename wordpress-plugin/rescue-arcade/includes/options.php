@@ -8,6 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 const VRA_COLORS = array( 'primary', 'accent', 'background', 'surface', 'text' );
 const VRA_LINKS  = array( 'website', 'adopt', 'apply', 'foster', 'donate', 'happyTails', 'petfinder', 'wagtopia' );
+// Where visitors' pixel pets go when a rescue turns sharing on.
+const VRA_SHARE_SITE = 'https://arcade.voltarae.com';
 const VRA_FIELDS = array( 'status', 'species', 'breed', 'sex', 'age', 'size' );
 
 function vra_defaults() {
@@ -42,6 +44,7 @@ function vra_defaults() {
 		'hours'          => '',
 		'photo_credit'   => '',
 		'credit'         => 1,
+		'share'          => 0,             // visitors can send their pixel pets to Volta's Arcade
 	);
 }
 
@@ -113,6 +116,7 @@ function vra_sanitize( $in ) {
 	$out['pending_values'] = sanitize_text_field( $in['pending_values'] ?? '' );
 	$out['tagline_from']   = ( $in['tagline_from'] ?? '' ) === 'none' ? 'none' : 'excerpt';
 	$out['credit']         = empty( $in['credit'] ) ? 0 : 1;
+	$out['share']          = empty( $in['share'] ) ? 0 : 1;
 
 	// The pasted list is never shown as HTML: it is read into plain values for the arcade.
 	$list = (string) ( $in['list_text'] ?? '' );

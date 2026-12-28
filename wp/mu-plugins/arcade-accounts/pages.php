@@ -296,6 +296,8 @@ function arc_page_privacy() {
         . '<li>Accounts are for people 13 and older. Sign-up asks for your birth month and year to check; they aren\'t kept. Players under 13 play without an account.</li></ul>'
         . '<h2>If you ask to add your rescue</h2><p>The <a href="' . esc_url( arr_url() ) . '">Add your rescue</a> page sends what you type to Volta: your rescue\'s details and the name and email of the person to write to. '
         . 'It\'s kept privately and only used to set your rescue up in the arcade and write to you about it. Ask Volta any time to delete it.</p>'
+        . '<h2>If you share a pixel pet</h2><p>We get the pixel picture, which look it started from and which rescue\'s site it was made on. We don\'t ask for a name, an email or a message. '
+        . 'Volta looks at each picture before anyone else can see it. To keep robots out, we count how many pets come from one internet address in an hour, using a scrambled copy of the address that isn\'t kept with the picture.</p>'
         . '<h2>Your choices</h2><p>On <a href="' . esc_url( arc_url( 'account' ) ) . '">your account page</a> you can change your name, take your scores off the boards, download everything we keep, or delete your account and scores for good.</p>'
         . '<p>Questions? Write to Volta through <a href="https://voltarae.com/">voltarae.com</a>.</p></div>';
     arc_shell( 'Privacy', $body );

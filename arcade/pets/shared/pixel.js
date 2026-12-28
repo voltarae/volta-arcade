@@ -220,6 +220,57 @@
       (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'clear');
   };
 
+  /* ── Changing the color of one part ──
+     The shading stays: a pixel darker or lighter than the part's own color ends up the same
+     amount darker or lighter than the new one. from and to are [r, g, b]. */
+  const lum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  PX.shift = function (px, from, to) {
+    const a = Math.max(1, lum(from)), l = lum(px);
+    if (l <= a) return to.map(v => v * l / a);
+    const t = (l - a) / Math.max(1, 255 - a);
+    return to.map(v => v + (255 - v) * t);
+  };
+  /* parts: one number per pixel (0 = never changes). from, to: colors by part number; missing = leave. */
+  PX.recolor = function (img, parts, from, to) {
+    const out = PX.clone(img), d = out.data;
+    for (let p = 0; p < parts.length; p++) {
+      const n = parts[p], k = p * 4; if (!n || !to[n] || !d[k + 3]) continue;
+      const c = PX.shift([d[k], d[k + 1], d[k + 2]], from[n], to[n]); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
+    }
+    return out;
+  };
+  /* Recolor only the pixels that share a color's hue (or its whiteness), such as the cloth of a bandana but not its dots. */
+  PX.tint = function (img, from, to) {
+    const out = PX.clone(img), d = out.data, f = rgb2hsl(from[0], from[1], from[2]), pale = f[1] < 0.15;
+    for (let k = 0; k < d.length; k += 4) {
+      if (!d[k + 3]) continue;
+      const h = rgb2hsl(d[k], d[k + 1], d[k + 2]), gap = Math.abs(h[0] - f[0]);
+      if (pale ? h[1] > 0.4 || h[2] < 0.5 : h[1] < 0.22 || h[2] < 0.1 || Math.min(gap, 1 - gap) > 0.07) continue;
+      const c = PX.shift([d[k], d[k + 1], d[k + 2]], from, to); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2];
+    }
+    return out;
+  };
+  /* Pixels touching (x, y) that have about the same color, for the paint bucket. Clear pixels only join clear ones. */
+  PX.area = function (img, x, y, tolerance) {
+    const w = img.width, h = img.height, d = img.data, seen = new Uint8Array(w * h), start = y * w + x, list = [start], c = [d[start * 4], d[start * 4 + 1], d[start * 4 + 2]], clear = !d[start * 4 + 3];
+    const t = Math.pow((tolerance == null ? 12 : tolerance) * 2.55, 2); seen[start] = 1;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i], px = p % w, py = (p / w) | 0;
+      [px > 0 && p - 1, px < w - 1 && p + 1, py > 0 && p - w, py < h - 1 && p + w].forEach(n => {
+        if (n === false || seen[n]) return; const k = n * 4;
+        if (clear ? d[k + 3] : (!d[k + 3] || dist2(d, k, c) > t)) return;
+        seen[n] = 1; list.push(n);
+      });
+    }
+    return list;
+  };
+  /* Resize one layer of a drawing (one number per pixel) without blurring it */
+  PX.scaleLayer = function (layer, from, to) {
+    const out = new layer.constructor(to * to);
+    for (let y = 0; y < to; y++) for (let x = 0; x < to; x++) out[y * to + x] = layer[Math.floor(y * from / to) * from + Math.floor(x * from / to)];
+    return out;
+  };
+
   /* The whole pipeline in one call (the builder calls the steps itself so it can show them) */
   PX.pixelate = function (img, o) {
     o = Object.assign({ size: 32, colors: 12, palette: 'auto', dither: false, outline: true, cleanup: true }, o || {});
