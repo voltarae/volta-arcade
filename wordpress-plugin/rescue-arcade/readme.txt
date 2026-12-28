@@ -22,7 +22,7 @@ Rescue Arcade puts a small arcade on an animal rescue's website:
 
 Every game works with a keyboard alone, with a screen reader and by touch, with settings for reduced motion, high contrast, bigger text, turn-by-turn play and more. Colors are checked as the arcade loads, so a brand color can never make text hard to read.
 
-The animals come from the site's own animal posts (any public post type, like "Dogs", with the custom fields you choose for status, sex, age and so on) or from a pasted CSV or JSON list. Only published posts are shown. Nothing is sent to any other site.
+The animals come from the site's own animal posts (any public post type, like "Dogs", with the custom fields you choose for status, sex, age and so on) or from a pasted CSV or JSON list. Only published posts are shown. Nothing is sent to any other site, unless you turn on sharing in the settings: then a visitor can choose to send a pixel pet they made to Volta's Arcade (arcade.voltarae.com). Only the picture and the look it started from are sent, and Volta checks it before it shows.
 
 Source code: https://github.com/voltarae/volta-arcade
 

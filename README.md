@@ -34,7 +34,7 @@ Each animal also has a **printable flyer**: one letter-size page in the rescue's
 
 Add `height="900"` to change the starting height; the frame then grows to fit the arcade by itself. Under it, a link opens the arcade full screen.
 
-How it works: the plugin carries the arcade's pages in its `app/` folder and shows them in a frame on the page. They read the rescue's settings and animals from two read-only addresses on the same site, `/wp-json/rescue-arcade/v1/rescue` and `/pets`, which hold only what the rescue already shows the public: its name, logo, colors, links and **published** animal posts (drafts and private posts never show). Nothing is sent to any other site. A changed animal post shows in the arcade right away; otherwise the list is kept for 10 minutes. Deleting the plugin removes its settings.
+How it works: the plugin carries the arcade's pages in its `app/` folder and shows them in a frame on the page. They read the rescue's settings and animals from two read-only addresses on the same site, `/wp-json/rescue-arcade/v1/rescue` and `/pets`, which hold only what the rescue already shows the public: its name, logo, colors, links and **published** animal posts (drafts and private posts never show). Nothing is sent to any other site, unless the rescue turns on **Sharing** in the settings (off at first; see [Shared pets](#shared-pets)). A changed animal post shows in the arcade right away; otherwise the list is kept for 10 minutes. Deleting the plugin removes its settings.
 
 ## Use it as a standalone website
 
@@ -156,7 +156,8 @@ wp/mu-plugins/          the arcade accounts, uploaded to wp-content/mu-plugins/ 
   arcade-accounts.php   loads the rest (a must-use plugin: on as soon as it's there, nothing to switch on)
   arcade-accounts/      core.php (the Arcade Player role, Settings → Arcade, sign-up and the account API),
                         pages.php (log in, sign up, account, privacy), scores.php (saved scores and boards),
-                        admin.php (Users → Arcade users), requests.php (Add your rescue, Rescue requests)
+                        admin.php (Users → Arcade users), requests.php (Add your rescue, Rescue requests),
+                        shared-pets.php (pixel pets visitors share, approved by Volta first)
 wordpress-plugin/rescue-arcade/
   rescue-arcade.php     the plugin
   includes/             settings, the settings page, animals, the two read-only addresses, the shortcode,
@@ -241,6 +242,17 @@ arcade.voltarae.com runs WordPress beside the games:
   details, Approve, Decline, notes, Delete, and a `rescue.json` draft. Approving only marks it: nothing goes live
   until the rescue's folder is added to `arcade/pets/rescues/`. A checkbox there pauses new requests.
 - The Pet Game's footer links to the page on arcade.voltarae.com only.
+
+### Shared pets
+
+- With **Rescue Arcade → Sharing** on, Pixel Studio offers **Share to Volta's Arcade** after a pet is saved. It sends the
+  picture and the name of the look it started from (`POST /index.php?rest_route=/arcade/v1/shared-pets`), and nothing else:
+  no pet or visitor name, and none of the words typed in Pixel Studio.
+- Nothing shows until Volta approves it under **Shared pets** in the arcade's dashboard, where pets can also be taken down,
+  deleted or paused. An email says when pets are waiting, once a day at most.
+- Approved pets are at `/shared-pets/` (or `/index.php?arcade=shared-pets`), and the newest are on the arcade's front page.
+- Only sites listed in `asp_sites()` (`wp/mu-plugins/arcade-accounts/shared-pets.php`) can send pets. For now that's
+  The Purrground. Pictures must be square PNGs in a Pixel Studio size, and each is drawn again from its pixels on arrival.
 
 ## Hosting
 

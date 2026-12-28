@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%E2%AD%90</text></svg>">
 <link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hub/hub.css?v=7">
+<link rel="stylesheet" href="hub/hub.css?v=8">
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -64,6 +64,13 @@
     <a href="pets/">the Pet Game</a> and
     <a href="https://arcade.flannelbushgardens.com/">the FlannelBush Native Plant Arcade</a>.</p></noscript>
   <div id="floor"></div>
+  <!-- Pixel pets visitors made, once Volta has approved them (filled by hub/shared-pets.js; hidden when there are none) -->
+  <section class="section" id="shared-pets" aria-labelledby="shared-pets-h" hidden>
+    <div class="section-head"><h2 id="shared-pets-h">Shared pets</h2>
+      <p>Pixel pets made by visitors to The Purrground, a cat arcade and rescue.</p>
+      <p class="more"><a id="shared-pets-all" href="index.php?arcade=shared-pets">See all the shared pets</a></p></div>
+    <ul class="shared-pets" id="shared-pets-list"></ul>
+  </section>
 </main>
 
 <footer class="bottom">
@@ -84,5 +91,6 @@
 <script src="hub/town.js?v=1"></script>
 <script src="hub/games.js?v=3"></script>
 <script src="hub/hub.js?v=6"></script>
+<script src="hub/shared-pets.js?v=1"></script>
 </body>
 </html>

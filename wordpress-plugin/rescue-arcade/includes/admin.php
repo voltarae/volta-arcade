@@ -95,7 +95,7 @@ function vra_settings_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Rescue Arcade', 'rescue-arcade' ); ?></h1>
-		<p><?php esc_html_e( 'Set up your rescue’s arcade here, then put it on any page with the shortcode below. Visitors play it right on your site; nothing is sent anywhere else.', 'rescue-arcade' ); ?></p>
+		<p><?php esc_html_e( 'Set up your rescue’s arcade here, then put it on any page with the shortcode below. Visitors play it right on your site. Nothing is sent anywhere else, unless you turn on sharing below.', 'rescue-arcade' ); ?></p>
 		<?php settings_errors(); ?>
 
 		<h2><?php esc_html_e( 'Put it on a page', 'rescue-arcade' ); ?></h2>
@@ -256,6 +256,13 @@ function vra_settings_page() {
 				vra_text_row( $s, 'address', __( 'Address', 'rescue-arcade' ) );
 				vra_text_row( $s, 'hours', __( 'Hours', 'rescue-arcade' ), __( 'For example: Open Saturday and Sunday, 10 to 4', 'rescue-arcade' ) );
 				?>
+			</table>
+
+			<h2 id="vra-share"><?php esc_html_e( 'Sharing', 'rescue-arcade' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><?php esc_html_e( 'Pixel pets', 'rescue-arcade' ); ?></th>
+				<td><label><input type="checkbox" name="<?php echo esc_attr( vra_field_name( 'share' ) ); ?>" value="1" aria-describedby="vra-share-help" <?php checked( 1, (int) $s['share'] ); ?>> <?php esc_html_e( 'Visitors can share the pets they make in Pixel Studio to Volta’s Arcade (arcade.voltarae.com)', 'rescue-arcade' ); ?></label>
+				<p class="description" id="vra-share-help"><?php esc_html_e( 'Only the picture is sent, never a name. Volta checks each one before it shows. Volta’s Arcade also has to know your site, so ask Volta before you turn this on.', 'rescue-arcade' ); ?></p></td></tr>
 			</table>
 
 			<h2><?php esc_html_e( 'Credits', 'rescue-arcade' ); ?></h2>

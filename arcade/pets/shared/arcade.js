@@ -264,6 +264,64 @@
     return yrs < 1 ? baby : yrs < 2 ? 'Young' : yrs >= 8 ? 'Senior' : 'Adult';
   };
 
+  /* ── Sharing a pixel pet with Volta's Arcade ──
+     Only where the rescue turned it on (its settings hold `share`, the arcade's address). What goes is the
+     picture and the name of the look it started from: never the pet's name, the written description or anything
+     else typed here. Volta approves each picture before anyone can see it (wp/mu-plugins/arcade-accounts/shared-pets.php).
+     RA.shareActions(pet, portrait) returns a box with a Share button, or null where sharing is off. */
+  RA.shareSite = function () {
+    const u = RA.safeUrl(RA.rescue && RA.rescue.share);
+    return /^https?:\/\//i.test(u || '') ? u.replace(/\/+$/, '') : '';
+  };
+  RA.sharePayload = portrait => {
+    const out = { png: portrait.png };
+    if (/^[a-z0-9-]{1,40}$/.test(portrait.starter || '')) out.starter = portrait.starter;
+    return out;
+  };
+  RA.shareActions = function (pet, portrait) {
+    const site = RA.shareSite();
+    if (!site || !portrait || !/^data:image\/png;base64,/.test(portrait.png || '')) return null;
+    const el = RA.el, box = el('div', { class: 'ra-share' });
+    const open = el('button', { class: 'ra-btn', type: 'button', text: 'Share to Volta’s Arcade' });
+    /* A panel under the button, not a dialog: in a tall frame on a rescue's page a dialog can open off the screen. */
+    open.addEventListener('click', () => {
+      const msg = el('div', { role: 'status' });
+      const send = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Send my picture' });
+      const close = el('button', { class: 'ra-btn', type: 'button', text: 'Not now' });
+      const head = el('h4', { text: 'Share to Volta’s Arcade', tabindex: '-1', style: 'margin-top:0' });
+      const panel = el('div', { class: 'ra-feedback', role: 'group', 'aria-label': 'Share to Volta’s Arcade' }, [
+        head,
+        el('p', { text: 'Your pixel pet can join the pets in Volta’s Arcade, where everyone can see it.' }),
+        el('ul', {}, [
+          el('li', { text: 'Only the pixel picture is sent. Your name isn’t, and neither is the pet’s.' }),
+          el('li', { text: 'A person checks it first, so it won’t show right away.' }),
+          portrait.starter ? null : el('li', { text: 'Share only pictures of pets, with no people in them.' })
+        ]),
+        msg, el('div', { class: 'ra-row' }, [send, close])
+      ]);
+      close.addEventListener('click', () => { panel.replaceWith(open); open.focus(); });
+      send.addEventListener('click', async () => {
+        send.disabled = true; msg.replaceChildren(el('p', { text: 'Sending…' }));
+        let ok = false, why = 'That didn’t go through. Check your connection and try again.', page = '';
+        try {
+          const r = await fetch(site + '/index.php?rest_route=/arcade/v1/shared-pets', {
+            method: 'POST', credentials: 'omit', referrerPolicy: 'origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(RA.sharePayload(portrait))
+          });
+          const j = await r.json();
+          ok = r.ok && !!j.ok; page = j.page || '';
+          if (!ok && j.message) why = j.message;
+        } catch (e) { /* offline, or the arcade is down: the message above */ }
+        if (!ok) { send.disabled = false; msg.replaceChildren(el('p', { text: '✗ ' + why })); send.focus(); return; }
+        const done = el('p', { class: 'ra-feedback ra-feedback-good', role: 'status', tabindex: '-1' }, [el('strong', { text: '✓ Sent! ' }), 'It will show in Volta’s Arcade once it’s been checked. ',
+          el('a', { href: page || site, target: '_blank', rel: 'noopener', text: 'See the shared pets (opens a new tab)' })]);
+        panel.replaceWith(done); done.focus();
+      });
+      open.replaceWith(panel); head.focus();
+    });
+    box.append(open);
+    return box;
+  };
+
   if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
 
   /* ════════════════ Browser only below ════════════════ */
