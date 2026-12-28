@@ -270,7 +270,7 @@
     const box = $('who-done'); box.hidden = false; box.replaceChildren();
     const game = 'whoswho-' + deckName;
     const hs = RA.isHighScore(game, score);
-    box.append(el('h3', { id: 'who-done-h', tabindex: '-1', text: 'Final score: ' + score }));
+    box.append(el('h3', { id: 'who-done-h', tabindex: '-1', text: 'Final score: ' + score }), RA.earn(5 + Math.min(40, score / 25)) || '');
     if (hs) {
       const ini = el('input', { type: 'text', id: 'who-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
       box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row' }, [

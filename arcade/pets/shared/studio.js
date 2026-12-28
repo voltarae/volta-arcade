@@ -339,6 +339,7 @@
       if (p.mine) {
         if (!p.name) { $('pb-name').focus(); box.replaceChildren(el('p', { class: 'ra-feedback ra-feedback-bad', text: '✗ Type your pet’s name first.' })); return; }
         const fresh = !p.id; p = RA.saveMyPet(p); if (!p) return full();
+        if (fresh) RA.earn(15, true);
         if (fresh && !altEdited) $('pb-alt').value = autoAlt();
         petList(p.id); setPet();
       }

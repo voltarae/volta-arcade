@@ -160,6 +160,7 @@ html.ra-motion-off .ra-btn:active{transform:none}
 .ra-choice-right{background:#d8f3dc!important;color:#0b3d1a!important}
 .ra-choice-wrong{background:#ffd9d4!important;color:#5c0d06!important;text-decoration:line-through}
 .ra-feedback{border:var(--ra-px) solid var(--ra-border);padding:.8rem 1rem;margin:.8rem 0;background:#fff}
+.ra-btn[hidden]{display:none}
 .ra-feedback-good{border-left:12px solid var(--ra-good)}
 .ra-feedback-bad{border-left:12px solid var(--ra-bad)}
 

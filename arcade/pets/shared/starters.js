@@ -27,8 +27,8 @@
     {"id": "dog-cattle", "name": "Cattle dog", "species": "dog", "parts": [["fur", "#8c97ab"], ["markings", "#2f2c3c"], ["tan", "#b9743c"], ["light", "#c9cfda"], ["eyes", "#7a4a24"], ["nose", "#1c1622"], ["collar", "#c2255c"]], "top": 0.287, "eye": 0.482, "neck": 0.485},
     {"id": "dog-lab", "name": "Yellow Lab", "species": "dog", "parts": [["fur", "#e3bd7c"], ["", "#b9853f"], ["light", "#f6e3ba"], ["eyes", "#6a401f"], ["nose", "#3b2a33"], ["collar", "#c2255c"]], "top": 0.263, "eye": 0.475, "neck": 0.485},
     {"id": "dog-beagle", "name": "Beagle", "species": "dog", "parts": [["fur", "#b9683a"], ["markings", "#30232c"], ["light", "#fffaf0"], ["eyes", "#5a3420"], ["nose", "#221a28"], ["collar", "#c2255c"]], "top": 0.263, "eye": 0.475, "neck": 0.485},
-    {"id": "dog-chi", "name": "Chihuahua", "species": "dog", "parts": [["fur", "#d99a5c"], ["markings", "#a5662f"], ["light", "#f8e0bd"], ["eyes", "#4d2b18"], ["nose", "#2b1f2c"], ["collar", "#c2255c"]], "top": 0.237, "eye": 0.475, "neck": 0.485},
-    {"id": "dog-poodle", "name": "Poodle", "species": "dog", "parts": [["fur", "#f1e4d6"], ["markings", "#c7ab90"], ["light", "#fff6ea"], ["eyes", "#4d3020"], ["nose", "#2b1f2c"], ["collar", "#c2255c"]], "top": 0.16, "eye": 0.475, "neck": 0.485}
+    {"id": "dog-chi", "name": "Chihuahua", "species": "dog", "parts": [["fur", "#d9995a"], ["", "#95592a"], ["light", "#fbe8cc"], ["eyes", "#5a3018"], ["nose", "#2b1f2c"], ["collar", "#c2255c"]], "top": 0.275, "eye": 0.515, "neck": 0.485},
+    {"id": "dog-poodle", "name": "Poodle", "species": "dog", "parts": [["fur", "#d98f58"], ["", "#8a4a28"], ["light", "#eab482"], ["eyes", "#4a2814"], ["nose", "#241a26"], ["collar", "#c2255c"]], "top": 0.18, "eye": 0.513, "neck": 0.485}
   ],
   extras: [
     {"id": "bow", "name": "Bow", "at": "top", "color": "#e0457b"},
