@@ -45,3 +45,17 @@ test('the description says what changed', () => {
   d.to[1] = [40, 80, 230]; d.extras.hat = { dx: 0, dy: 0 }; M.dab(d, 0, 0, 1, [0, 0, 0]);
   assert.strictEqual(M.describe(d, S.extras, ''), 'Pixel portrait of a dog with blue fur, wearing a party hat, with hand-drawn touches.');
 });
+test('a visitor’s own pet stays apart from the rescue’s pets', () => {
+  const RA = require('../shared/arcade.js'); RA.rescueId = 'r1'; RA.pets = [{ id: 'mochi', name: 'Mochi', status: 'adoptable' }];
+  const store = {}; global.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  assert.strictEqual(RA.saveMyPet({ name: '   ' }), null);
+  const p = RA.saveMyPet({ name: '  Sir   Fluff ', species: 'cat' });
+  assert.strictEqual(p.name, 'Sir Fluff'); assert.ok(RA.isMine(p.id)); assert.ok(p.mine);
+  assert.ok(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(p.id), 'not an id the arcade account takes');
+  assert.ok(!RA.pets.some(x => x.mine), 'never among the rescue’s pets');
+  RA.savePortrait(p.id, { png: 'data:image/png;base64,AA', starter: 'cat-grey', alt: 'Sir Fluff' });
+  assert.deepStrictEqual(RA.sharePayload(RA.getPortrait(p.id)), { png: 'data:image/png;base64,AA', starter: 'cat-grey' }, 'sharing sends no name');
+  RA.rescueId = 'r2'; assert.ok(RA.getPortrait(p.id), 'the same pet at every rescue');
+  assert.strictEqual(RA.saveMyPet({ id: p.id, name: 'Fluff', species: 'cat' }).id, p.id); assert.strictEqual(RA.myPets().length, 1);
+  RA.removeMyPet(p.id); assert.ok(!RA.myPets().length && !RA.getPortrait(p.id)); delete global.localStorage;
+});

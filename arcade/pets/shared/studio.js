@@ -118,7 +118,7 @@
     function open(d, w) { doc = d; wear = w || {}; undo = []; redo = []; part = 1 + d.names.findIndex(n => n); worn = ''; tab = 'color'; altEdited = false; zoom = 1; view = [0, 0]; cur = [d.size >> 1, d.size >> 1]; showCur = false; $('pb-saved').replaceChildren(); }
     async function begin(look) {
       const mine = ++job;
-      try { const d = await starterDoc(look, res); if (mine !== job) return; open(d); page.go(3, look.name + ' is ready. Change the colors, dress them up, or draw.'); }
+      try { const d = await starterDoc(look, res); if (mine !== job) return; open(d); if (own()) $('pb-kind').value = doc.species; page.go(3, look.name + ' is ready. Change the colors, dress them up, or draw.'); }
       catch (e) { if (mine === job) RA.say('That picture didn’t load. Check your connection and try again.', true); }
     }
     async function reopen(pet, rec) {
@@ -127,7 +127,7 @@
         const img = await load(rec.png), size = Math.min(128, img.naturalWidth), look = S.looks.find(l => l.id === rec.starter);
         if (mine !== job) return;
         open(model.grouped(read(img, size, size), { starter: rec.starter || '', spots: look ? { top: look.top, eye: look.eye, neck: look.neck } : null }));
-        $('pb-pet').value = pet.id; setPet(); $('pb-alt').value = rec.alt || autoAlt(); altEdited = !!rec.alt;
+        petList(pet.id); setPet(); $('pb-alt').value = rec.alt || autoAlt(); altEdited = !!rec.alt;
         page.go(3, 'Here is ' + pet.name + ' again. Keep changing the picture.');
       } catch (e) { if (mine === job) RA.say('That picture didn’t load.', true); }
     }
@@ -306,9 +306,27 @@
     });
 
     /* ── Save and download ── */
-    const pet = () => RA.pets.find(p => p.id === $('pb-pet').value);
+    const NEW = 'mine';   // the choice "My own pet": it gets an id of its own when it is saved
+    const own = () => RA.isMine($('pb-pet').value) || $('pb-pet').value === NEW;
+    const pet = () => {
+      const id = $('pb-pet').value; if (!own()) return RA.pets.find(p => p.id === id);
+      return { id: id === NEW ? '' : id, name: $('pb-name').value.trim(), species: $('pb-kind').value, status: 'mine', mine: true };
+    };
+    function petList(pick) {
+      const sel = $('pb-pet'), opt = (v, t) => el('option', { value: v, text: t });
+      const group = (label, kids) => el('optgroup', { label }, kids);
+      sel.replaceChildren(group('Your own pets', RA.myPets().map(p => opt(p.id, p.name)).concat(opt(NEW, 'My own pet (new)'))));
+      if (RA.pets.length) sel.append(group('Pets at ' + (RA.rescue.shortName || RA.rescue.name || 'the rescue'), RA.pets.map(p => opt(p.id, p.name + ' (' + RA.statusLabel(p.status) + ')'))));
+      sel.append(opt('', 'Nobody, just download it')); sel.value = pick; if (sel.selectedIndex < 0) sel.value = NEW;
+      ownFields();
+    }
+    function ownFields() {   // the name and kind of the chosen own pet
+      const p = RA.myPets().find(x => x.id === $('pb-pet').value);
+      $('pb-name').value = p ? p.name : ''; if (p) $('pb-kind').value = p.species; else if (doc && doc.species) $('pb-kind').value = doc.species;
+      $('pb-forget-box').hidden = !p; if (p) $('pb-forget').textContent = 'Remove ' + p.name + ' from this device';
+    }
     const autoAlt = () => model.describe(doc, S.extras, pet() ? pet().name : '');
-    function setPet() { const p = pet(); $('pb-save').disabled = !p; $('pb-save').textContent = p ? 'Save to ' + p.name : 'Save to a pet (pick one above)'; if (doc) draw(); }
+    function setPet() { const p = pet(); $('pb-own').hidden = !own(); $('pb-save').disabled = !p; $('pb-save').textContent = !p ? 'Save to a pet (pick one above)' : p.mine ? 'Save ' + (p.name || 'my pet') : 'Save to ' + p.name; if (doc) draw(); }
     function png(scale) { const c = document.createElement('canvas'); c.width = c.height = doc.size * scale; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(pixels, 0, 0, c.width, c.height); return c.toDataURL('image/png'); }
     function download(scale) {
       const p = pet(), a = el('a', { download: RA.slug(p ? p.name : 'rescue-pet') + '-pixel' + (scale > 1 ? '-' + scale + 'x' : '') + '.png' });
@@ -316,11 +334,19 @@
       document.body.append(a); a.click(); a.remove(); RA.say('Download started.');
     }
     function save() {
-      const p = pet(), box = $('pb-saved'); if (!p) return RA.say('Pick which pet this is first.', true);
+      let p = pet(); const box = $('pb-saved'); if (!p) return RA.say('Pick which pet this is first.', true);
+      const full = () => box.replaceChildren(el('p', { class: 'ra-feedback ra-feedback-bad', text: '✗ This device is out of room for saved portraits. Download it instead.' }));
+      if (p.mine) {
+        if (!p.name) { $('pb-name').focus(); box.replaceChildren(el('p', { class: 'ra-feedback ra-feedback-bad', text: '✗ Type your pet’s name first.' })); return; }
+        const fresh = !p.id; p = RA.saveMyPet(p); if (!p) return full();
+        if (fresh && !altEdited) $('pb-alt').value = autoAlt();
+        petList(p.id); setPet();
+      }
       const rec = { png: png(1), alt: $('pb-alt').value.trim() || autoAlt(), size: doc.size, saved: new Date().toISOString() }; if (doc.starter) rec.starter = doc.starter;
       const ok = RA.savePortrait(p.id, rec); box.replaceChildren();
-      if (ok === false) { box.append(el('p', { class: 'ra-feedback ra-feedback-bad', text: '✗ This device is out of room for saved portraits. Download it instead.' })); return; }
-      box.append(el('p', { class: 'ra-feedback ra-feedback-good' }, [el('strong', { text: '✓ Saved to ' + p.name + '. ' }), 'You’ll see it on the street and the pet cards. Play as ' + p.name + ' in ', el('a', { href: RA.link('maze.html', { pet: p.id }), text: 'Rescue Run' }), (p.status === 'adoptable' ? el('span', {}, [' or ', el('a', { href: RA.link('foster.html', { pet: p.id }), text: 'Foster Home' })]) : ''), '.']));
+      if (ok === false) return full();
+      if (p.mine) box.append(el('p', { class: 'ra-feedback ra-feedback-good' }, [el('strong', { text: '✓ ' + p.name + ' is saved on this device. ' }), 'Play as ' + p.name + ' in ', el('a', { href: RA.link('maze.html', { pet: p.id }), text: 'Rescue Run' }), ', look after ' + p.name + ' in ', el('a', { href: RA.link('foster.html', { pet: p.id }), text: 'Virtual Foster Pet' }), ', or make ' + p.name + ' the host of ', el('a', { href: RA.link('quiz.html', { pet: p.id }), text: 'Paws & Facts' }), '.']));
+      else box.append(el('p', { class: 'ra-feedback ra-feedback-good' }, [el('strong', { text: '✓ Saved to ' + p.name + '. ' }), 'You’ll see it on the street and the pet cards. Play as ' + p.name + ' in ', el('a', { href: RA.link('maze.html', { pet: p.id }), text: 'Rescue Run' }), (p.status === 'adoptable' ? el('span', {}, [' or ', el('a', { href: RA.link('foster.html', { pet: p.id }), text: 'Foster Home' })]) : ''), '.']));
       const share = RA.shareActions && RA.shareActions(p, rec); if (share) box.append(share);
       RA.beep('win'); mineList();
     }
@@ -329,7 +355,7 @@
     const tile = (src, name, one, act) => { const b = el('button', { class: 'ra-btn pb-animal', type: 'button' }, [el('span', { class: 'pb-pic' }, [el('img', { alt: '', loading: 'lazy', class: one ? 'pb-one' : '' })]), el('span', { text: name })]); b.querySelector('img').src = src; b.addEventListener('click', act); return el('li', {}, [b]); };
     function tiles() { ['cat', 'dog'].forEach(k => $('pb-' + k + 's').replaceChildren(...S.looks.filter(l => l.species === k).map(l => tile(S.url(l.id, res), l.name, false, () => begin(l))))); }
     function mineList() {
-      const got = RA.pets.map(p => [p, RA.getPortrait(p.id)]).filter(x => x[1] && /^data:image\//.test(x[1].png || ''));
+      const got = RA.myPets().concat(RA.pets).map(p => [p, RA.getPortrait(p.id)]).filter(x => x[1] && /^data:image\//.test(x[1].png || ''));
       $('pb-mine').hidden = !got.length; $('pb-mine-list').replaceChildren(...got.map(x => tile(x[1].png, x[0].name, true, () => reopen(x[0], x[1]))));
     }
 
@@ -339,10 +365,14 @@
       /* An image from the photo steps */
       fromPhoto: img => { job++; const p = $('pb-pet').value; open(model.grouped(img)); $('pb-pet').value = p; },
       start: function () {
-        const sel = $('pb-pet'); sel.append(el('option', { value: '', text: 'Don’t save to a pet (just download)' }));
-        RA.pets.forEach(p => sel.append(el('option', { value: p.id, text: p.name + ' (' + RA.statusLabel(p.status) + ')' })));
-        const want = RA.params.get('pet'), first = RA.adoptable()[0]; if (want && RA.pets.some(p => p.id === want)) sel.value = want; else if (first) sel.value = first.id;
-        sel.addEventListener('change', setPet); setPet();
+        petList(RA.params.get('pet') || NEW); setPet();
+        $('pb-pet').addEventListener('change', () => { ownFields(); setPet(); });
+        $('pb-name').addEventListener('input', setPet);
+        $('pb-forget').addEventListener('click', () => {
+          const p = pet(); if (!p || !p.id) return;
+          if ($('pb-forget').dataset.sure !== p.id) { $('pb-forget').dataset.sure = p.id; $('pb-forget').textContent = 'Really remove ' + p.name + '? Press again'; RA.say('Press again to remove ' + p.name + ' and the portrait.'); return; }
+          $('pb-forget').dataset.sure = ''; RA.removeMyPet(p.id); $('pb-saved').replaceChildren(); petList(NEW); setPet(); mineList(); $('pb-pet').focus(); RA.say(p.name + ' is removed from this device.');
+        });
         radios($('pb-res'), '[data-res]', b => { res = +b.dataset.res; check($('pb-res'), '[data-res]', x => x === b); tiles(); });
         radios($('pb-res2'), '[data-res]', b => { check($('pb-res2'), '[data-res]', x => x === b); resize(+b.dataset.res); });
         check($('pb-res'), '[data-res]', b => +b.dataset.res === res); tiles(); mineList();

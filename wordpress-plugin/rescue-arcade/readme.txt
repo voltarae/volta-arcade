@@ -46,6 +46,7 @@ Yes. The same arcade runs as plain files on any web host. See the README on GitH
 
 = 1.3.0 =
 * Pixel Studio starts from 23 detailed cats and dogs at 64 or 128 pixels, or from a photo. Change the color of each part, dress the pet up, and draw on it by mouse, touch or keyboard.
+* Visitors can make a portrait of their own pet, name it, and play as that pet in Rescue Run, Virtual Foster Pet and Paws & Facts. Their pets are kept on their own device and never listed with the rescue's animals.
 * Visitors can share the pets they make in Pixel Studio to Volta's Arcade, if you turn on Sharing in the settings.
 * Flyers are on white paper with a line-art header, so they use far less ink. They also show more: a table of details, more of the animal's photos, the website and the adoption fee when you have entered them.
 * Virtual Foster Pet is the second game on the street.

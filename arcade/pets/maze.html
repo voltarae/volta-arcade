@@ -49,6 +49,7 @@
     <p>Play as a rescue pet on the run to a forever home. Five neighborhoods stand in the way: the shelter yard, the park, downtown, the canyon trail and, at last, home street. Sniff out every treat in each one, then race to the door. Watch out for animal control and the thief!</p>
     <h3 id="rr-pick-h">Choose your pet</h3>
     <ul class="ra-pets" id="rr-pets" aria-labelledby="rr-pick-h"></ul>
+    <div id="rr-mine"></div>
 
     <h3>How to play</h3>
     <ul class="ra-legend" id="rr-legend"></ul>
@@ -174,14 +175,17 @@
     let list = RA.adoptable();
     if (!list.length) list = [{ id: 'rr-cat', name: 'Pixel', species: 'cat', status: 'adoptable' }, { id: 'rr-dog', name: 'Byte', species: 'dog', status: 'adoptable' }];
     const want = RA.params.get('pet') || RA.LS.get('rr-pet-' + RA.rescueId, '');
-    pet = list.find(p => p.id === want) || list[0];
-    const ul = $('rr-pets'); ul.replaceChildren();
-    list.forEach(p => {
+    const own = RA.myPets();
+    pet = list.concat(own).find(p => p.id === want) || list[0];
+    const ul = $('rr-pets'), start = $('rr-start');
+    const button = p => {
       const c = petCanvas(p, 6); c.setAttribute('aria-hidden', 'true');
       const b = el('button', { class: 'ra-btn ra-pet-pick', type: 'button', 'aria-pressed': p === pet ? 'true' : 'false' }, [c, el('span', { text: p.name })]);
-      b.addEventListener('click', () => { pet = p; RA.LS.set('rr-pet-' + RA.rescueId, p.id); ul.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b)); RA.say('You’ll play as ' + p.name + '.'); });
-      ul.append(el('li', {}, [b]));
-    });
+      b.addEventListener('click', () => { pet = p; RA.LS.set('rr-pet-' + RA.rescueId, p.id); start.querySelectorAll('.ra-pet-pick').forEach(x => x.setAttribute('aria-pressed', x === b)); RA.say('You’ll play as ' + p.name + '.'); });
+      return b;
+    };
+    ul.replaceChildren(...list.map(p => el('li', {}, [button(p)])));
+    $('rr-mine').replaceChildren(RA.myPetsBox(own.map(button)));
     const lg = $('rr-legend'); lg.replaceChildren();
     const item = (name, opts, text) => { const c = SP.canvas(name, SP.size(name) === 8 ? 4 : 2, opts); c.setAttribute('aria-hidden', 'true'); lg.append(el('li', {}, [c, el('span', {}, text)])); };
     item('treat', {}, [el('strong', { text: 'Treat:' }), ' 10 points. Find them all to open the home.']);
@@ -556,6 +560,11 @@
           real.status !== 'adopted' && L.apply ? el('a', { class: 'ra-btn', href: L.apply, text: 'Apply to adopt' }) : null,
           real.status !== 'adopted' ? el('a', { class: 'ra-btn', href: RA.link('foster.html', { pet: real.id }), text: '🏠 Foster ' + name + ' in the arcade' }) : null]));
     }
+    if (pet && pet.mine) {
+      const n = RA.adoptable().length;
+      box.append(el('p', { text: won ? name + ' is home, right where you both belong!' : 'Thanks for running with ' + name + '!' }));
+      if (n) box.append(el('p', { text: 'Other pets are still waiting for a family. Come and meet them.' }), el('p', {}, [el('a', { class: 'ra-btn ra-btn-accent', href: RA.link('rescues.html', { deck: 'adoptable' }), text: 'Meet the adoptable pets' })]));
+    }
     if (RA.isHighScore(GAME, score)) {
       const ini = el('input', { type: 'text', id: 'rr-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
       const save = el('button', { class: 'ra-btn ra-btn-primary', type: 'button', text: 'Save score' });
@@ -563,7 +572,7 @@
       box.append(el('p', { text: 'New high score on this device!' }), el('div', { class: 'ra-row', style: 'justify-content:center' }, [el('label', { for: 'rr-ini', text: 'Your initials' }), ini, save]));
     }
     let list = RA.scoreList(GAME);
-    box.append(RA.online(GAME, score, { pet: pet && pet.name, level }) || '', el('h3', { text: 'High scores on this device' }), list,
+    box.append(RA.online(GAME, score, { pet: pet && !pet.mine ? pet.name : null, level })   /* a visitor's own pet's name stays here */ || '', el('h3', { text: 'High scores on this device' }), list,
       el('div', { class: 'ra-row', style: 'justify-content:center' }, [
         won ? el('button', { class: 'ra-btn ra-btn-primary', type: 'button', onclick: () => { box.hidden = true; newLevel(); }, text: '▶ Keep going: bonus rounds' }) : null,
         el('button', { class: 'ra-btn' + (won ? '' : ' ra-btn-primary'), type: 'button', onclick: newGame, text: won ? 'Start over' : '▶ Play again' }),

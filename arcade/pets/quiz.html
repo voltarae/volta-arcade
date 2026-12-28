@@ -251,8 +251,8 @@
 
   RA.start(function () {
     const list = RA.adoptable(), want = RA.params.get('pet');
-    const p = list.find(x => x.id === want) || list[0];
-    host = p ? { name: p.name, pet: p, real: true } : { name: 'Pixel', real: false };
+    const p = RA.myPets().find(x => x.id === want) || list.find(x => x.id === want) || list[0];
+    host = p ? { name: p.name, pet: p, real: !p.mine } : { name: 'Pixel', real: false };
     art = { species: p ? (p.species === 'cat' ? 'cat' : 'dog') : 'cat', coat: p ? RA.petCoat(p) : '#e08a3c', primary: getComputedStyle(document.documentElement).getPropertyValue('--ra-primary').trim() };
     stage('pf-stage-start', 'idle');
     RA.portrait(p, im => { art.img = im; stage($('qz-start').hidden ? 'pf-stage' : 'pf-stage-start', 'idle'); });

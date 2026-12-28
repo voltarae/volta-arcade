@@ -322,14 +322,46 @@
     return box;
   };
 
-  if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
-
-  /* ════════════════ Browser only below ════════════════ */
+  /* Saved settings, scores and pets on this device */
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
   RA.LS = LS;
+
+  /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
+  RA.portraitKey = petId => (RA.isMine(petId) ? petId : RA.rescueId + ':' + petId);
+  RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;
+  RA.savePortrait = function (petId, data) {
+    const all = LS.get('ra-portraits-v1', {}) || {};
+    all[RA.portraitKey(petId)] = data;
+    return LS.set('ra-portraits-v1', all);
+  };
+  /* ── A visitor's own pets ──
+     Made in Pixel Studio and kept only on this device. They are never in RA.pets, so no list of adoptable
+     animals can show them, and their ids (mine:…) are ones the arcade account doesn't take. */
+  const MINE = 'ra-my-pets-v1';
+  RA.isMine = id => /^mine:/.test(id || '');
+  RA.myPets = function () {
+    const l = LS.get(MINE, []);
+    return (Array.isArray(l) ? l : []).filter(p => p && RA.isMine(p.id) && typeof p.name === 'string' && p.name).map(p => ({ id: p.id, name: p.name.slice(0, 24), species: p.species === 'cat' ? 'cat' : 'dog', status: 'mine', mine: true }));
+  };
+  /* Add one (no id) or change one. Sends back the pet, or null if there is no room or no name. */
+  RA.saveMyPet = function (pet) {
+    const name = String(pet.name || '').replace(/\s+/g, ' ').trim().slice(0, 24); if (!name) return null;
+    const list = RA.myPets().map(p => ({ id: p.id, name: p.name, species: p.species })), old = list.find(p => p.id === pet.id);
+    const rec = old || { id: 'mine:' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) };
+    rec.name = name; rec.species = pet.species === 'cat' ? 'cat' : 'dog'; if (!old) list.push(rec);
+    return LS.set(MINE, list) === false ? null : RA.myPets().find(p => p.id === rec.id) || null;
+  };
+  RA.removeMyPet = function (id) {
+    LS.set(MINE, RA.myPets().filter(p => p.id !== id).map(p => ({ id: p.id, name: p.name, species: p.species })));
+    const all = LS.get('ra-portraits-v1', {}) || {}; delete all[id]; LS.set('ra-portraits-v1', all);
+  };
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') return RA;
+
+  /* ════════════════ Browser only below ════════════════ */
   RA.$ = id => document.getElementById(id);
   /* Build elements without innerHTML, so pet text can never become code */
   RA.el = function (tag, attrs, kids) {
@@ -614,13 +646,14 @@
     return AP.scoreBox(id, RA.rescueId + (m ? ':' + m[2] : ''), Math.round(score) || 0, extra);
   };
 
-  /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
-  RA.portraitKey = petId => RA.rescueId + ':' + petId;
-  RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;
-  RA.savePortrait = function (petId, data) {
-    const all = LS.get('ra-portraits-v1', {}) || {};
-    all[RA.portraitKey(petId)] = data;
-    return LS.set('ra-portraits-v1', all);
+  /* The "Your own pets" part of a game's pet list: their buttons, and a way to make one */
+  RA.myPetsBox = function (buttons) {
+    const el = RA.el;
+    return el('section', { class: 'ra-mine', 'aria-labelledby': 'ra-mine-h' }, [
+      el('h4', { id: 'ra-mine-h', text: 'Your own pets' }),
+      buttons.length ? el('ul', { class: 'ra-pets' }, buttons.map(b => el('li', {}, [b]))) : el('p', { text: 'Make a pixel portrait of your own pet, then play as them here.' }),
+      el('p', {}, [el('a', { class: 'ra-btn', href: RA.link('builder.html', { pet: 'mine' }), text: buttons.length ? 'Make another portrait' : 'Make my pet' })])
+    ]);
   };
   /* Best picture for a pet: saved portrait > sprite file from the rescue > nothing */
   RA.petPixel = function (pet) {

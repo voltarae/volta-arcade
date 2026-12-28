@@ -71,8 +71,8 @@
 <main id="main" tabindex="-1">
   <section class="ra-screen ra-notplaying" id="pb-intro" aria-labelledby="pb-h">
     <h2 id="pb-h">🎨 Pixel Studio</h2>
-    <p>Start from a ready-made cat or dog, or from a photo. Then change the colors, dress them up and draw on them, one pixel at a time. Everything stays on this device: nothing is uploaded.</p>
-    <p class="ra-muted">Portraits you save show up on the street, on the pet cards and as your player in Rescue Run and Virtual Foster Pet on this device.</p>
+    <p>Make a portrait of your own pet, or of one of ours. Start from a ready-made cat or dog, or from a photo. Then change the colors, dress them up and draw on them, one pixel at a time. Everything stays on this device: nothing is uploaded.</p>
+    <p class="ra-muted">Save your own pet and you can play as them in Rescue Run and Virtual Foster Pet, on this device.</p>
   </section>
 
   <nav aria-label="Steps">
@@ -250,7 +250,15 @@
             <p class="ra-muted" id="pb-art-help">Keyboard: Tab to the picture, move with the arrow keys (hold Shift for bigger steps), and press Space to draw. Plus and minus zoom.</p>
           </div>
           <div role="tabpanel" id="pb-p-save" aria-labelledby="pb-t-save" hidden>
-            <div class="ra-field"><label for="pb-pet">Which pet is this?</label><select id="pb-pet"></select></div>
+            <div class="ra-field"><label for="pb-pet">Who is this?</label><select id="pb-pet"></select></div>
+            <div id="pb-own" hidden>
+              <div class="ra-field">
+                <label for="pb-name">Your pet’s name</label>
+                <input type="text" id="pb-name" maxlength="24" autocomplete="off" aria-describedby="pb-name-hint">
+                <p class="ra-muted" id="pb-name-hint">The name stays on this device. You can then play as your pet in the games.</p>
+              </div>
+              <div class="ra-field"><label for="pb-kind">Kind of pet</label><select id="pb-kind"><option value="dog">Dog</option><option value="cat">Cat</option></select></div>
+            </div>
             <div class="ra-field">
               <label for="pb-alt">Description for people who can’t see the picture</label>
               <textarea id="pb-alt" rows="3"></textarea>
@@ -262,6 +270,7 @@
               <button class="ra-btn" type="button" id="pb-dl1">Download at pixel size</button>
             </div>
             <div id="pb-saved" role="status"></div>
+            <p id="pb-forget-box" hidden><button class="ra-btn ra-btn-sm" type="button" id="pb-forget"></button></p>
           </div>
         </div>
       </div>
