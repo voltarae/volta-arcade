@@ -4,7 +4,7 @@ Tags: animal rescue, adoption, games, accessibility, pets
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -43,6 +43,9 @@ Two read-only addresses on your own site, /wp-json/rescue-arcade/v1/rescue and /
 Yes. The same arcade runs as plain files on any web host. See the README on GitHub.
 
 == Changelog ==
+
+= 1.4.1 =
+* All 13 dogs in Pixel Studio redrawn as little sculpted figures: dog-shaped necks and chests, and collars that go all the way around.
 
 = 1.4.0 =
 * New art for the Chihuahua and the poodle in Pixel Studio, drawn to look like their breeds.
