@@ -8,9 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%8E%A8</text></svg>">
   <link rel="stylesheet" href="shared/arcade.css">
   <style>
-    .pb-steps{counter-reset:step;list-style:none;padding:0;margin:0;display:grid;gap:1rem}
-    .pb-steps > li{counter-increment:step}
-    .pb-steps > li > h3::before{content:counter(step) ". "}
+    .pb-steps{list-style:none;padding:0;margin:0;display:grid;gap:1rem}
     .pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.4rem 1rem}
     .pb-grid .ra-field{margin:0}
     .pb-grid input[type=range]{width:100%}
@@ -34,7 +32,36 @@
     .pb-fine{margin-top:1rem;border:3px solid var(--ra-border);padding:.6rem}
     .pb-fine summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
     .pb-next{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;margin-top:1rem}
+    .pb-animals{list-style:none;padding:0;margin:0 0 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,120px),1fr));gap:.5rem}
+    .pb-animal{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.4rem;font-size:.9rem;line-height:1.2;white-space:normal}
+    .pb-animal .pb-pic{width:100%;max-width:96px;aspect-ratio:1/1;overflow:hidden;display:block;background:#d9d0f2;border:3px solid #000}
+    .pb-animal .pb-pic img{display:block;height:100%;width:200%;max-width:none;image-rendering:pixelated}
+    .pb-animal .pb-pic img.pb-one{width:100%}
+    .pb-or{margin-top:1.4rem;border-top:4px solid var(--ra-border);padding-top:1rem}
+    .pb-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+    .pb-easel{position:sticky;top:0;z-index:2;background:var(--ra-surface,#fff);display:grid;gap:.5rem;justify-items:center;padding-bottom:.4rem}
+    .pb-canvas{position:relative;width:min(100%,512px,62vh);aspect-ratio:1/1;border:3px solid #000;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/24px 24px}
+    .pb-canvas canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+    #pb-art:focus-visible{outline:6px solid var(--ra-accent);outline-offset:3px}
+    #pb-art.pb-drawing{touch-action:none;cursor:crosshair}
+    .pb-easel .ra-row{justify-content:center;gap:.4rem}
+    .pb-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+    .pb-tabs [aria-selected="true"],.pb-chips [aria-checked="true"],.pb-chips [aria-pressed="true"]{background:var(--ra-primary);color:var(--ra-on-primary)}
+    .pb-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 1rem}
+    .pb-chips[hidden]{display:none}
+    .pb-chips .ra-btn{display:inline-flex;align-items:center;gap:.45rem}
+    .pb-dot{width:22px;height:22px;border:2px solid #000;box-shadow:0 0 0 2px #fff;display:inline-block;flex:none}
+    .pb-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:.35rem;margin:.3rem 0 .8rem;max-width:460px}
+    .pb-colors button{height:46px;border:3px solid #000;cursor:pointer;padding:0;position:relative}
+    .pb-colors button[aria-checked="true"]{outline:5px solid var(--ra-accent);outline-offset:1px;z-index:1}
+    .pb-colors button[aria-checked="true"]::after{content:"✓";font:700 1.2rem/1 sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+    .pb-colors button:focus-visible{outline:5px solid var(--ra-primary);outline-offset:2px;z-index:2}
+    .pb-any{display:flex;align-items:center;gap:.6rem;font-weight:600}
+    .pb-any input{width:52px;height:46px;padding:0;border:3px solid #000;background:none}
+    .pb-h{margin:0 0 .3rem}
+    @media (max-width:759px){.pb-edit{grid-template-columns:minmax(0,1fr)}.pb-canvas{width:min(100%,46vh)}}
       html.ra-playing .pb-nav{margin-top:0}
+    html.ra-playing .pb-easel{top:-.6rem}
     html.ra-playing .pb-steps>.ra-screen{box-shadow:none;margin-bottom:0}
   </style>
 </head>
@@ -44,26 +71,33 @@
 <main id="main" tabindex="-1">
   <section class="ra-screen ra-notplaying" id="pb-intro" aria-labelledby="pb-h">
     <h2 id="pb-h">🎨 Pixel Studio</h2>
-    <p>Turn a rescue pet’s photo into a 16-bit character in three steps. Your photo stays on this device: nothing is uploaded anywhere.</p>
+    <p>Start from a ready-made cat or dog, or from a photo. Then change the colors, dress them up and draw on them, one pixel at a time. Everything stays on this device: nothing is uploaded.</p>
     <p class="ra-muted">Portraits you save show up on the street, on the pet cards and as your player in Rescue Run and Virtual Foster Pet on this device.</p>
   </section>
 
   <nav aria-label="Steps">
     <ol class="pb-nav" id="pb-nav">
-      <li><button class="ra-btn" type="button" data-step="0" aria-current="step">1. Photo</button></li>
-      <li><button class="ra-btn" type="button" data-step="1">2. Erase</button></li>
-      <li><button class="ra-btn" type="button" data-step="2">3. Style</button></li>
+      <li><button class="ra-btn" type="button" data-step="0" aria-current="step">Start</button></li>
+      <li data-photo hidden><button class="ra-btn" type="button" data-step="1">Erase</button></li>
+      <li data-photo hidden><button class="ra-btn" type="button" data-step="2">Style</button></li>
+      <li><button class="ra-btn" type="button" data-step="3">Make it yours</button></li>
     </ol>
   </nav>
 
   <ol class="pb-steps">
     <!-- STEP 1 -->
     <li class="ra-screen" aria-labelledby="pb-s1" data-step="0">
-      <h3 id="pb-s1" tabindex="-1">Step 1 of 3: Choose a photo</h3>
-      <div class="ra-field">
-        <label for="pb-pet">Which pet is this?</label>
-        <select id="pb-pet"></select>
+      <h3 id="pb-s1" tabindex="-1">Pick an animal to start from</h3>
+      <div class="pb-chips" role="radiogroup" aria-label="Amount of detail" id="pb-res">
+        <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="false" data-res="64">64 × 64, chunky pixels</button>
+        <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="true" data-res="128">128 × 128, more detail</button>
       </div>
+      <div id="pb-mine" hidden><h4 class="pb-h">Keep working on</h4><ul class="pb-animals" id="pb-mine-list"></ul></div>
+      <h4 class="pb-h">Cats</h4>
+      <ul class="pb-animals" id="pb-cats"></ul>
+      <h4 class="pb-h">Dogs</h4>
+      <ul class="pb-animals" id="pb-dogs"></ul>
+      <h4 class="pb-h pb-or">Or start from a photo</h4>
       <div class="pb-drop" id="pb-drop">
         <div class="ra-field">
           <label for="pb-file">Photo of the pet</label>
@@ -72,13 +106,13 @@
         <p class="ra-muted">You can also drag a photo onto this box. A photo with a plain wall or floor behind the pet works best.</p>
         <button class="ra-btn ra-btn-sm" type="button" id="pb-sample">No photo handy? Try a sample</button>
       </div>
-      <div class="pb-next"><span></span><button class="ra-btn ra-btn-primary" type="button" id="pb-to2" disabled>Next: erase the background ▶</button></div>
+      <div class="pb-next"><span></span><button class="ra-btn ra-btn-primary" type="button" id="pb-to2" hidden>Next: erase the background ▶</button></div>
     </li>
 
     <!-- STEP 2 -->
     <li class="ra-screen" aria-labelledby="pb-s2" data-step="1" hidden>
-      <h3 id="pb-s2" tabindex="-1">Step 2 of 3: Erase the background</h3>
-      <p>I erased what looks like background. Fix anything I missed with the brushes, or go straight to step 3.</p>
+      <h3 id="pb-s2" tabindex="-1">Erase the background</h3>
+      <p>I erased what looks like background. Fix anything I missed with the brushes, or go straight to the next step.</p>
       <div class="ra-builder">
         <div>
           <div class="ra-stage">
@@ -118,7 +152,7 @@
 
     <!-- STEP 3 -->
     <li class="ra-screen" aria-labelledby="pb-s3" data-step="2" hidden>
-      <h3 id="pb-s3" tabindex="-1">Step 3 of 3: Pick a style and save</h3>
+      <h3 id="pb-s3" tabindex="-1">Pick a style</h3>
       <div class="ra-builder">
         <div class="pb-out-wrap">
           <canvas id="pb-out" class="ra-out" width="32" height="32" role="img" aria-label="Pixel portrait will show here"></canvas>
@@ -128,7 +162,7 @@
           <h4 id="pb-looks-h" style="margin-top:0">Looks</h4>
           <ul class="pb-looks" id="pb-looks" role="radiogroup" aria-labelledby="pb-looks-h"></ul>
           <div class="ra-field" style="margin-top:1rem"><label for="pb-size">Size</label>
-            <select id="pb-size"><option value="16">Tiny (16 × 16, like the maze)</option><option value="24">Small (24 × 24)</option><option value="32" selected>Classic (32 × 32)</option><option value="48">Big (48 × 48)</option><option value="64">Detailed (64 × 64)</option></select></div>
+            <select id="pb-size"><option value="16">Tiny (16 × 16, like the maze)</option><option value="24">Small (24 × 24)</option><option value="32">Classic (32 × 32)</option><option value="48">Big (48 × 48)</option><option value="64" selected>Detailed (64 × 64)</option><option value="128">Very detailed (128 × 128)</option></select></div>
         </div>
       </div>
 
@@ -137,7 +171,7 @@
         <div class="pb-grid">
           <div class="ra-field"><label for="pb-pal">Color set</label>
             <select id="pb-pal"><option value="auto">From the photo</option><option value="arcade16">Arcade 16</option><option value="handheld">Handheld green</option><option value="warm8">Warm 8</option><option value="cool8">Cool 8</option><option value="mono">Black and white</option></select></div>
-          <div class="ra-field"><label for="pb-colors">Number of colors <output id="pb-colors-o" for="pb-colors"></output></label><input type="range" id="pb-colors" min="2" max="32" value="12"></div>
+          <div class="ra-field"><label for="pb-colors">Number of colors <output id="pb-colors-o" for="pb-colors"></output></label><input type="range" id="pb-colors" min="2" max="48" value="24"></div>
           <div class="ra-field"><label for="pb-bri">Brightness <output id="pb-bri-o" for="pb-bri"></output></label><input type="range" id="pb-bri" min="-60" max="60" value="0"></div>
           <div class="ra-field"><label for="pb-con">Contrast <output id="pb-con-o" for="pb-con"></output></label><input type="range" id="pb-con" min="-60" max="60" value="10"></div>
           <div class="ra-field"><label for="pb-sat">Color strength <output id="pb-sat-o" for="pb-sat"></output></label><input type="range" id="pb-sat" min="-100" max="80" value="15"></div>
@@ -147,24 +181,90 @@
         <label class="ra-check"><input type="checkbox" id="pb-dither"> Checkerboard shading <span class="ra-muted">(dither)</span></label>
         <label class="ra-check"><input type="checkbox" id="pb-cleanup" checked> Tidy stray pixels</label>
         <button class="ra-btn ra-btn-sm" type="button" id="pb-reset-look">Go back to the look I picked</button>
-        <h4 id="pb-sw-h" style="margin-top:1rem">Colors in the portrait</h4>
-        <p class="ra-muted">Pick any color to change it everywhere in the portrait.</p>
-        <ul class="ra-swatches" id="pb-swatches" aria-labelledby="pb-sw-h"></ul>
-        <button class="ra-btn ra-btn-sm" type="button" id="pb-reset-colors">Undo color changes</button>
       </details>
 
-      <div class="ra-field" style="margin-top:1rem">
-        <label for="pb-alt">Description for people who can’t see the picture</label>
-        <textarea id="pb-alt" rows="2"></textarea>
-        <p class="ra-muted" id="pb-alt-hint">Written for you from the colors. Add what makes this pet special, like “one floppy ear”.</p>
+      <div class="pb-next"><button class="ra-btn" type="button" data-go="1">◀ Back</button><button class="ra-btn ra-btn-primary" type="button" id="pb-to4">Next: make it yours ▶</button></div>
+    </li>
+
+    <!-- MAKE IT YOURS -->
+    <li class="ra-screen" aria-labelledby="pb-s4" data-step="3" hidden>
+      <h3 id="pb-s4" tabindex="-1">Make it yours</h3>
+      <div class="pb-edit">
+        <div class="pb-easel">
+          <div class="pb-canvas">
+            <canvas id="pb-art" width="512" height="512" tabindex="0" role="img" aria-label="Your pixel pet"></canvas>
+            <canvas id="pb-aim" width="512" height="512" aria-hidden="true" style="pointer-events:none"></canvas>
+          </div>
+          <div class="ra-row">
+            <button class="ra-btn ra-btn-sm" type="button" id="pb-back1">↶ Undo</button>
+            <button class="ra-btn ra-btn-sm" type="button" id="pb-fwd1">↷ Redo</button>
+            <button class="ra-btn ra-btn-sm" type="button" id="pb-out1" aria-label="Zoom out">−</button>
+            <output id="pb-zoomed" aria-live="off">1×</output>
+            <button class="ra-btn ra-btn-sm" type="button" id="pb-in1" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div>
+          <div class="pb-tabs" role="tablist" aria-label="Ways to change your pet" id="pb-tabs">
+            <button class="ra-btn ra-btn-sm" type="button" role="tab" id="pb-t-color" aria-controls="pb-p-color" aria-selected="true">Colors</button>
+            <button class="ra-btn ra-btn-sm" type="button" role="tab" id="pb-t-wear" aria-controls="pb-p-wear" aria-selected="false" tabindex="-1">Dress up</button>
+            <button class="ra-btn ra-btn-sm" type="button" role="tab" id="pb-t-draw" aria-controls="pb-p-draw" aria-selected="false" tabindex="-1">Draw</button>
+            <button class="ra-btn ra-btn-sm" type="button" role="tab" id="pb-t-save" aria-controls="pb-p-save" aria-selected="false" tabindex="-1">Save</button>
+          </div>
+          <div role="tabpanel" id="pb-p-color" aria-labelledby="pb-t-color">
+            <div class="pb-chips" role="radiogroup" aria-label="Amount of detail" id="pb-res2" hidden>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" data-res="64">64 × 64</button>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" data-res="128">128 × 128</button>
+            </div>
+            <h4 class="pb-h" id="pb-part-h">Pick a part, or tap it on the picture</h4>
+            <div class="pb-chips" role="radiogroup" aria-labelledby="pb-part-h" id="pb-parts"></div>
+            <div id="pb-c-color"></div>
+            <div class="ra-row"><button class="ra-btn ra-btn-sm" type="button" id="pb-part-reset">Put this color back</button><button class="ra-btn ra-btn-sm" type="button" id="pb-lucky">Surprise me</button></div>
+          </div>
+          <div role="tabpanel" id="pb-p-wear" aria-labelledby="pb-t-wear" hidden>
+            <h4 class="pb-h" id="pb-wear-h">Tap to put on or take off</h4>
+            <div class="pb-chips" role="group" aria-labelledby="pb-wear-h" id="pb-extras"></div>
+            <div id="pb-wear-more" hidden>
+              <h4 class="pb-h" id="pb-move-h"></h4>
+              <div class="ra-row" role="group" aria-labelledby="pb-move-h" style="margin-bottom:.8rem">
+                <button class="ra-btn ra-btn-sm" type="button" data-move="-1,0" aria-label="Move left">◀</button>
+                <button class="ra-btn ra-btn-sm" type="button" data-move="1,0" aria-label="Move right">▶</button>
+                <button class="ra-btn ra-btn-sm" type="button" data-move="0,-1" aria-label="Move up">▲</button>
+                <button class="ra-btn ra-btn-sm" type="button" data-move="0,1" aria-label="Move down">▼</button>
+              </div>
+              <p class="ra-muted" id="pb-wear-help">You can also drag it on the picture, or use the arrow keys there.</p>
+              <div id="pb-c-wear"></div>
+            </div>
+          </div>
+          <div role="tabpanel" id="pb-p-draw" aria-labelledby="pb-t-draw" hidden>
+            <div class="pb-chips" role="radiogroup" aria-label="Tool" id="pb-pens">
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="true" data-pen="pencil">Pencil</button>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="false" data-pen="fill">Fill</button>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="false" data-pen="erase">Eraser</button>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="false" data-pen="pick">Copy a color</button>
+              <button class="ra-btn ra-btn-sm" type="button" role="radio" aria-checked="false" data-pen="pan">Move the view</button>
+            </div>
+            <div class="ra-field"><label for="pb-pen-size">Pencil and eraser size <output id="pb-pen-size-o" for="pb-pen-size">2</output></label><input type="range" id="pb-pen-size" min="1" max="10" value="2"></div>
+            <label class="ra-check"><input type="checkbox" id="pb-mirror"> Draw on both sides at once</label>
+            <div id="pb-c-draw"></div>
+            <button class="ra-btn ra-btn-sm" type="button" id="pb-wipe">Remove my drawing</button>
+            <p class="ra-muted" id="pb-art-help">Keyboard: Tab to the picture, move with the arrow keys (hold Shift for bigger steps), and press Space to draw. Plus and minus zoom.</p>
+          </div>
+          <div role="tabpanel" id="pb-p-save" aria-labelledby="pb-t-save" hidden>
+            <div class="ra-field"><label for="pb-pet">Which pet is this?</label><select id="pb-pet"></select></div>
+            <div class="ra-field">
+              <label for="pb-alt">Description for people who can’t see the picture</label>
+              <textarea id="pb-alt" rows="3"></textarea>
+              <p class="ra-muted" id="pb-alt-hint">Written for you. Add what makes this pet special, like “one floppy ear”.</p>
+            </div>
+            <div class="ra-row">
+              <button class="ra-btn ra-btn-primary" type="button" id="pb-save">Save to this pet</button>
+              <button class="ra-btn" type="button" id="pb-dl8">Download big picture</button>
+              <button class="ra-btn" type="button" id="pb-dl1">Download at pixel size</button>
+            </div>
+            <div id="pb-saved" role="status"></div>
+          </div>
+        </div>
       </div>
-      <div class="ra-row">
-        <button class="ra-btn ra-btn-primary" type="button" id="pb-save">💾 Save to this pet</button>
-        <button class="ra-btn" type="button" id="pb-dl1">⬇ Download small PNG</button>
-        <button class="ra-btn" type="button" id="pb-dl8">⬇ Download big PNG (8×)</button>
-      </div>
-      <div id="pb-saved" role="status"></div>
-      <div class="pb-next"><button class="ra-btn" type="button" data-go="1">◀ Back</button><span></span></div>
     </li>
   </ol>
 </main>
@@ -175,6 +275,8 @@
 <script src="shared/arcade.js"></script>
 <script src="shared/pixel.js"></script>
 <script src="shared/sprites.js"></script>
+<script src="shared/starters.js"></script>
+<script src="shared/studio.js"></script>
 <script>
 (function () {
   'use strict';
@@ -185,12 +287,12 @@
   let autoMask = null;              // 1 = background found automatically
   let manual = new Uint8Array(W * W); // 0 leave, 1 erase, 2 keep
   const undo = [];
-  let tool = 'erase', cursor = { x: W / 2, y: W / 2 }, result = null, overrides = {}, altEdited = false, petName = '';
+  let tool = 'erase', cursor = { x: W / 2, y: W / 2 }, result = null;
   const stage = $('pb-stage'), sctx = stage.getContext('2d'), cur = $('pb-cursor'), cctx = cur.getContext('2d');
 
   /* Ready-made looks. Each one just sets the fine-tune controls, so people can start from a look and adjust it. */
   const LOOKS = [
-    { id: 'classic', name: 'Classic 16-bit', note: 'Colors from the photo', v: { 'pb-pal': 'auto', 'pb-colors': 12, 'pb-bri': 0, 'pb-con': 10, 'pb-sat': 15, 'pb-hue': 0, 'pb-outline': true, 'pb-dither': false, 'pb-cleanup': true } },
+    { id: 'classic', name: 'Classic 16-bit', note: 'Colors from the photo', v: { 'pb-pal': 'auto', 'pb-colors': 24, 'pb-bri': 0, 'pb-con': 10, 'pb-sat': 15, 'pb-hue': 0, 'pb-outline': true, 'pb-dither': false, 'pb-cleanup': true } },
     { id: 'arcade', name: 'Bright arcade', note: 'Bold arcade colors', v: { 'pb-pal': 'arcade16', 'pb-colors': 16, 'pb-bri': 5, 'pb-con': 20, 'pb-sat': 40, 'pb-hue': 0, 'pb-outline': true, 'pb-dither': false, 'pb-cleanup': true } },
     { id: 'pastel', name: 'Soft pastel', note: 'Light and gentle', v: { 'pb-pal': 'auto', 'pb-colors': 10, 'pb-bri': 28, 'pb-con': -20, 'pb-sat': -30, 'pb-hue': 0, 'pb-outline': false, 'pb-dither': false, 'pb-cleanup': true } },
     { id: 'comic', name: 'Bold comic', note: 'Few colors, strong lines', v: { 'pb-pal': 'auto', 'pb-colors': 6, 'pb-bri': 0, 'pb-con': 35, 'pb-sat': 30, 'pb-hue': 0, 'pb-outline': true, 'pb-dither': false, 'pb-cleanup': true } },
@@ -209,10 +311,10 @@
     source.height = Math.max(1, Math.round((img.naturalHeight || img.height) * s));
     source.getContext('2d').drawImage(img, 0, 0, source.width, source.height);
     $('pb-zoom').value = 100; $('pb-x').value = 50; $('pb-y').value = 50; ['pb-zoom', 'pb-x', 'pb-y'].forEach(showVal);
-    overrides = {}; altEdited = false;
     reframe();
-    $('pb-to2').disabled = false;
-    go(1, 'Photo loaded. I erased what looks like background. Fix anything I missed, or go to step 3.');
+    $('pb-to2').hidden = false;
+    document.querySelectorAll('[data-photo]').forEach(li => { li.hidden = false; });
+    go(1, 'Photo loaded. I erased what looks like background. Fix anything I missed, or go to the next step.');
   }
   function loadFile(file) {
     if (!file || !/^image\//.test(file.type)) { RA.say('That file is not a picture.', true); return; }
@@ -262,7 +364,7 @@
       sctx.fillStyle = '#000a'; sctx.fillRect(0, 0, W, W);
       sctx.fillStyle = '#fff'; sctx.font = '14px sans-serif'; sctx.textAlign = 'center';
       sctx.fillText('Choose a photo above', W / 2, W / 2);
-      stage.setAttribute('aria-label', 'No photo yet. Choose a photo in step 1.');
+      stage.setAttribute('aria-label', 'No photo yet. Choose a photo first.');
       return schedule();
     }
     const m = masked();
@@ -333,48 +435,30 @@
   function schedule() { cancelAnimationFrame(pending); pending = requestAnimationFrame(build); }
   function build() {
     const out = $('pb-out'), size = +$('pb-size').value;
-    if (!work) { out.width = out.height = size; $('pb-swatches').replaceChildren(); return; }
+    if (!work) { out.width = out.height = size; return; }
     result = PX.pixelate(masked(), {
       size, colors: +$('pb-colors').value, palette: $('pb-pal').value, dither: $('pb-dither').checked,
       outline: $('pb-outline').checked, cleanup: $('pb-cleanup').checked,
       brightness: +$('pb-bri').value, contrast: +$('pb-con').value, saturation: +$('pb-sat').value, hue: +$('pb-hue').value
     });
-    result.palette = result.palette.map((c, i) => overrides[i] || c);
     const img = PX.render(result.idx, result.palette, size, size);
     out.width = out.height = size;
     out.getContext('2d').putImageData(new ImageData(img.data, size, size), 0, 0);
     $('pb-out-size').textContent = size + ' × ' + size + ' pixels, ' + PX.counts(result.idx, result.palette.length).filter(Boolean).length + ' colors';
-    if (!altEdited) $('pb-alt').value = autoAlt();
-    out.setAttribute('aria-label', $('pb-alt').value);
-    swatches();
-  }
-  function autoAlt() {
-    const d = PX.describe(result.idx, result.palette, result.size, result.size);
-    return (petName ? 'Pixel portrait of ' + petName + ': ' : '') + d.charAt(0).toLowerCase() + d.slice(1);
-  }
-  function swatches() {
-    const used = PX.counts(result.idx, result.palette.length);
-    const list = $('pb-swatches'), focusedIdx = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.i : null;
-    list.replaceChildren(...result.palette.map((c, i) => {
-      if (!used[i]) return null;
-      const id = 'pb-sw-' + i, name = PX.colorName(c);
-      const inp = el('input', { type: 'color', id, value: PX.rgbToHex(c), 'data-i': i });
-      inp.addEventListener('input', e => { overrides[i] = PX.hexToRgb(e.target.value); altEdited || 0; schedule(); });
-      inp.addEventListener('change', () => RA.say('Color ' + (i + 1) + ' is now ' + PX.colorName(overrides[i])));
-      return el('li', {}, [el('label', { class: 'pb-swatch', for: id }, [inp, 'Color ' + (i + 1) + ': ' + name])]);
-    }).filter(Boolean));
-    if (focusedIdx != null) { const f = list.querySelector('[data-i="' + focusedIdx + '"]'); if (f) f.focus(); }
+    out.setAttribute('aria-label', PX.describe(result.idx, result.palette, size, size));
   }
 
   /* ── Steps ── */
   function go(n, msg) {
-    if (n > 0 && !work) { n = 0; msg = 'Choose a photo first.'; }
+    if ((n === 1 || n === 2) && !work) { n = 0; msg = 'Choose a photo first.'; }
+    if (n === 3 && !studio.ready()) { n = 0; msg = 'Pick an animal or a photo first.'; }
     step = n;
     document.querySelectorAll('.pb-steps > li').forEach(li => { li.hidden = +li.dataset.step !== n; });
     $('pb-nav').querySelectorAll('[data-step]').forEach(b => { if (+b.dataset.step === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     if (n === 1) { redraw(); }
     if (n === 2) { schedule(); lookPreviews(); }
-    const h = $(['pb-s1', 'pb-s2', 'pb-s3'][n]); h.focus();
+    if (n === 3) studio.show();
+    const h = $(['pb-s1', 'pb-s2', 'pb-s3', 'pb-s4'][n]); h.focus();
     if (msg) RA.say(msg);
   }
 
@@ -384,7 +468,6 @@
     look = l;
     Object.keys(l.v).forEach(id => setCtl(id, l.v[id]));
     $('pb-colors').disabled = $('pb-pal').value !== 'auto';
-    overrides = {};
     $('pb-looks').querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-checked', b.dataset.look === l.id));
     schedule();
     if (!quiet) RA.say('Look: ' + l.name + '.');
@@ -417,29 +500,12 @@
     });
   }
 
-  /* ── Save and download ── */
-  function pngAt(scale) {
-    const size = result.size, c = document.createElement('canvas'); c.width = c.height = size * scale;
-    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage($('pb-out'), 0, 0, size * scale, size * scale);
-    return c.toDataURL('image/png');
-  }
-  function download(scale) {
-    if (!result) return RA.say('Choose a photo first.', true);
-    const a = el('a', { download: RA.slug(petName || 'rescue-pet') + '-pixel' + (scale > 1 ? '-' + scale + 'x' : '') + '.png' });
-    a.href = pngAt(scale);   // a picture made right here, not a link from anywhere else
-    document.body.append(a); a.click(); a.remove();
-    RA.say('Download started.');
-  }
+  const studio = Studio({ go: (n, msg) => go(n, msg) });
 
   RA.start(function () {
-    // Pets to save to
-    const sel = $('pb-pet');
-    sel.append(el('option', { value: '', text: 'Don’t save to a pet (just download)' }));
-    RA.pets.forEach(p => sel.append(el('option', { value: p.id, text: p.name + ' · ' + RA.statusLabel(p.status) })));
-    const want = RA.params.get('pet'), first = RA.adoptable()[0]; if (want && RA.pets.some(p => p.id === want)) sel.value = want; else if (first) sel.value = first.id;
-    const setPet = () => { const p = RA.pets.find(q => q.id === sel.value); petName = p ? p.name : ''; $('pb-save').disabled = !p; $('pb-save').textContent = p ? '💾 Save to ' + p.name : '💾 Save to a pet (pick one in step 1)'; if (result && !altEdited) { $('pb-alt').value = autoAlt(); $('pb-out').setAttribute('aria-label', $('pb-alt').value); } };
-    sel.addEventListener('change', setPet); setPet();
     $('pb-intro').append(RA.playButton({ title: 'Pixel Studio' }));
+    studio.start();
+    $('pb-to4').addEventListener('click', () => { if (result) { studio.fromPhoto(PX.render(result.idx, result.palette, result.size, result.size)); go(3, 'Now make it yours: change colors, dress up, or draw.'); } });
 
     $('pb-file').addEventListener('change', e => loadFile(e.target.files[0]));
     $('pb-sample').addEventListener('click', sample);
@@ -469,7 +535,7 @@
     $('pb-clear').addEventListener('click', () => { if (!work) return; pushUndo(); manual = new Uint8Array(W * W); redraw(); RA.say('Erasing cleared.'); });
 
     ['pb-size', 'pb-dither', 'pb-outline', 'pb-cleanup', 'pb-bri', 'pb-con', 'pb-sat', 'pb-hue'].forEach(id => $(id).addEventListener('input', schedule));
-    ['pb-pal', 'pb-colors'].forEach(id => $(id).addEventListener('input', () => { overrides = {}; schedule(); }));
+    ['pb-pal', 'pb-colors'].forEach(id => $(id).addEventListener('input', schedule));
     $('pb-pal').addEventListener('change', () => { $('pb-colors').disabled = $('pb-pal').value !== 'auto'; });
     $('pb-reset-look').addEventListener('click', () => { applyLook(look, true); RA.say('Back to ' + look.name + '.'); });
     buildLooks(); applyLook(LOOKS[0], true);
@@ -477,21 +543,6 @@
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
     $('pb-to2').addEventListener('click', () => go(1));
     $('pb-to3').addEventListener('click', () => go(2));
-    $('pb-reset-colors').addEventListener('click', () => { overrides = {}; schedule(); RA.say('Colors put back.'); });
-    $('pb-alt').addEventListener('input', () => { altEdited = true; $('pb-out').setAttribute('aria-label', $('pb-alt').value); });
-
-    $('pb-save').addEventListener('click', () => {
-      const p = RA.pets.find(q => q.id === sel.value);
-      if (!result) return RA.say('Choose a photo first.', true);
-      if (!p) return RA.say('Pick which pet this is in step 1.', true);
-      const ok = RA.savePortrait(p.id, { png: pngAt(1), alt: $('pb-alt').value.trim() || ('Pixel portrait of ' + p.name), size: result.size, saved: new Date().toISOString() });
-      const box = $('pb-saved'); box.replaceChildren();
-      if (ok === false) { box.append(el('p', { class: 'ra-feedback ra-feedback-bad', text: '✗ This device is out of room for saved portraits. Download it instead.' })); return; }
-      box.append(el('p', { class: 'ra-feedback ra-feedback-good' }, [el('strong', { text: '✓ Saved to ' + p.name + '. ' }), 'You’ll see it on the street and the pet cards. Play as ' + p.name + ' in ', el('a', { href: RA.link('maze.html', { pet: p.id }), text: 'Rescue Run' }), (p.status === 'adoptable' ? el('span', {}, [' or ', el('a', { href: RA.link('foster.html', { pet: p.id }), text: 'Foster Home' })]) : ''), '.']));
-      RA.beep('win');
-    });
-    $('pb-dl1').addEventListener('click', () => download(1));
-    $('pb-dl8').addEventListener('click', () => download(8));
     redraw();
   });
 })();

@@ -57,6 +57,7 @@
 <script src="shared/arcade.js"></script>
 <script src="shared/sprites.js"></script>
 <script src="shared/street.js"></script>
+<script src="shared/starters.js"></script>
 <script>
 (function () {
   'use strict';
@@ -75,14 +76,14 @@
     const shops = [
       { scene: 'run', wide: true, wall: '', title: 'Rescue Run', href: RA.link('maze.html'),
         text: 'Play as ' + (adoptable[0] ? adoptable[0].name : 'a rescue pet') + ' and race home through five neighborhoods. Gather treats, dodge animal control and the thief, and grab a golden collar to send them packing.' },
+      { scene: 'foster', wall: 'w5', title: 'Virtual Foster Pet', href: RA.link('foster.html'),
+        text: 'Foster a real adoptable pet in a little pet that lives at its own link. Feed it, play Fetch, Toy Search and Trick Training, learn facts together and keep up its shots and heartworm prevention until adoption day.' },
       { scene: 'cards', wall: 'w4', title: 'Pet Card Shop', href: RA.link('rescues.html', { deck: 'adoptable' }),
         text: 'Collect a trading card for every pet (' + adoptable.length + ' looking for homes, ' + adopted.length + ' shiny Happy Tails). Learn their stories and fill your binder.' },
       { scene: 'facts', wall: 'w6', title: 'Paws & Facts', href: RA.link('quiz.html'),
         text: 'Our game show! Answer questions about cats, dogs and rescue with ' + (adoptable[0] ? adoptable[0].name : 'a rescue pet') + ' as your host, and fill your Fact Book. Every answer comes from the ASPCA, AVMA, Cornell, the CDC and more.' },
       { scene: 'builder', wall: 'w2', title: 'Pixel Studio', href: RA.link('builder.html'),
-        text: 'Turn a pet photo into a 16-bit portrait in three steps. Save it, and that pet looks just like itself in every game.' },
-      { scene: 'foster', wall: 'w5', title: 'Virtual Foster Pet', href: RA.link('foster.html'),
-        text: 'Foster a real adoptable pet in a little pet that lives at its own link. Feed it, play Fetch, Toy Search and Trick Training, learn facts together and keep up its shots and heartworm prevention until adoption day.' }
+        text: 'Start from one of ' + STARTERS.looks.length + ' detailed cats and dogs, or your own photo. Change the colors, dress them up and draw on them. Save it, and that pet looks like your picture in every game.' }
     ];
     const tiles = RA.$('hub-tiles'), scenes = [];
     shops.forEach((o, i) => {

@@ -7,7 +7,7 @@
  *   [rescue_arcade game="happy-tails"] Happy Tails cards of adopted animals
  *   [rescue_arcade game="maze"]        Rescue Run, the maze game
  *   [rescue_arcade game="quiz"]        Paws & Facts, the pet facts game show
- *   [rescue_arcade game="builder"]     Pixel Studio (photo to 16-bit portrait)
+ *   [rescue_arcade game="builder"]     Pixel Studio (make a pixel pet)
  *   [rescue_arcade game="foster"]      Virtual Foster Pet, a pet that lives at its own link
  *   height="700"                       starting height in pixels, before the arcade measures itself
  */
