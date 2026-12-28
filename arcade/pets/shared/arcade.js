@@ -329,6 +329,17 @@
   };
   RA.LS = LS;
 
+  /* ── Paw points: won by playing, kept on this device, traded for pictures of prizes on the site's own prize page.
+     Off unless the rescue's links name that page (links.prizes). Nothing here can be bought or cashed in. ── */
+  RA.points = () => Math.max(0, Math.floor(Number(LS.get('ra-points-v1', 0)) || 0));
+  RA.earn = function (n, quiet) {
+    const url = RA.rescue && RA.rescue.links && RA.rescue.links.prizes; n = Math.round(n);
+    if (!url || !(n > 0)) return null;
+    const all = RA.points() + n; if (!LS.set('ra-points-v1', all)) return null;
+    if (quiet) { setTimeout(() => { RA.toast('★ +' + n + ' paw points'); RA.say('You won ' + n + ' paw points.'); }, 2300); return null; }   // after the game's own message
+    return RA.el('p', { class: 'ra-points' }, [RA.el('strong', { text: 'You won ' + n + ' paw points!' }), ' You have ' + all + ' to spend. ', RA.el('a', { href: url, target: '_top', text: 'Pick a prize' })]);
+  };
+
   /* ── Pixel portraits made in the Pet Pixel Builder (kept on this device) ── */
   RA.portraitKey = petId => (RA.isMine(petId) ? petId : RA.rescueId + ':' + petId);
   RA.getPortrait = petId => (LS.get('ra-portraits-v1', {}) || {})[RA.portraitKey(petId)] || null;
@@ -753,6 +764,7 @@
     const all = LS.get('ra-collected-v1', {}) || {}, list = all[RA.rescueId] || [];
     if (list.includes(petId)) return false;
     list.push(petId); all[RA.rescueId] = list; LS.set('ra-collected-v1', all);
+    RA.earn(10, true);
     return true;
   };
 

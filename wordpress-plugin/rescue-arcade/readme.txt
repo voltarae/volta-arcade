@@ -4,7 +4,7 @@ Tags: animal rescue, adoption, games, accessibility, pets
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.6
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -43,6 +43,20 @@ Two read-only addresses on your own site, /wp-json/rescue-arcade/v1/rescue and /
 Yes. The same arcade runs as plain files on any web host. See the README on GitHub.
 
 == Changelog ==
+
+= 1.4.6 =
+* 13 new dogs in Pixel Studio: Belgian Malinois, Dutch shepherd, husky, Shiba Inu, Rottweiler, corgi, Australian shepherd, golden retriever, French bulldog, Boston terrier, pug, dachshund and a scruffy terrier.
+* The 10 cats are redrawn with slimmer shoulders and softer outlines.
+
+= 1.4.5 =
+* The dogs in Pixel Studio have natural mouths and softer outlines, and the Chihuahua has a new, cuter face.
+
+= 1.4.4 =
+* All 13 dogs in Pixel Studio redrawn to look more real: new German shepherd, Chihuahua, Lab and beagle faces, dog-shaped chests, and collars that reach the edge of the neck.
+
+= 1.4.0 =
+* New art for the Chihuahua and the poodle in Pixel Studio, drawn to look like their breeds.
+* Paw points: a site with its own prize page can let visitors win points by playing. They stay on the visitor's device and can't be bought. Off unless the site adds links.prizes with the new vra_rescue_config filter.
 
 = 1.3.0 =
 * Pixel Studio starts from 23 detailed cats and dogs at 64 or 128 pixels, or from a photo. Change the color of each part, dress the pet up, and draw on it by mouse, touch or keyboard.

@@ -1183,7 +1183,7 @@
     }
     const score = entry.score;
     let list = RA.scoreList(GAME);
-    box.append(el('p', { style: 'font-size:1.2rem;font-weight:800', text: 'Foster score: ' + score }));
+    box.append(el('p', { style: 'font-size:1.2rem;font-weight:800', text: 'Foster score: ' + score }), RA.earn(50) || '');
     if (RA.isHighScore(GAME, score)) {
       const ini = el('input', { type: 'text', id: 'vp-ini', maxlength: '3', autocomplete: 'off', style: 'width:6em;text-transform:uppercase' });
       const sv = el('button', { class: 'ra-btn ra-btn-accent', type: 'button', text: 'Save score' });

@@ -224,7 +224,7 @@
     const cv = el('canvas', { class: 'pf-stage', 'aria-hidden': 'true' });
     box.append(el('h2', { id: 'qz-over-h', tabindex: '-1', text: 'You got ' + right + ' of ' + qs.length + ' right' }), cv,
       el('p', { class: 'pf-rank', text: 'Your rank: ' + rank(right, qs.length) }),
-      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · best streak ' + best }), el('p', { text: line }));
+      el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + ' · best streak ' + best }), el('p', { text: line }), RA.earn(5 + right * 3) || '');
     ST.drawScene(cv, 'facts', Object.assign({ still: true, mood: right >= qs.length / 2 ? 'right' : 'idle', lights: Math.round(right / qs.length * 10) }, art));
     if (fresh.length) {
       box.append(el('h3', { text: '📖 ' + fresh.length + (fresh.length === 1 ? ' new fact' : ' new facts') + ' for your Fact Book' }),

@@ -550,6 +550,7 @@
     box.append(
       el('h2', { id: 'rr-over-h', tabindex: '-1', text: won ? name + ' made it home!' : 'Game over' }),
       el('p', { style: 'font-size:1.3rem;font-weight:700', text: 'Score: ' + score + (won ? ' · all ' + CHAPTERS.length + ' neighborhoods' : ' · reached ' + (bonus() ? 'bonus round ' + (level - CHAPTERS.length) : 'chapter ' + level + ', ' + chapter().name)) }));
+    box.append(RA.earn(score > 0 ? 5 + 5 * level + (won ? 30 : 0) : 0) || '');
     if (real) {
       box.append(
         el('p', { text: won ? 'In the game, ' + name + ' is home. In real life, ' + name + (real.status === 'adopted' ? ' already found a family!' : ' is still waiting for a family. Could it be yours?')

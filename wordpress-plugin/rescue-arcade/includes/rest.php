@@ -30,7 +30,7 @@ function vra_rest_path( $route = '' ) {
 function vra_rescue_config() {
 	$s    = vra_get();
 	$logo = $s['logo_id'] ? wp_get_attachment_image_url( $s['logo_id'], 'medium' ) : '';
-	return array(
+	$config = array(
 		'id'           => 'site',
 		'name'         => $s['name'],
 		'shortName'    => $s['short_name'] ? $s['short_name'] : $s['name'],
@@ -48,6 +48,14 @@ function vra_rescue_config() {
 		'credit'       => (bool) $s['credit'],
 		'share'        => $s['share'] ? apply_filters( 'vra_share_site', VRA_SHARE_SITE ) : '',
 	);
+
+	/**
+	 * What the games know about the rescue. A site can add to it, for example links.prizes:
+	 * the page where visitors trade the paw points they win by playing.
+	 *
+	 * @param array $config The rescue's details.
+	 */
+	return apply_filters( 'vra_rescue_config', $config );
 }
 
 function vra_rest_rescue() {

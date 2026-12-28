@@ -367,3 +367,17 @@ test('Virtual Foster Pet: a Home Screen app with its own icon, saved to the arca
   assert.match(js, /'pets\/' \+ RA\.rescueId/, 'pets save to the account');
   assert.match(js, /'pets-book\/' \+ RA\.rescueId/, 'and the Memory Book too');
 });
+
+/* ── Paw points ── */
+test('paw points are won only where the site has a prize page, and add up on the device', () => {
+  const RA = require('../shared/arcade.js');
+  const store = {}, was = RA.rescue; global.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const el = RA.el; RA.el = (t, a) => ({ t, a });
+  try {
+    RA.rescue = { links: {} }; assert.equal(RA.earn(20), null); assert.equal(RA.points(), 0);
+    RA.rescue = { links: { prizes: '/arcade/#prizes' } };
+    assert.ok(RA.earn(20)); assert.ok(RA.earn(4.6)); assert.equal(RA.points(), 25);
+    assert.equal(RA.earn(0), null); assert.equal(RA.earn(NaN), null); assert.equal(RA.points(), 25);
+    store['ra-points-v1'] = '"oops"'; assert.equal(RA.points(), 0);
+  } finally { RA.el = el; RA.rescue = was; delete global.localStorage; }
+});
