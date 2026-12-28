@@ -4,7 +4,7 @@ Tags: animal rescue, adoption, games, accessibility, pets
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: AGPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/agpl-3.0.html
 
@@ -44,8 +44,8 @@ Yes. The same arcade runs as plain files on any web host. See the README on GitH
 
 == Changelog ==
 
-= 1.4.2 =
-* All 13 dogs in Pixel Studio redrawn with dog-shaped necks and chests, and collars that reach the edge of the neck. The poodle has no gaps between its curls and its face.
+= 1.4.3 =
+* All 13 dogs in Pixel Studio redrawn to look more real: new German shepherd, Chihuahua, Lab and beagle faces, dog-shaped chests, and collars that reach the edge of the neck.
 
 = 1.4.0 =
 * New art for the Chihuahua and the poodle in Pixel Studio, drawn to look like their breeds.
